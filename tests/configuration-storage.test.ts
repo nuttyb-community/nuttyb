@@ -88,6 +88,15 @@ describe('sanitizeConfiguration', () => {
 
         expect(sanitizeConfiguration(validConfig)).toEqual(validConfig);
     });
+
+    test('keeps the T3 unit launcher off for configs saved with the old on/off setting', () => {
+        expect(
+            sanitizeConfiguration({ isT3UnitLauncher: false }).t3UnitLauncher
+        ).toBe('Off');
+        expect(
+            sanitizeConfiguration({ isT3UnitLauncher: true }).t3UnitLauncher
+        ).toBe(DEFAULT_CONFIGURATION.t3UnitLauncher);
+    });
 });
 
 describe('getMappedData', () => {

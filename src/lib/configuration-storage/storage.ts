@@ -8,6 +8,7 @@ import {
     ENABLED_MILITARY_TIERS,
     MAPS,
     START_OPTIONS,
+    T3_UNIT_LAUNCHERS,
 } from '@/lib/command-generator/data/configuration';
 
 /** Enum fields mapped to their allowed value sets, for sanitization. */
@@ -19,7 +20,8 @@ const ENUM_FIELDS: {
         | 'enabledMilitaryTiers'
         | 'ecoStyle'
         | 'effectsReduction'
-        | 'ecoMaxTier']: readonly Configuration[K][];
+        | 'ecoMaxTier'
+        | 't3UnitLauncher']: readonly Configuration[K][];
 } = {
     challenges: CHALLENGES,
     gameMap: MAPS,
@@ -28,6 +30,7 @@ const ENUM_FIELDS: {
     ecoStyle: ECO_STYLES,
     effectsReduction: EFFECTS_REDUCTION_LEVELS,
     ecoMaxTier: ECO_MAX_TIERS,
+    t3UnitLauncher: T3_UNIT_LAUNCHERS,
 };
 
 /**
@@ -76,6 +79,12 @@ export function sanitizeConfiguration(partial: unknown): Configuration {
         }
 
         (result as unknown as Record<string, unknown>)[key] = value;
+    }
+
+    // The T3 unit launcher used to be an on/off setting; keep it off for
+    // configurations saved with it off
+    if (!('t3UnitLauncher' in input) && input.isT3UnitLauncher === false) {
+        result.t3UnitLauncher = 'Off';
     }
 
     return result;

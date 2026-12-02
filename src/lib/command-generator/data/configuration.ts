@@ -32,6 +32,8 @@ export const EFFECTS_REDUCTION_LEVELS = [
     'Heavy',
 ] as const;
 export const ECO_STYLES = ['Classic', 'Evolving'] as const;
+// v1: launchers on the Epic Commando; v2: the single T3 unit launcher
+export const T3_UNIT_LAUNCHERS = ['Off', 'v1', 'v2'] as const;
 // Evolving eco's max tier
 export const ECO_MAX_TIERS = [4, 5, 6, 7, 8, 9, 10, 11] as const;
 
@@ -41,6 +43,7 @@ export type StartOption = (typeof START_OPTIONS)[number];
 export type EnabledMilitaryTiers = (typeof ENABLED_MILITARY_TIERS)[number];
 export type EffectsReductionLevel = (typeof EFFECTS_REDUCTION_LEVELS)[number];
 export type EcoStyle = (typeof ECO_STYLES)[number];
+export type T3UnitLauncher = (typeof T3_UNIT_LAUNCHERS)[number];
 
 export interface Configuration {
     challenges: Challenges;
@@ -55,7 +58,7 @@ export interface Configuration {
     isT3GeoWalls: boolean;
     isCrossFactionT2: boolean;
     isDefencesT4: boolean;
-    isT3UnitLauncher: boolean;
+    t3UnitLauncher: T3UnitLauncher;
     isTumbleweedLauncher: boolean;
     isCorComXp: boolean;
     isLegComXp: boolean;
@@ -85,7 +88,7 @@ export const DEFAULT_CONFIGURATION: Configuration = {
     isT3GeoWalls: false,
     isCrossFactionT2: true,
     isDefencesT4: true,
-    isT3UnitLauncher: true,
+    t3UnitLauncher: 'v2',
     isTumbleweedLauncher: false,
     isCorComXp: false,
     isLegComXp: false,
