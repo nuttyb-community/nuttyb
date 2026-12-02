@@ -75,6 +75,22 @@ export const MilitarySection: React.FC = () => {
                         )
                     }
                 />
+                <Checkbox
+                    label='Cortex commander XP sharing'
+                    description="Turrets and combat units Cortex commanders build start with the commander's experience and pass a share of theirs back, as Armada commanders always do"
+                    checked={configuration.isCorComXp}
+                    onChange={(event) =>
+                        setProperty('isCorComXp', event.currentTarget.checked)
+                    }
+                />
+                <Checkbox
+                    label='Legion commander XP sharing'
+                    description="Turrets and combat units Legion commanders build start with the commander's experience and pass a share of theirs back, as Armada commanders always do; from level 4, their drones and bot cannons share at the same rate"
+                    checked={configuration.isLegComXp}
+                    onChange={(event) =>
+                        setProperty('isLegComXp', event.currentTarget.checked)
+                    }
+                />
             </Stack>
         </Stack>
     );

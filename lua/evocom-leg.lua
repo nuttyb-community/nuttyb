@@ -24,9 +24,6 @@
             evolution_target = 'legcomlvl2',
             evolution_condition = 'timer_global',
             evolution_timer = 420,
-            inheritxpratemultiplier = 0.5,
-            childreninheritxp = 'TURRET MOBILEBUILT',
-            parentsinheritxp = 'TURRET MOBILEBUILT',
         },
         weapondefs = {
             legcomlaser = {
@@ -109,9 +106,6 @@
         customparams = {
             evolution_condition = 'timer_global',
             evolution_timer = 1020,
-            inheritxpratemultiplier = 0.5,
-            childreninheritxp = 'TURRET MOBILEBUILT',
-            parentsinheritxp = 'TURRET MOBILEBUILT',
         },
         buildoptions = {
             'legrezbot',
@@ -235,9 +229,6 @@
         customparams = {
             evolution_condition = 'timer_global',
             evolution_timer = 1440,
-            inheritxpratemultiplier = 0.5,
-            childreninheritxp = 'TURRET MOBILEBUILT',
-            parentsinheritxp = 'TURRET MOBILEBUILT',
         },
         buildoptions = {
             'legdeflector',
@@ -375,9 +366,6 @@
         customparams = {
             evolution_condition = 'timer_global',
             evolution_timer = 1740,
-            inheritxpratemultiplier = 0.5,
-            childreninheritxp = 'TURRET MOBILEBUILT',
-            parentsinheritxp = 'TURRET MOBILEBUILT',
         },
         buildoptions = {
             'legdeflector',
@@ -532,9 +520,6 @@
         autoheal = 4500,
         health = 53900,
         customparams = {
-            inheritxpratemultiplier = 0.5,
-            childreninheritxp = 'TURRET MOBILEBUILT',
-            parentsinheritxp = 'TURRET MOBILEBUILT',
         },
         buildoptions = {
             'legdeflector',
