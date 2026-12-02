@@ -16,6 +16,8 @@ export const LUA_PRIORITIES: Record<string, number> = {
     'lua/evocom-cor.lua': 1,
     'lua/evocom-leg.lua': 1,
     'lua/main-defs.lua': 2,
+    'lua/commander-xp-cor.lua': 2,
+    'lua/commander-xp-leg.lua': 2,
     'lua/eco-t3.lua': 3,
     'lua/builders-t3.template.lua': 4,
     'lua/defences-t3.lua': 4,
@@ -417,6 +419,20 @@ export const CONFIGURATION_MAPPING: ValueMapping = {
         description: 'Epic Tumbleweed launcher',
         values: {
             true: { tweakdefs: ['lua/unit-launchers-tumbleweed.lua'] },
+            false: undefined,
+        },
+    },
+    isCorComXp: {
+        description: 'Cortex commander XP sharing',
+        values: {
+            true: { tweakdefs: ['lua/commander-xp-cor.lua'] },
+            false: undefined,
+        },
+    },
+    isLegComXp: {
+        description: 'Legion commander XP sharing',
+        values: {
+            true: { tweakdefs: ['lua/commander-xp-leg.lua'] },
             false: undefined,
         },
     },

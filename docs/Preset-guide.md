@@ -125,6 +125,8 @@ Adding a *new* tweak to your preset (modifying the `presetTweaks` array in `conf
 | `isRFLRPCT4` | boolean | Enable T4 LRPC |
 | `isMegaNuke` | boolean | Enable mega nuke |
 | `isT3GeoWalls` | boolean | Enable T3 geo and walls |
+| `isCorComXp` | boolean | Cortex commanders share XP with the turrets and combat units they build |
+| `isLegComXp` | boolean | Legion commanders share XP with the turrets and combat units they build |
 | `incomeMult` | number | Income multiplier (0.1 – 10) |
 | `buildDistMult` | number | Build distance multiplier (0.5 – 10) |
 | `buildPowerMult` | number | Build power multiplier (0.1 – 10) |

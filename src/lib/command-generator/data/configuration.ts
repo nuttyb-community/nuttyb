@@ -57,6 +57,8 @@ export interface Configuration {
     isDefencesT4: boolean;
     isT3UnitLauncher: boolean;
     isTumbleweedLauncher: boolean;
+    isCorComXp: boolean;
+    isLegComXp: boolean;
     effectsReduction: EffectsReductionLevel;
     isReducedDeathEffects: boolean;
     // Numeric multipliers
@@ -85,6 +87,8 @@ export const DEFAULT_CONFIGURATION: Configuration = {
     isDefencesT4: true,
     isT3UnitLauncher: true,
     isTumbleweedLauncher: false,
+    isCorComXp: false,
+    isLegComXp: false,
     effectsReduction: 'Light',
     isReducedDeathEffects: true,
     // Numeric multipliers
