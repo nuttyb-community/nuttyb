@@ -3,7 +3,10 @@
 import { Checkbox, Input, SegmentedControl, Stack, Title } from '@mantine/core';
 
 import { useConfiguratorContext } from '@/components/contexts/configurator-context';
-import { ENABLED_MILITARY_TIERS } from '@/lib/command-generator/data/configuration';
+import {
+    ENABLED_MILITARY_TIERS,
+    T3_UNIT_LAUNCHERS,
+} from '@/lib/command-generator/data/configuration';
 
 export const MilitarySection: React.FC = () => {
     const { configuration, setProperty } = useConfiguratorContext();
@@ -53,17 +56,20 @@ export const MilitarySection: React.FC = () => {
                         setProperty('isRFLRPCT4', event.currentTarget.checked)
                     }
                 />
-                <Checkbox
+                <Input.Wrapper
                     label='T3 unit launcher'
-                    description='Launches a random Titan, Behemoth, Juggernaut or Sol Invictus'
-                    checked={configuration.isT3UnitLauncher}
-                    onChange={(event) =>
-                        setProperty(
-                            'isT3UnitLauncher',
-                            event.currentTarget.checked
-                        )
-                    }
-                />
+                    description='v1 adds 19 launchers to the Epic Commando, built at every T3 gantry: single units such as Meatball, Javelin and Demon, plus random T1-T3 launchers for each faction. v2 launches a random Titan, Behemoth, Juggernaut or Sol Invictus.'
+                    size='md'
+                >
+                    <SegmentedControl
+                        display='flex'
+                        data={[...T3_UNIT_LAUNCHERS]}
+                        value={configuration.t3UnitLauncher}
+                        onChange={(value) =>
+                            setProperty('t3UnitLauncher', value)
+                        }
+                    />
+                </Input.Wrapper>
                 <Checkbox
                     label='Epic Tumbleweed launcher'
                     description='Launches Epic Tumbleweeds: huge damage, with friendly fire'

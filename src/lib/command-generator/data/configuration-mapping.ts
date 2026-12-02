@@ -44,7 +44,8 @@ export const LUA_PRIORITIES: Record<string, number> = {
     'lua/rflrpc-rebalance.lua': 10,
     'lua/rflrpc-t4.lua': 11,
     'lua/air-rework-t4.lua': 12,
-    'lua/unit-launchers.lua': 13,
+    'lua/unit-launchers-v2.lua': 13,
+    'lua/unit-launchers-v1.lua': 13,
     'lua/unit-launchers-tumbleweed.lua': 13,
     'lua/geo+walls-t3.lua': 14,
     // Game-wide rules run after every file that creates units
@@ -408,11 +409,12 @@ export const CONFIGURATION_MAPPING: ValueMapping = {
             false: undefined,
         },
     },
-    isT3UnitLauncher: {
+    t3UnitLauncher: {
         description: 'T3 unit launcher',
         values: {
-            true: { tweakdefs: ['lua/unit-launchers.lua'] },
-            false: undefined,
+            Off: undefined,
+            v1: { tweakdefs: ['lua/unit-launchers-v1.lua'] },
+            v2: { tweakdefs: ['lua/unit-launchers-v2.lua'] },
         },
     },
     isTumbleweedLauncher: {
