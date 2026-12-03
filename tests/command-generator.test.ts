@@ -141,6 +141,28 @@ describe('Configuration data integrity', () => {
         }
     });
 
+    test('every tweakunits file is a plain table', () => {
+        // BAR loads a tweakunits slot as `return <slot>`, so code such as a
+        // do...end block fails to parse and the whole slot is skipped
+        const unitRefs = [
+            ...BASE_TWEAKS.tweakunits,
+            ...Object.values(CONFIGURATION_MAPPING).flatMap((mapping) =>
+                Object.values(mapping.values).flatMap(
+                    (tweakValue) => tweakValue?.tweakunits ?? []
+                )
+            ),
+        ];
+
+        for (const ref of unitRefs) {
+            const path = cleanLuaPath(ref);
+            const code = luaFiles
+                .find((file) => file.path === path)
+                ?.data.replaceAll(/^(\s*--[^\n]*\n)*/g, '')
+                .trimStart();
+            expect({ path, start: code?.[0] }).toEqual({ path, start: '{' });
+        }
+    });
+
     test('no interpolated command contains a stray $', () => {
         const allCommands = [
             ...BASE_COMMANDS,
