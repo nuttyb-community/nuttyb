@@ -28,6 +28,8 @@ export const LUA_PRIORITIES: Record<string, number> = {
     'lua/waves/consort.lua': 5,
     'lua/waves/doombringer.lua': 5,
     'lua/waves/arm-com-boss.lua': 5,
+    // Lifts the build limit main-defs gives the Apex v2 tentacles
+    'lua/waves/apex-tentacles-v2.lua': 5,
     'lua/mega-nuke.lua': 5,
     'lua/waves/hive-assault-basic.lua': 6,
     'lua/waves/land-swarmer-t3.lua': 6,
@@ -340,6 +342,13 @@ export const CONFIGURATION_MAPPING: ValueMapping = {
                     '!raptor_raptorstart avoid',
                 ],
             },
+        },
+    },
+    isApexTentaclesV2: {
+        description: 'Apex v2 tentacles',
+        values: {
+            true: { tweakdefs: ['lua/waves/apex-tentacles-v2.lua'] },
+            false: undefined,
         },
     },
     lobbyName: {

@@ -176,6 +176,21 @@ for _, raptorTurretName in pairs({
     end
 end
 
+-- BAR's high-trajectory Apex tentacles (added 2026-07-14) don't spawn unless
+-- the Apex v2 tentacles wave is on: a build limit of 0 makes BAR's turret
+-- spawner skip them. Removing them instead would break BAR's raptor configs,
+-- which look them up by name.
+for _, name in ipairs({
+    'raptor_turret_basic_t4_v2',
+    'raptor_turret_acid_t4_v2',
+    'raptor_turret_emp_t4_v2',
+    'raptor_turret_brood_t4_v2',
+}) do
+    if unitDefs[name] then
+        unitDefs[name].maxthisunit = 0
+    end
+end
+
 -- Flying builders should not explode on death
 for _, def in pairs(unitDefs) do
     if def.builder == true and def.canfly == true then

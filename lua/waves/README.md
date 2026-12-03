@@ -10,29 +10,31 @@ allowed at that moment, a higher weight makes a wave more likely to be picked.
 Squad is the number of units per spawn; cap is the most that can be alive at
 once.
 
-| Anger       | File                      | Unit                                    | Squad | Cap | Weight |
-| ----------- | ------------------------- | --------------------------------------- | ----- | --- | ------ |
-| 0–40        | `hive-assault-basic`      | `raptor_hive_assault_basic`             | 25    | –   | 1      |
-| 0–40        | `land-swarmer-t3`         | `raptor_land_swarmer_basic_t3_v1`       | 25    | –   | 2      |
-| 20–26       | `air-scout-t2`            | `raptor_air_scout_basic_t2_v1`          | 25    | –   | 10     |
-| 33–50       | `land-assault-raptor`     | `raptor_land_assault_basic_t4_v2`       | 1     | 8   | 5      |
-| 50–300      | `evolved-motort4`         | `raptor_evolved_motort4`§               | 12    | –   | 3      |
-| 51–64       | `land-assault-raptor`     | `raptor_land_assault_basic_t4_v1`       | 2     | 12  | 5      |
-| 55–70       | `hive-assault-heavy`      | `raptor_hive_assault_heavy`             | 25    | –   | 1      |
-| 55–89†      | `matrona`                 | Matrona                                 | 1     | 4   | 5      |
-| 55–89†      | `matrona`                 | Pyro Matrona                            | 1     | 4   | 5      |
-| 60+         | `matrona`                 | Acid Matrona                            | 1     | 4   | 5      |
-| 65+         | `matrona`                 | Paralyzing Matrona                      | 1     | 4   | 5      |
-| 70–85†      | `mini-queen`              | Queenling Prima                         | 1     | 2   | 5      |
-| 70+         | `arm-com-boss`            | Arm Com Boss                            | 1     | 3‡  | 5      |
-| 80–85       | `hive-assault-superheavy` | `raptor_hive_assault_superheavy`        | 25    | –   | 1      |
-| 85†+        | `consort`                 | Raptor Consort                          | 1     | 6   | 5      |
-| 90†–105†    | `mini-queen`              | Queenling Secunda                       | 1     | 3   | 5      |
-| 100–105     | `air-kamikaze-t2`         | `raptor_air_kamikaze_basic_t2_v1`       | 55    | –   | 2      |
-| 110†–125†   | `mini-queen`              | Queenling Tertia                        | 1     | 4   | 5      |
-| 112–117     | `air-kamikaze-t2`         | `raptor_air_kamikaze_basic_t2_v1_wave2` | 55    | –   | 2      |
-| 124–129     | `air-kamikaze-t2`         | `raptor_air_kamikaze_basic_t2_v1_wave3` | 55    | –   | 2      |
-| after queen | `doombringer`             | Doombringer                             | 1     | 3‡  | 99     |
+| Anger       | File                      | Unit                                    | Squad | Cap    | Weight |
+| ----------- | ------------------------- | --------------------------------------- | ----- | ------ | ------ |
+| 0–40        | `hive-assault-basic`      | `raptor_hive_assault_basic`             | 25    | –      | 1      |
+| 0–40        | `land-swarmer-t3`         | `raptor_land_swarmer_basic_t3_v1`       | 25    | –      | 2      |
+| 20–26       | `air-scout-t2`            | `raptor_air_scout_basic_t2_v1`          | 25    | –      | 10     |
+| 33–50       | `land-assault-raptor`     | `raptor_land_assault_basic_t4_v2`       | 1     | 8      | 5      |
+| 50–300      | `evolved-motort4`         | `raptor_evolved_motort4`§               | 12    | –      | 3      |
+| 51–64       | `land-assault-raptor`     | `raptor_land_assault_basic_t4_v1`       | 2     | 12     | 5      |
+| 55–70       | `hive-assault-heavy`      | `raptor_hive_assault_heavy`             | 25    | –      | 1      |
+| 55–89†      | `matrona`                 | Matrona                                 | 1     | 4      | 5      |
+| 55–89†      | `matrona`                 | Pyro Matrona                            | 1     | 4      | 5      |
+| 60+         | `matrona`                 | Acid Matrona                            | 1     | 4      | 5      |
+| 60+         | `apex-tentacles-v2`       | Apex tentacle v2¶                       | –     | 2      | –      |
+| 65+         | `matrona`                 | Paralyzing Matrona                      | 1     | 4      | 5      |
+| 70–85†      | `mini-queen`              | Queenling Prima                         | 1     | 2      | 5      |
+| 70+         | `arm-com-boss`            | Arm Com Boss                            | 1     | 3‡     | 5      |
+| 75+         | `apex-tentacles-v2`       | Apex acid, EMP and brood tentacles v2¶  | –     | 1 each | –      |
+| 80–85       | `hive-assault-superheavy` | `raptor_hive_assault_superheavy`        | 25    | –      | 1      |
+| 85†+        | `consort`                 | Raptor Consort                          | 1     | 6      | 5      |
+| 90†–105†    | `mini-queen`              | Queenling Secunda                       | 1     | 3      | 5      |
+| 100–105     | `air-kamikaze-t2`         | `raptor_air_kamikaze_basic_t2_v1`       | 55    | –      | 2      |
+| 110†–125†   | `mini-queen`              | Queenling Tertia                        | 1     | 4      | 5      |
+| 112–117     | `air-kamikaze-t2`         | `raptor_air_kamikaze_basic_t2_v1_wave2` | 55    | –      | 2      |
+| 124–129     | `air-kamikaze-t2`         | `raptor_air_kamikaze_basic_t2_v1_wave3` | 55    | –      | 2      |
+| after queen | `doombringer`             | Doombringer                             | 1     | 3‡     | 99     |
 
 - **+** means the wave keeps spawning for the rest of the game.
 - **†** marks values that move later with a longer `raptor_queentimemult`.
@@ -43,6 +45,8 @@ once.
 - **–** means no cap. Waves without a cap only take effect in Raptors games;
   the others also apply in Scavengers games.
 - **§** is a special squad, picked from the rarer special waves.
+- **¶** are turrets, which BAR's turret spawner places on its own schedule.
+  Without this wave they don't spawn at all.
 - BAR gives each unit one window, so the later `air-kamikaze-t2` bursts fly
   as copies of the same flyer (`_wave2` and `_wave3`).
 

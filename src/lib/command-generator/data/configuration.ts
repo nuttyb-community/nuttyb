@@ -47,6 +47,7 @@ export type T3UnitLauncher = (typeof T3_UNIT_LAUNCHERS)[number];
 
 export interface Configuration {
     challenges: Challenges;
+    isApexTentaclesV2: boolean;
     gameMap: GameMap;
     start: StartOption;
     lobbyName: string;
@@ -77,6 +78,7 @@ export interface Configuration {
 
 export const DEFAULT_CONFIGURATION: Configuration = {
     challenges: 'Mini Bosses',
+    isApexTentaclesV2: false,
     gameMap: 'Full Metal Plate (12P)',
     start: 'No rush',
     lobbyName: '',
