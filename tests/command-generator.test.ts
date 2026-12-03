@@ -302,6 +302,25 @@ describe('Enabled military tiers', () => {
     });
 });
 
+describe('Apex v2 tentacles', () => {
+    const waveFile = 'lua/waves/apex-tentacles-v2.lua';
+
+    test('only load when enabled', () => {
+        const tweakdefs = (isApexTentaclesV2: boolean) =>
+            getMappedData({ ...DEFAULT_CONFIGURATION, isApexTentaclesV2 })
+                .tweakdefs;
+
+        expect(tweakdefs(false)).not.toContain(waveFile);
+        expect(tweakdefs(true)).toContain(waveFile);
+    });
+
+    test('load after main-defs, which gives them a build limit of 0', () => {
+        expect(LUA_PRIORITIES[waveFile]).toBeGreaterThan(
+            LUA_PRIORITIES['lua/main-defs.lua']
+        );
+    });
+});
+
 describe('Tweakunits plain table isolation', () => {
     test('Plain table tweakunits files get separate slots', () => {
         // Plain table format - starts with { after comments

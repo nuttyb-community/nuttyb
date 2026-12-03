@@ -116,6 +116,7 @@ Adding a *new* tweak to your preset (modifying the `presetTweaks` array in `conf
 | `isCrossFactionT2` | boolean | Enable cross-faction T2 labs (70% extra cost) |
 | `isDefencesT4` | boolean | Enable T4 defences |
 | `challenges` | string | `"None"`, `"Mini Bosses"`, `"Mini Bosses Extended"`, `"Experimental Wave Challenge"` |
+| `isApexTentaclesV2` | boolean | Let BAR's high-trajectory Apex v2 tentacles spawn |
 | `gameMap` | string | Map name (e.g. `"Full Metal Plate (12P)"`) |
 | `start` | string | `"No rush"`, `"No rush solo"`, `"Zero grace"`, `"Surrounded"` |
 | `lobbyName` | string | Default lobby name |

@@ -3,6 +3,7 @@
 import type React from 'react';
 
 import {
+    Checkbox,
     NativeSelect,
     NumberInput,
     SimpleGrid,
@@ -77,6 +78,17 @@ export const DifficultySection: React.FC = () => {
                         setProperty(
                             'challenges',
                             event.currentTarget.value as Challenges
+                        )
+                    }
+                />
+                <Checkbox
+                    label='Apex v2 tentacles'
+                    description="Lets BAR's Apex v2 tentacles spawn: their artillery drops from high above, so only shields stop it"
+                    checked={configuration.isApexTentaclesV2}
+                    onChange={(event) =>
+                        setProperty(
+                            'isApexTentaclesV2',
+                            event.currentTarget.checked
                         )
                     }
                 />
