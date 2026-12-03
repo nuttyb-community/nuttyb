@@ -11,6 +11,11 @@ import { usePresetsContext } from '@/components/contexts/presets-context';
 import type { Preset } from '@/lib/presets/registry';
 
 import { PresetCardList } from './preset-card-list';
+import {
+    type ImportSummary,
+    ImportSummaryAlert,
+    PresetFileButtons,
+} from './preset-file-buttons';
 import { PresetModal } from './preset-modal';
 
 export const PresetShowcase: React.FC = () => {
@@ -19,6 +24,9 @@ export const PresetShowcase: React.FC = () => {
         useDisclosure(false);
     // Kept after closing, so the title doesn't change during the exit animation
     const [editedPreset, setEditedPreset] = useState<Preset | null>(null);
+    const [importSummary, setImportSummary] = useState<ImportSummary | null>(
+        null
+    );
 
     const openEditor = (preset: Preset | null) => {
         setEditedPreset(preset);
@@ -40,6 +48,7 @@ export const PresetShowcase: React.FC = () => {
                             Revert changes
                         </Button>
                     )}
+                    <PresetFileButtons onImport={setImportSummary} />
                     <Button
                         variant='default'
                         leftSection={<IconPlus size={16} />}
@@ -49,6 +58,13 @@ export const PresetShowcase: React.FC = () => {
                     </Button>
                 </Group>
             </Group>
+
+            {importSummary && (
+                <ImportSummaryAlert
+                    summary={importSummary}
+                    onClose={() => setImportSummary(null)}
+                />
+            )}
 
             <PresetCardList onEdit={openEditor} />
 

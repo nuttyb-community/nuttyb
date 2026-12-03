@@ -1,7 +1,14 @@
 import { describe, expect, test } from 'bun:test';
 
 import { DEFAULT_CONFIGURATION } from '@/lib/command-generator/data/configuration';
-import { parsePresetFile } from '@/lib/presets/preset-file';
+import {
+    parsePresetFile,
+    parsePresetsFile,
+    serializePreset,
+    serializePresets,
+    toNewPresets,
+} from '@/lib/presets/preset-file';
+import type { Preset } from '@/lib/presets/registry';
 
 describe('parsePresetFile', () => {
     test('reads a valid preset and sanitizes its settings', () => {
@@ -48,5 +55,170 @@ describe('parsePresetFile', () => {
                 })
             )
         ).toHaveProperty('error');
+    });
+});
+
+const saved: Preset[] = [
+    {
+        id: 'a',
+        name: 'Mine',
+        description: 'Six queens',
+        status: 'enabled',
+        configuration: { ...DEFAULT_CONFIGURATION, queenCount: 6 },
+        presetTweaks: [
+            {
+                description: 'T3 eco',
+                type: 'tweakdefs',
+                path: 'lua/eco-t3.lua',
+                replaces: ['lua/eco-t3.lua'],
+            },
+        ],
+    },
+    {
+        id: 'b',
+        name: 'Other',
+        description: '',
+        status: 'enabled',
+        configuration: { ...DEFAULT_CONFIGURATION, isT4Eco: true },
+        presetTweaks: [],
+    },
+];
+
+let nextId = 0;
+const createId = () => `new-${++nextId}`;
+
+describe('Preset files', () => {
+    test('all saved presets round-trip through one file', () => {
+        const result = parsePresetsFile(serializePresets(saved));
+        if ('error' in result) throw new Error(result.error);
+
+        const { presets, skipped } = toNewPresets(result.presets, [], createId);
+        expect(skipped).toBe(0);
+        expect(presets.map(({ id: _, ...rest }) => rest)).toEqual(
+            saved.map(({ id: _, ...rest }) => rest)
+        );
+        // New ids, so they never clash with saved presets
+        expect(presets.map((p) => p.id)).not.toContain('a');
+    });
+
+    test('a single preset file imports as one preset', () => {
+        const result = parsePresetsFile(serializePreset(saved[0]));
+        expect(result).toEqual({
+            presets: [
+                {
+                    name: 'Mine',
+                    description: 'Six queens',
+                    configuration: saved[0].configuration,
+                    presetTweaks: saved[0].presetTweaks ?? [],
+                },
+            ],
+        });
+    });
+
+    test('presets already saved, or listed twice, are skipped', () => {
+        const result = parsePresetsFile(
+            serializePresets([saved[0], saved[1], saved[1]])
+        );
+        if ('error' in result) throw new Error(result.error);
+
+        const { presets, skipped } = toNewPresets(
+            result.presets,
+            [saved[0]],
+            createId
+        );
+        expect(presets.map((p) => p.name)).toEqual(['Other']);
+        expect(skipped).toBe(2);
+    });
+
+    test('a preset saved before a setting existed still counts as saved', () => {
+        const { isT4Eco: _, ...olderConfiguration } = saved[1].configuration;
+        const older = {
+            ...saved[1],
+            configuration: olderConfiguration,
+        } as Preset;
+        const result = parsePresetsFile(serializePresets([older]));
+        if ('error' in result) throw new Error(result.error);
+
+        expect(toNewPresets(result.presets, [older], createId).skipped).toBe(1);
+    });
+
+    test('a preset without settings gets the default configuration', () => {
+        const result = parsePresetsFile(JSON.stringify({ name: 'Bare' }));
+        if ('error' in result) throw new Error(result.error);
+
+        const [preset] = toNewPresets(result.presets, [], createId).presets;
+        expect(preset.configuration).toEqual(DEFAULT_CONFIGURATION);
+        expect(preset.presetTweaks).toEqual([]);
+    });
+
+    test('tweaks are cleaned up: types, trimmed paths and empty replaces', () => {
+        const result = parsePresetsFile(
+            JSON.stringify({
+                name: 'Messy',
+                presetTweaks: [
+                    { type: 'bogus', path: ' lua/eco-t3.lua ', replaces: '' },
+                ],
+            })
+        );
+        expect(result).toEqual({
+            presets: [
+                {
+                    name: 'Messy',
+                    description: '',
+                    configuration: undefined,
+                    presetTweaks: [
+                        {
+                            description: '',
+                            type: 'tweakdefs',
+                            path: 'lua/eco-t3.lua',
+                        },
+                    ],
+                },
+            ],
+        });
+    });
+
+    test('rejects the whole file when any preset in it is broken', () => {
+        expect(parsePresetsFile('{')).toEqual({
+            error: 'The file is not valid JSON.',
+        });
+        expect(parsePresetsFile('{"presets": []}')).toEqual({
+            error: 'The file has no presets.',
+        });
+        expect(parsePresetsFile('{}')).toEqual({
+            error: 'The file has no preset name, so it is not a preset.',
+        });
+        expect(
+            parsePresetsFile(
+                JSON.stringify({ presets: [{ name: 'Fine' }, { name: '' }] })
+            )
+        ).toEqual({ error: 'Preset 2 has no name.' });
+        expect(
+            parsePresetsFile(
+                JSON.stringify({
+                    presets: [
+                        {
+                            name: 'Evil',
+                            presetTweaks: [
+                                { path: 'https://evil.example.com/x.lua' },
+                            ],
+                        },
+                    ],
+                })
+            )
+        ).toEqual({
+            error: '"Evil" loads scripts from hosts other than GitHub, which are not allowed.',
+        });
+        expect(
+            parsePresetsFile(
+                JSON.stringify({ name: 'Pathless', presetTweaks: [{}] })
+            )
+        ).toEqual({ error: '"Pathless" has a script with no path.' });
+    });
+
+    test('the preset form points a file of several presets to Import', () => {
+        expect(parsePresetFile(serializePresets(saved))).toEqual({
+            error: 'The file holds several presets. Add them with Import, next to New preset.',
+        });
     });
 });

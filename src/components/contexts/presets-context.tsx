@@ -24,6 +24,12 @@ import {
     LOCAL_PRESETS_STORAGE_KEY,
 } from '@/lib/configuration-storage/keys';
 import { sanitizeConfiguration } from '@/lib/configuration-storage/storage';
+import {
+    type ImportedPreset,
+    serializePreset,
+    serializePresets,
+    toNewPresets,
+} from '@/lib/presets/preset-file';
 import { type Preset, parsePresetStatus } from '@/lib/presets/registry';
 import { resolvePresetTweaks } from '@/lib/presets/resolver';
 import { isAllowedRemoteTweakUrl } from '@/lib/presets/tweak-url';
@@ -43,6 +49,26 @@ interface PresetsContextValue {
     ) => void;
     deleteLocalPreset: (id: string) => void;
     exportPreset: (id: string) => void;
+    /** Downloads every saved preset as one file */
+    exportLocalPresets: () => void;
+    /** Saves imported presets, skipping ones already saved */
+    importPresets: (presets: ImportedPreset[]) => {
+        added: number;
+        skipped: number;
+    };
+}
+
+/** Makes the browser download a JSON file */
+function downloadJson(fileName: string, json: string) {
+    const downloadAnchor = document.createElement('a');
+    downloadAnchor.setAttribute(
+        'href',
+        `data:text/json;charset=utf-8,${encodeURIComponent(json)}`
+    );
+    downloadAnchor.setAttribute('download', fileName);
+    document.body.append(downloadAnchor);
+    downloadAnchor.click();
+    downloadAnchor.remove();
 }
 
 const PresetsContext = createContext<PresetsContextValue | undefined>(
@@ -325,30 +351,36 @@ export function PresetsProvider({ children }: { children: React.ReactNode }) {
             const preset = findPresetById(id);
             if (!preset) return;
 
-            // Prepare export data including presetTweaks
-            const exportData = {
-                version: 1,
-                name: preset.name,
-                description: preset.description,
-                status: preset.status ?? 'enabled',
-                configuration: preset.configuration,
-                presetTweaks: preset.presetTweaks || [],
-            };
-
-            const dataStr =
-                'data:text/json;charset=utf-8,' +
-                encodeURIComponent(JSON.stringify(exportData, null, 2));
-            const downloadAnchor = document.createElement('a');
-            downloadAnchor.setAttribute('href', dataStr);
-            downloadAnchor.setAttribute(
-                'download',
-                `${preset.name.toLowerCase().replaceAll(/[^a-z0-9]/g, '_')}_preset.json`
+            downloadJson(
+                `${preset.name.toLowerCase().replaceAll(/[^a-z0-9]/g, '_')}_preset.json`,
+                serializePreset(preset)
             );
-            document.body.append(downloadAnchor);
-            downloadAnchor.click();
-            downloadAnchor.remove();
         },
         [findPresetById]
+    );
+
+    const exportLocalPresets = useCallback(() => {
+        if (localPresets.length === 0) return;
+        const date = new Date().toISOString().slice(0, 10);
+        downloadJson(
+            `nuttyb_presets_${date}.json`,
+            serializePresets(localPresets)
+        );
+    }, [localPresets]);
+
+    const importPresets = useCallback(
+        (imported: ImportedPreset[]) => {
+            const { presets, skipped } = toNewPresets(
+                imported,
+                localPresets,
+                () => crypto.randomUUID()
+            );
+            if (presets.length > 0) {
+                setLocalPresets((prev) => [...prev, ...presets]);
+            }
+            return { added: presets.length, skipped };
+        },
+        [localPresets, setLocalPresets]
     );
 
     const value = useMemo(
@@ -362,6 +394,8 @@ export function PresetsProvider({ children }: { children: React.ReactNode }) {
             selectPreset,
             deleteLocalPreset,
             exportPreset,
+            exportLocalPresets,
+            importPresets,
             savePreset,
         }),
         [
@@ -374,6 +408,8 @@ export function PresetsProvider({ children }: { children: React.ReactNode }) {
             selectPreset,
             deleteLocalPreset,
             exportPreset,
+            exportLocalPresets,
+            importPresets,
             savePreset,
         ]
     );
