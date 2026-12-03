@@ -1,24 +1,33 @@
 {
     "$schema": "../schema.json",
     "id": "default",
-    "name": "Medium",
-    "description": "1.5× HP, 1.3× income, Mini Bosses",
+    "name": "Normal",
+    "description": "12 queens, 1.3× raptor and queen HP, 1× income and the Apex v2 tentacles. No T4 defences or T4 RFLRPC.",
     "configuration": {
-        "gameMap": "Full Metal Plate (12P)",
-        "lobbyName": "Raptors [Medium][Mini Bosses][1_5x QHP 1_5x HP]",
-        "raptorHpMult": 1.5,
-        "queenHpMult": 1.5,
+        "raptorHpMult": 1.3,
+        "queenHpMult": 1.3,
+        "queenCount": 12,
         "waves": [
-            "land-assault-raptor",
-            "matrona",
-            "mini-queen",
-            "consort",
-            "doombringer"
+            "apex-tentacles-v2"
         ],
         "start": "No rush",
-        "incomeMult": 1.3,
-        "buildPowerMult": 1.3,
+        "incomeMult": 1,
+        "buildPowerMult": 1,
         "buildDistMult": 1.5,
-        "queenCount": 42
+        "t3AideCap": 1,
+        "ecoStyle": "Classic",
+        "enabledMilitaryTiers": "T2-T3",
+        "isCrossFactionT2": true,
+        "isDefencesT4": false,
+        "isRFLRPCRebalance": true,
+        "isRFLRPCT4": false,
+        "t3UnitLauncher": "v1",
+        "isTumbleweedLauncher": false,
+        "isMegaNuke": false,
+        "isT3GeoWalls": false,
+        "isCorComXp": false,
+        "isLegComXp": false,
+        "effectsReduction": "Light",
+        "isReducedDeathEffects": true
     }
 }

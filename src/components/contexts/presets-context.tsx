@@ -115,8 +115,15 @@ export function PresetsProvider({ children }: { children: React.ReactNode }) {
                 }
             }
         }
-        // Difficulty presets from easiest (Medium is 'default'), then the rest by name
-        const order = ['casual', 'easy', 'default', 'hard'];
+        // Difficulty presets from easiest (Normal is 'default'), then the rest by name
+        const order = [
+            'very-easy',
+            'easy',
+            'default',
+            'hard',
+            'very-hard',
+            'insane',
+        ];
         dynamicPresets.sort((a, b) => {
             const indexA = order.indexOf(a.id);
             const indexB = order.indexOf(b.id);

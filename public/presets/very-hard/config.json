@@ -1,0 +1,38 @@
+{
+    "$schema": "../schema.json",
+    "id": "very-hard",
+    "name": "Very Hard",
+    "description": "Hard with 30 queens and the five Mini Bosses waves",
+    "configuration": {
+        "raptorHpMult": 2,
+        "queenHpMult": 2,
+        "queenCount": 30,
+        "waves": [
+            "land-assault-raptor",
+            "matrona",
+            "apex-tentacles-v2",
+            "mini-queen",
+            "consort",
+            "doombringer"
+        ],
+        "start": "No rush",
+        "incomeMult": 1,
+        "buildPowerMult": 1,
+        "buildDistMult": 1.5,
+        "t3AideCap": 1,
+        "ecoStyle": "Classic",
+        "enabledMilitaryTiers": "T2-T3",
+        "isCrossFactionT2": true,
+        "isDefencesT4": false,
+        "isRFLRPCRebalance": true,
+        "isRFLRPCT4": false,
+        "t3UnitLauncher": "v1",
+        "isTumbleweedLauncher": false,
+        "isMegaNuke": false,
+        "isT3GeoWalls": false,
+        "isCorComXp": false,
+        "isLegComXp": false,
+        "effectsReduction": "Light",
+        "isReducedDeathEffects": true
+    }
+}
