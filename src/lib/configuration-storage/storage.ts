@@ -1,5 +1,4 @@
 import {
-    CHALLENGES,
     type Configuration,
     DEFAULT_CONFIGURATION,
     ECO_MAX_TIERS,
@@ -10,11 +9,11 @@ import {
     START_OPTIONS,
     T3_UNIT_LAUNCHERS,
 } from '@/lib/command-generator/data/configuration';
+import { CHALLENGE_WAVES, WAVE_IDS } from '@/lib/command-generator/data/waves';
 
 /** Enum fields mapped to their allowed value sets, for sanitization. */
 const ENUM_FIELDS: {
     [K in
-        | 'challenges'
         | 'gameMap'
         | 'start'
         | 'enabledMilitaryTiers'
@@ -23,7 +22,6 @@ const ENUM_FIELDS: {
         | 'ecoMaxTier'
         | 't3UnitLauncher']: readonly Configuration[K][];
 } = {
-    challenges: CHALLENGES,
     gameMap: MAPS,
     start: START_OPTIONS,
     enabledMilitaryTiers: ENABLED_MILITARY_TIERS,
@@ -36,8 +34,9 @@ const ENUM_FIELDS: {
 /**
  * Sanitizes an untrusted/unknown value into a complete, valid Configuration.
  * Unknown keys are dropped, enum fields fall back to defaults when the value
- * isn't in the allowed set, and primitive fields fall back to defaults when
- * the type doesn't match (or the number isn't finite).
+ * isn't in the allowed set, the extra waves keep only known waves, and
+ * primitive fields fall back to defaults when the type doesn't match (or the
+ * number isn't finite).
  *
  * @param partial Untrusted candidate configuration (e.g. parsed JSON)
  * @returns A complete, valid Configuration
@@ -62,6 +61,13 @@ export function sanitizeConfiguration(partial: unknown): Configuration {
         const value = input[key];
         const defaultValue = DEFAULT_CONFIGURATION[key];
 
+        if (key === 'waves') {
+            if (Array.isArray(value)) {
+                result.waves = WAVE_IDS.filter((id) => value.includes(id));
+            }
+            continue;
+        }
+
         if (key in ENUM_FIELDS) {
             const allowedValues = ENUM_FIELDS[key as keyof typeof ENUM_FIELDS];
             if ((allowedValues as readonly unknown[]).includes(value)) {
@@ -85,6 +91,17 @@ export function sanitizeConfiguration(partial: unknown): Configuration {
     // configurations saved with it off
     if (!('t3UnitLauncher' in input) && input.isT3UnitLauncher === false) {
         result.t3UnitLauncher = 'Off';
+    }
+
+    // The extra waves replaced the Challenges setting; keep the waves a saved
+    // challenge turned on
+    const { challenges } = input;
+    if (
+        !('waves' in input) &&
+        typeof challenges === 'string' &&
+        Object.hasOwn(CHALLENGE_WAVES, challenges)
+    ) {
+        result.waves = CHALLENGE_WAVES[challenges];
     }
 
     return result;

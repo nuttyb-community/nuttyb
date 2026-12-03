@@ -1,9 +1,5 @@
-export const CHALLENGES = [
-    'None',
-    'Mini Bosses',
-    'Mini Bosses Extended',
-    'Experimental Wave Challenge',
-] as const;
+import { CHALLENGE_WAVES, MINI_BOSSES_WAVES, type WaveId } from './waves';
+
 export const MAPS = [
     'Full Metal Plate (12P)',
     'Raptor Crater (16P)',
@@ -37,7 +33,6 @@ export const T3_UNIT_LAUNCHERS = ['Off', 'v1', 'v2'] as const;
 // Evolving eco's max tier
 export const ECO_MAX_TIERS = [4, 5, 6, 7, 8, 9, 10, 11] as const;
 
-export type Challenges = (typeof CHALLENGES)[number];
 export type GameMap = (typeof MAPS)[number];
 export type StartOption = (typeof START_OPTIONS)[number];
 export type EnabledMilitaryTiers = (typeof ENABLED_MILITARY_TIERS)[number];
@@ -46,8 +41,8 @@ export type EcoStyle = (typeof ECO_STYLES)[number];
 export type T3UnitLauncher = (typeof T3_UNIT_LAUNCHERS)[number];
 
 export interface Configuration {
-    challenges: Challenges;
-    isApexTentaclesV2: boolean;
+    /** Extra waves, in the order WAVE_IDS lists them */
+    waves: readonly WaveId[];
     gameMap: GameMap;
     start: StartOption;
     lobbyName: string;
@@ -77,8 +72,7 @@ export interface Configuration {
 }
 
 export const DEFAULT_CONFIGURATION: Configuration = {
-    challenges: 'Mini Bosses',
-    isApexTentaclesV2: false,
+    waves: MINI_BOSSES_WAVES,
     gameMap: 'Full Metal Plate (12P)',
     start: 'No rush',
     lobbyName: '',
@@ -108,34 +102,37 @@ export const DEFAULT_CONFIGURATION: Configuration = {
 };
 
 /**
- * Generates the default lobby name tag from the challenge and the active
+ * Whether two values of a setting match. Lists match when they hold the same
+ * items in the same order.
+ */
+export function isSameSettingValue(a: unknown, b: unknown): boolean {
+    if (Array.isArray(a) && Array.isArray(b)) {
+        return a.length === b.length && a.every((item, i) => item === b[i]);
+    }
+    return a === b;
+}
+
+/** Lobby name tags for the wave sets of the former Challenges setting */
+const WAVE_TAGS: readonly [readonly WaveId[], string][] = [
+    [CHALLENGE_WAVES['Mini Bosses'], ' [Mini Bosses]'],
+    [CHALLENGE_WAVES['Mini Bosses Extended'], ' [Mini Bosses Ext]'],
+    [CHALLENGE_WAVES['Experimental Wave Challenge'], ' [Expo Waves]'],
+];
+
+/**
+ * Generates the default lobby name tag from the extra waves and the active
  * preset's name. Without a preset, the preset part is left out.
  */
 export function getDefaultLobbyNameTag(
-    config: { challenges: Challenges },
+    config: { waves: readonly WaveId[] },
     presetName?: string
 ): string {
-    let challengeTag = '';
-    switch (config.challenges) {
-        case 'Mini Bosses':
-            challengeTag = ' [Mini Bosses]';
-
-            break;
-
-        case 'Mini Bosses Extended':
-            challengeTag = ' [Mini Bosses Ext]';
-
-            break;
-
-        case 'Experimental Wave Challenge':
-            challengeTag = ' [Expo Waves]';
-
-            break;
-
-        // No default
+    let wavesTag = config.waves.length > 0 ? ' [Extra Waves]' : '';
+    for (const [waves, tag] of WAVE_TAGS) {
+        if (isSameSettingValue(waves, config.waves)) wavesTag = tag;
     }
 
     const presetTag = presetName ? `[${presetName}]` : '';
 
-    return `Raptors${challengeTag}${presetTag}[No Mex]`;
+    return `Raptors${wavesTag}${presetTag}[No Mex]`;
 }

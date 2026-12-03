@@ -23,13 +23,27 @@
             "description": "Sparse merge over the defaults",
             "additionalProperties": false,
             "properties": {
-                "challenges": {
-                    "enum": [
-                        "None",
-                        "Mini Bosses",
-                        "Mini Bosses Extended",
-                        "Experimental Wave Challenge"
-                    ]
+                "waves": {
+                    "type": "array",
+                    "items": {
+                        "enum": [
+                            "hive-assault-basic",
+                            "land-swarmer-t3",
+                            "air-scout-t2",
+                            "land-assault-raptor",
+                            "evolved-motort4",
+                            "hive-assault-heavy",
+                            "matrona",
+                            "apex-tentacles-v2",
+                            "mini-queen",
+                            "arm-com-boss",
+                            "hive-assault-superheavy",
+                            "consort",
+                            "air-kamikaze-t2",
+                            "doombringer"
+                        ]
+                    },
+                    "uniqueItems": true
                 },
                 "gameMap": {
                     "enum": [
@@ -51,7 +65,6 @@
                     "enum": ["No rush", "No rush solo", "Zero grace", "Surrounded"]
                 },
                 "lobbyName": { "type": "string" },
-                "isApexTentaclesV2": { "type": "boolean" },
                 "enabledMilitaryTiers": { "enum": ["None", "T3", "T2-T3", "T1-T3"] },
                 "ecoStyle": { "enum": ["Classic", "Evolving"] },
                 "isRFLRPCRebalance": { "type": "boolean" },

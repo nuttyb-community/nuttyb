@@ -198,12 +198,15 @@ function minifyCached(content: string): string {
  *
  * @param sources Lua sources (must be pre-sorted by priority)
  * @param slotType Either 'tweakdefs' or 'tweakunits'
+ * @param slotBreaks The first source at or past each of these priorities
+ * starts a new slot, so it never shares one with the sources before it
  * @returns Packed commands and slot usage
  * @throws Error if slot limit exceeded
  */
 export function packLuaSources(
     sources: readonly LuaSource[],
-    slotType: LuaTweakType
+    slotType: LuaTweakType,
+    slotBreaks: readonly number[] = []
 ): PackingResult {
     if (sources.length === 0) {
         return {
@@ -234,7 +237,13 @@ export function packLuaSources(
         isPlainTable: false,
     };
 
+    let previousPriority = Number.NEGATIVE_INFINITY;
     for (const source of processedSources) {
+        const startsNewSlot = slotBreaks.some(
+            (slotBreak) =>
+                previousPriority < slotBreak && source.priority >= slotBreak
+        );
+        previousPriority = source.priority;
         const remainingContent = source.remainingContent;
         const minifiedRemaining = source.minifiedRemaining;
         const sourceIsPlainTable =
@@ -248,6 +257,7 @@ export function packLuaSources(
             (sourceIsPlainTable && currentSlot.remainingContent);
 
         const fitsInCurrentSlot =
+            !startsNewSlot &&
             !needsNewSlotForPlainTable &&
             canFitInSlot(
                 currentSlot.sources,

@@ -8,7 +8,13 @@
         "lobbyName": "Raptors [Hard][Mini Bosses][3x QHP 3x HP]",
         "raptorHpMult": 3,
         "queenHpMult": 3,
-        "challenges": "Mini Bosses",
+        "waves": [
+            "land-assault-raptor",
+            "matrona",
+            "mini-queen",
+            "consort",
+            "doombringer"
+        ],
         "start": "No rush",
         "incomeMult": 1.3,
         "buildPowerMult": 1.3,

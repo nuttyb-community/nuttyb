@@ -34,13 +34,19 @@ export function getMappedData(configuration: Configuration): {
         const configValue = configuration[configKey as keyof Configuration];
         const mapping = CONFIGURATION_MAPPING[configKey as keyof Configuration];
         if (!mapping) continue;
-        const tweakValue = mapping.values[
-            `${configValue}` as keyof typeof mapping.values
-        ] as TweakValue | undefined;
+        // A list setting (the extra waves) maps each of its items
+        const values: readonly unknown[] = Array.isArray(configValue)
+            ? configValue
+            : [configValue];
+        for (const value of values) {
+            const tweakValue = mapping.values[
+                `${value}` as keyof typeof mapping.values
+            ] as TweakValue | undefined;
 
-        commands.push(...(tweakValue?.command ?? []));
-        tweakunits.push(...(tweakValue?.tweakunits ?? []));
-        tweakdefs.push(...(tweakValue?.tweakdefs ?? []));
+            commands.push(...(tweakValue?.command ?? []));
+            tweakunits.push(...(tweakValue?.tweakunits ?? []));
+            tweakdefs.push(...(tweakValue?.tweakdefs ?? []));
+        }
     }
 
     return { commands, tweakunits, tweakdefs };

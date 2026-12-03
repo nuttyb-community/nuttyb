@@ -66,7 +66,7 @@ describe('sanitizeConfiguration', () => {
     test('passes a fully valid config through unchanged', () => {
         const validConfig: Configuration = {
             ...DEFAULT_CONFIGURATION,
-            challenges: 'Mini Bosses Extended',
+            waves: ['matrona', 'apex-tentacles-v2', 'doombringer'],
             gameMap: 'Darkside (12P)',
             start: 'Zero grace',
             lobbyName: 'Custom Lobby',
@@ -87,6 +87,51 @@ describe('sanitizeConfiguration', () => {
         };
 
         expect(sanitizeConfiguration(validConfig)).toEqual(validConfig);
+    });
+
+    test('keeps only known waves, once each, in schedule order', () => {
+        expect(
+            sanitizeConfiguration({
+                waves: ['doombringer', 'unknown', 'matrona', 'doombringer', 3],
+            }).waves
+        ).toEqual(['matrona', 'doombringer']);
+        expect(sanitizeConfiguration({ waves: 'matrona' }).waves).toEqual(
+            DEFAULT_CONFIGURATION.waves
+        );
+    });
+
+    test('turns a saved challenge into its waves', () => {
+        expect(sanitizeConfiguration({ challenges: 'None' }).waves).toEqual([]);
+        expect(
+            sanitizeConfiguration({ challenges: 'Mini Bosses Extended' }).waves
+        ).toEqual([
+            'land-assault-raptor',
+            'matrona',
+            'mini-queen',
+            'arm-com-boss',
+            'consort',
+            'doombringer',
+        ]);
+        expect(
+            sanitizeConfiguration({ challenges: 'Experimental Wave Challenge' })
+                .waves
+        ).toEqual([
+            'hive-assault-basic',
+            'land-swarmer-t3',
+            'air-scout-t2',
+            'evolved-motort4',
+            'hive-assault-heavy',
+            'hive-assault-superheavy',
+            'air-kamikaze-t2',
+        ]);
+        // Waves saved alongside win, and unknown challenges change nothing
+        expect(
+            sanitizeConfiguration({ challenges: 'None', waves: ['consort'] })
+                .waves
+        ).toEqual(['consort']);
+        expect(sanitizeConfiguration({ challenges: 'toString' }).waves).toEqual(
+            DEFAULT_CONFIGURATION.waves
+        );
     });
 
     test('keeps the T3 unit launcher off for configs saved with the old on/off setting', () => {
