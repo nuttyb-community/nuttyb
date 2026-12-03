@@ -396,7 +396,6 @@ do
 
     local overrides = {
         raptor_hive_swarmer_basic = {
-            nochasecategory = 'OBJECT',
             icontype = 'raptor_land_swarmer_basic_t1_v1',
         },
         raptor_hive_assault_basic = {
