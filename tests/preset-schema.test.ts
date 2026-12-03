@@ -5,7 +5,6 @@ import path from 'node:path';
 import Ajv from 'ajv';
 
 import {
-    CHALLENGES,
     DEFAULT_CONFIGURATION,
     ECO_MAX_TIERS,
     ECO_STYLES,
@@ -15,6 +14,7 @@ import {
     START_OPTIONS,
 } from '@/lib/command-generator/data/configuration';
 import { LUA_PRIORITIES } from '@/lib/command-generator/data/configuration-mapping';
+import { WAVE_IDS } from '@/lib/command-generator/data/waves';
 import { LUA_TWEAK_TYPES } from '@/types/types';
 
 import schema from '../public/presets/schema.json';
@@ -45,7 +45,7 @@ test('preset schema matches Configuration and tweak types', () => {
     expect(Object.keys(config).toSorted()).toEqual(
         Object.keys(DEFAULT_CONFIGURATION).toSorted()
     );
-    expect(config.challenges.enum).toEqual([...CHALLENGES]);
+    expect(config.waves.items.enum).toEqual([...WAVE_IDS]);
     expect(config.gameMap.enum).toEqual([...MAPS]);
     expect(config.start.enum).toEqual([...START_OPTIONS]);
     expect(config.enabledMilitaryTiers.enum).toEqual([

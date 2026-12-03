@@ -9,7 +9,7 @@
         "lobbyName": "Raptors [Casual][1_3x QHP 1_3x HP]",
         "raptorHpMult": 1.3,
         "queenHpMult": 1.3,
-        "challenges": "None",
+        "waves": [],
         "start": "No rush",
         "incomeMult": 2,
         "buildPowerMult": 2,

@@ -14,6 +14,7 @@ import type { Configuration } from './data/configuration';
 import {
     DEFAULT_LUA_PRIORITY,
     LUA_PRIORITIES,
+    TWEAKDEFS_SLOT_BREAKS,
 } from './data/configuration-mapping';
 import { resolveLuaReference } from './interpolator';
 import type { LuaSource } from './packer';
@@ -376,7 +377,11 @@ export function generateCommands(
         ...tweakdefsSources,
         ...resolvePresetSources(presetTweaks, 'tweakdefs'),
     ]);
-    const tweakdefsResult = packLuaSources(sortedTweakdefs, 'tweakdefs');
+    const tweakdefsResult = packLuaSources(
+        sortedTweakdefs,
+        'tweakdefs',
+        TWEAKDEFS_SLOT_BREAKS
+    );
 
     // 4. Resolve and pack tweakunits (including preset tweaks merged into main pack)
     const tweakunitsSources = resolveLuaSources(luaFileMap, filteredUnitsPaths);

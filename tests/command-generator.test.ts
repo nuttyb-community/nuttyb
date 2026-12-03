@@ -28,6 +28,12 @@ import {
     DEFAULT_LUA_PRIORITY,
     LUA_PRIORITIES,
 } from '@/lib/command-generator/data/configuration-mapping';
+import {
+    getWaveFile,
+    WAVE_IDS,
+    WAVES,
+    type WaveId,
+} from '@/lib/command-generator/data/waves';
 import { type LuaSource, packLuaSources } from '@/lib/command-generator/packer';
 import { decode, encode } from '@/lib/encoders/base64';
 import {
@@ -302,21 +308,97 @@ describe('Enabled military tiers', () => {
     });
 });
 
-describe('Apex v2 tentacles', () => {
-    const waveFile = 'lua/waves/apex-tentacles-v2.lua';
+describe('Extra waves', () => {
+    const waveFiles = (waves: readonly WaveId[]) =>
+        getMappedData({ ...DEFAULT_CONFIGURATION, waves }).tweakdefs.filter(
+            (path) => path.startsWith('lua/waves/')
+        );
 
-    test('only load when enabled', () => {
-        const tweakdefs = (isApexTentaclesV2: boolean) =>
-            getMappedData({ ...DEFAULT_CONFIGURATION, isApexTentaclesV2 })
-                .tweakdefs;
-
-        expect(tweakdefs(false)).not.toContain(waveFile);
-        expect(tweakdefs(true)).toContain(waveFile);
+    test('load the file of each chosen wave, and no others', () => {
+        expect(waveFiles([])).toEqual([]);
+        expect(waveFiles(['matrona', 'apex-tentacles-v2'])).toEqual([
+            'lua/waves/matrona.lua',
+            'lua/waves/apex-tentacles-v2.lua',
+        ]);
+        expect(waveFiles(WAVE_IDS)).toHaveLength(WAVE_IDS.length);
     });
 
-    test('load after main-defs, which gives them a build limit of 0', () => {
-        expect(LUA_PRIORITIES[waveFile]).toBeGreaterThan(
-            LUA_PRIORITIES['lua/main-defs.lua']
+    test('each have a file in the bundle', () => {
+        const paths = new Set(luaFiles.map((file) => file.path));
+        expect(WAVES.map((wave) => wave.id)).toEqual([...WAVE_IDS]);
+        for (const id of WAVE_IDS) {
+            expect(paths.has(getWaveFile(id))).toBe(true);
+        }
+    });
+
+    test('Apex v2 tentacles load after main-defs, which gives them a build limit of 0', () => {
+        expect(
+            LUA_PRIORITIES[getWaveFile('apex-tentacles-v2')]
+        ).toBeGreaterThan(LUA_PRIORITIES['lua/main-defs.lua']);
+    });
+
+    test('get slots of their own, above the last slot of performance options', () => {
+        const isWave = (path: string) => path.startsWith('lua/waves/');
+        const tweakdefsSlots = (waves: readonly WaveId[]) =>
+            generateCommands(
+                { ...DEFAULT_CONFIGURATION, waves },
+                luaFiles
+            ).commands.flatMap((command) =>
+                command.type === 'tweakdefs' && command.slot
+                    ? [command.slot.sources.map(cleanLuaPath)]
+                    : []
+            );
+        const performance = [
+            'lua/effects-reduction.template.lua',
+            'lua/death-effects-reduction.lua',
+        ];
+
+        const slots = tweakdefsSlots(WAVE_IDS);
+        expect(slots.at(-1)).toEqual(performance);
+        const waveSlots = slots.filter((sources) => sources.some(isWave));
+        expect(waveSlots.flat()).toEqual(WAVE_IDS.map(getWaveFile));
+        // Contiguous, right above the last slot
+        expect(slots.slice(-1 - waveSlots.length, -1)).toEqual(waveSlots);
+
+        expect(tweakdefsSlots([]).at(-1)).toEqual(performance);
+    });
+
+    test('the packer starts a new slot at each slot break, even when the file fits', () => {
+        const sources: LuaSource[] = [1, 15, 15, 20, 21].map((priority, i) => ({
+            path: `lua/file${i}.lua`,
+            content: `do\n    local x${i} = ${i}\nend`,
+            priority,
+        }));
+        const slotSources = (slotBreaks?: number[]) =>
+            packLuaSources(sources, 'tweakdefs', slotBreaks).commands.map(
+                (command) => command.slot?.sources
+            );
+
+        expect(slotSources()).toEqual([sources.map((source) => source.path)]);
+        expect(slotSources([15, 20])).toEqual([
+            ['lua/file0.lua'],
+            ['lua/file1.lua', 'lua/file2.lua'],
+            ['lua/file3.lua', 'lua/file4.lua'],
+        ]);
+        // A break no file sits at starts a slot at the next file past it
+        expect(slotSources([10, 30])).toEqual([
+            ['lua/file0.lua'],
+            [
+                'lua/file1.lua',
+                'lua/file2.lua',
+                'lua/file3.lua',
+                'lua/file4.lua',
+            ],
+        ]);
+    });
+
+    test('all of them together still fit the tweak slots', () => {
+        const result = generateCommands(
+            { ...DEFAULT_CONFIGURATION, waves: WAVE_IDS },
+            luaFiles
+        );
+        expect(result.slotUsage.tweakdefs).toBeLessThanOrEqual(
+            MAX_SLOTS_PER_TYPE
         );
     });
 });

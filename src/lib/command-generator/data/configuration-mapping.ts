@@ -1,4 +1,28 @@
-import type { ValueMapping } from '@/types/types';
+import type { TweakValue, ValueMapping } from '@/types/types';
+
+import { getWaveFile, WAVE_IDS, type WaveId } from './waves';
+
+/**
+ * Extra waves load after every other tweak, in tweakdefs slots of their own.
+ * apex-tentacles-v2 must load after main-defs, which sets the build limit it
+ * lifts. They also load after the game-wide rules, which still cover them
+ * because each wave only copies units the rules have already changed. So a
+ * wave must not add what those rules look for: beam weapons, shields or build
+ * options.
+ */
+const WAVES_PRIORITY = 100;
+
+/** The performance options load last, in the last tweakdefs slot */
+const PERFORMANCE_PRIORITY = 110;
+
+/**
+ * Priorities that start a new tweakdefs slot: the waves get slots of their
+ * own, and the performance options always get the last one.
+ */
+export const TWEAKDEFS_SLOT_BREAKS: readonly number[] = [
+    WAVES_PRIORITY,
+    PERFORMANCE_PRIORITY,
+];
 
 /**
  * Priority levels for Lua files (0 = highest priority, loads first).
@@ -22,22 +46,7 @@ export const LUA_PRIORITIES: Record<string, number> = {
     'lua/builders-t3.template.lua': 4,
     'lua/defences-t3.lua': 4,
     'lua/defences-t4.lua': 4,
-    'lua/waves/land-assault-raptor.lua': 5,
-    'lua/waves/matrona.lua': 5,
-    'lua/waves/mini-queen.lua': 5,
-    'lua/waves/consort.lua': 5,
-    'lua/waves/doombringer.lua': 5,
-    'lua/waves/arm-com-boss.lua': 5,
-    // Lifts the build limit main-defs gives the Apex v2 tentacles
-    'lua/waves/apex-tentacles-v2.lua': 5,
     'lua/mega-nuke.lua': 5,
-    'lua/waves/hive-assault-basic.lua': 6,
-    'lua/waves/land-swarmer-t3.lua': 6,
-    'lua/waves/air-scout-t2.lua': 6,
-    'lua/waves/evolved-motort4.lua': 6,
-    'lua/waves/hive-assault-heavy.lua': 6,
-    'lua/waves/hive-assault-superheavy.lua': 6,
-    'lua/waves/air-kamikaze-t2.lua': 6,
     'lua/cross-faction-t2.lua': 7,
     'lua/lrpc-rebalance.lua': 7,
     'lua/eco-t4.lua': 9,
@@ -50,18 +59,23 @@ export const LUA_PRIORITIES: Record<string, number> = {
     'lua/unit-launchers-v1.lua': 13,
     'lua/unit-launchers-tumbleweed.lua': 13,
     'lua/geo+walls-t3.lua': 14,
-    // Game-wide rules run after every file that creates units
+    // Game-wide rules run after every file that creates units except the extra
+    // waves (see WAVES_PRIORITY)
     'lua/mini-artillery-off.lua': 20,
     'lua/shields-faint.lua': 20,
     'lua/beams-ignore-holos.lua': 20,
+    ...Object.fromEntries(
+        WAVE_IDS.map((id) => [getWaveFile(id), WAVES_PRIORITY])
+    ),
     // Performance options cover every unit, so they run last
-    'lua/effects-reduction.template.lua': 30,
-    'lua/death-effects-reduction.lua': 31,
+    'lua/effects-reduction.template.lua': PERFORMANCE_PRIORITY,
+    'lua/death-effects-reduction.lua': PERFORMANCE_PRIORITY + 1,
 } as const;
 
 /**
- * Default priority for Lua files not explicitly listed.
- * Placed after core files but before experimental features.
+ * Default priority for Lua files not explicitly listed, such as preset tweaks
+ * that replace nothing: after every built-in tweak except the extra waves and
+ * the performance options.
  */
 export const DEFAULT_LUA_PRIORITY = 99;
 
@@ -152,41 +166,11 @@ export const BASE_TWEAKS = {
 } as const;
 
 export const CONFIGURATION_MAPPING: ValueMapping = {
-    challenges: {
-        description: 'Challenges',
-        values: {
-            None: undefined,
-            'Mini Bosses': {
-                tweakdefs: [
-                    'lua/waves/land-assault-raptor.lua',
-                    'lua/waves/matrona.lua',
-                    'lua/waves/mini-queen.lua',
-                    'lua/waves/consort.lua',
-                    'lua/waves/doombringer.lua',
-                ],
-            },
-            'Mini Bosses Extended': {
-                tweakdefs: [
-                    'lua/waves/land-assault-raptor.lua',
-                    'lua/waves/matrona.lua',
-                    'lua/waves/mini-queen.lua',
-                    'lua/waves/consort.lua',
-                    'lua/waves/doombringer.lua',
-                    'lua/waves/arm-com-boss.lua',
-                ],
-            },
-            'Experimental Wave Challenge': {
-                tweakdefs: [
-                    'lua/waves/hive-assault-basic.lua',
-                    'lua/waves/land-swarmer-t3.lua',
-                    'lua/waves/air-scout-t2.lua',
-                    'lua/waves/evolved-motort4.lua',
-                    'lua/waves/hive-assault-heavy.lua',
-                    'lua/waves/hive-assault-superheavy.lua',
-                    'lua/waves/air-kamikaze-t2.lua',
-                ],
-            },
-        },
+    waves: {
+        description: 'Extra waves',
+        values: Object.fromEntries(
+            WAVE_IDS.map((id) => [id, { tweakdefs: [getWaveFile(id)] }])
+        ) as Record<WaveId, TweakValue>,
     },
     gameMap: {
         description: 'Map',
@@ -342,13 +326,6 @@ export const CONFIGURATION_MAPPING: ValueMapping = {
                     '!raptor_raptorstart avoid',
                 ],
             },
-        },
-    },
-    isApexTentaclesV2: {
-        description: 'Apex v2 tentacles',
-        values: {
-            true: { tweakdefs: ['lua/waves/apex-tentacles-v2.lua'] },
-            false: undefined,
         },
     },
     lobbyName: {

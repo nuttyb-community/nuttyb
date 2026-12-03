@@ -70,7 +70,7 @@ Adding a *new* tweak to your preset (modifying the `presetTweaks` array in `conf
         "queenHpMult": 1.3,
         "isCrossFactionT2": true,
         "isDefencesT4": true,
-        "challenges": "Mini Bosses",
+        "waves": ["land-assault-raptor", "matrona", "mini-queen", "consort", "doombringer"],
         "gameMap": "Full Metal Plate (12P)",
         "start": "No rush",
         "lobbyName": "My Lobby",
@@ -115,8 +115,7 @@ Adding a *new* tweak to your preset (modifying the `presetTweaks` array in `conf
 | `queenHpMult` | number | Queen HP multiplier (0.1 – 10) |
 | `isCrossFactionT2` | boolean | Enable cross-faction T2 labs (70% extra cost) |
 | `isDefencesT4` | boolean | Enable T4 defences |
-| `challenges` | string | `"None"`, `"Mini Bosses"`, `"Mini Bosses Extended"`, `"Experimental Wave Challenge"` |
-| `isApexTentaclesV2` | boolean | Let BAR's high-trajectory Apex v2 tentacles spawn |
+| `waves` | string[] | Extra waves, each named after its file in `lua/waves/` (e.g. `"matrona"`, `"apex-tentacles-v2"`); `[]` for none. Presets saved with the former `challenges` setting keep its waves. |
 | `gameMap` | string | Map name (e.g. `"Full Metal Plate (12P)"`) |
 | `start` | string | `"No rush"`, `"No rush solo"`, `"Zero grace"`, `"Surrounded"` |
 | `lobbyName` | string | Default lobby name |

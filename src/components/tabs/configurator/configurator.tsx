@@ -9,6 +9,7 @@ import { ResetButton } from './reset-button';
 import { CustomTweaksSection } from './sections/custom-tweaks';
 import { DifficultySection } from './sections/difficulty';
 import { EconomySection } from './sections/economy';
+import { ExtraWavesSection } from './sections/extra-waves';
 import { ExtrasSection } from './sections/extras';
 import { GeneralSettingsSection } from './sections/general-settings';
 import { MilitarySection } from './sections/military';
@@ -27,6 +28,9 @@ export const Configurator: React.FC = () => (
             <SimpleGrid spacing='xl' cols={{ base: 1, md: 2 }}>
                 <GeneralSettingsSection />
                 <DifficultySection />
+            </SimpleGrid>
+            <ExtraWavesSection />
+            <SimpleGrid spacing='xl' cols={{ base: 1, md: 2 }}>
                 <EconomySection />
                 <MilitarySection />
                 <ExtrasSection />

@@ -15,7 +15,10 @@ import { useConfiguratorContext } from '@/components/contexts/configurator-conte
 import { useLuaBundleContext } from '@/components/contexts/lua-bundle-context';
 import { useLocalStorage } from '@/hooks/use-local-storage';
 import type { EnabledCustomTweak } from '@/lib/command-generator/command-generator';
-import type { Configuration } from '@/lib/command-generator/data/configuration';
+import {
+    type Configuration,
+    isSameSettingValue,
+} from '@/lib/command-generator/data/configuration';
 import {
     ACTIVE_PRESET_ID_STORAGE_KEY,
     LOCAL_PRESETS_STORAGE_KEY,
@@ -204,7 +207,7 @@ export function PresetsProvider({ children }: { children: React.ReactNode }) {
         for (const key of Object.keys(presetConfig) as Array<
             keyof typeof presetConfig
         >) {
-            if (configuration[key] !== presetConfig[key]) {
+            if (!isSameSettingValue(configuration[key], presetConfig[key])) {
                 return true;
             }
         }
@@ -225,7 +228,8 @@ export function PresetsProvider({ children }: { children: React.ReactNode }) {
             const currentLocal = prev.find((p) => p.id === activePresetId);
             if (!currentLocal) return prev;
 
-            // Configuration only has primitive values — stringify is safe
+            // Configuration holds primitives and the waves list, whose order
+            // is fixed, so stringify is safe
             if (
                 JSON.stringify(currentLocal.configuration) ===
                 JSON.stringify(configuration)
