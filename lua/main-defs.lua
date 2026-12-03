@@ -156,6 +156,7 @@ for _, raptorTurretName in pairs({
     'raptor_turret_basic_t2_v1',
     'raptor_turret_basic_t3_v1',
     'raptor_turret_basic_t4_v1',
+    'raptor_turret_brood_t4_v1',
     'raptor_turret_burrow_t2_v1',
     'raptor_turret_emp_t2_v1',
     'raptor_turret_emp_t3_v1',
