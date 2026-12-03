@@ -14,6 +14,7 @@ import type { Configuration } from './data/configuration';
 import {
     DEFAULT_LUA_PRIORITY,
     LUA_PRIORITIES,
+    PERFORMANCE_PRIORITY,
     TWEAKDEFS_SLOT_BREAKS,
 } from './data/configuration-mapping';
 import { resolveLuaReference } from './interpolator';
@@ -173,10 +174,12 @@ interface CustomTweakAllocationResult {
  *
  * @param usedSlots Slot indices already occupied by packed sources, per type
  * @param customTweaks Enabled custom tweaks sorted by priority
+ * @param slotLimits Per type, the slot index custom tweaks must stay below
  */
 function allocateCustomTweaks(
     usedSlots: Record<LuaTweakType, Set<number>>,
-    customTweaks: EnabledCustomTweak[] | undefined
+    customTweaks: EnabledCustomTweak[] | undefined,
+    slotLimits: Record<LuaTweakType, number>
 ): CustomTweakAllocationResult {
     if (!customTweaks || customTweaks.length === 0) {
         return {
@@ -193,7 +196,7 @@ function allocateCustomTweaks(
     for (const tweak of customTweaks) {
         // Find first available slot (slot 0 is reserved for packed sources)
         let slot: number | null = null;
-        for (let i = 1; i < MAX_SLOTS_PER_TYPE; i++) {
+        for (let i = 1; i < slotLimits[tweak.type]; i++) {
             if (!usedSlots[tweak.type].has(i)) {
                 slot = i;
                 break;
@@ -371,17 +374,24 @@ export function generateCommands(
         presetName
     );
 
-    // 3. Resolve and pack tweakdefs (including preset tweaks merged into main pack)
+    // 3. Resolve and pack tweakdefs (including preset tweaks merged into main pack).
+    // The performance options are packed apart, after the user's custom tweaks.
     const tweakdefsSources = resolveLuaSources(luaFileMap, filteredDefsPaths);
     const sortedTweakdefs = sortLua([
         ...tweakdefsSources,
         ...resolvePresetSources(presetTweaks, 'tweakdefs'),
     ]);
+    const isPerformance = (source: LuaSource) =>
+        source.priority >= PERFORMANCE_PRIORITY;
     const tweakdefsResult = packLuaSources(
-        sortedTweakdefs,
+        sortedTweakdefs.filter((source) => !isPerformance(source)),
         'tweakdefs',
         TWEAKDEFS_SLOT_BREAKS
     );
+    const performanceSources = sortedTweakdefs.filter(isPerformance);
+    // Counted first, so the custom tweaks leave enough slots free for them
+    const performanceSlotCount = packLuaSources(performanceSources, 'tweakdefs')
+        .commands.length;
 
     // 4. Resolve and pack tweakunits (including preset tweaks merged into main pack)
     const tweakunitsSources = resolveLuaSources(luaFileMap, filteredUnitsPaths);
@@ -413,7 +423,19 @@ export function generateCommands(
 
     const allocationResult = allocateCustomTweaks(
         usedSlots,
-        sortedCustomTweaks
+        sortedCustomTweaks,
+        {
+            tweakdefs: MAX_SLOTS_PER_TYPE - performanceSlotCount,
+            tweakunits: MAX_SLOTS_PER_TYPE,
+        }
+    );
+
+    // 5a. The performance options take the slots after every other tweakdefs
+    const performanceResult = packLuaSources(
+        performanceSources,
+        'tweakdefs',
+        [],
+        Math.max(-1, ...usedSlots.tweakdefs) + 1
     );
 
     // 5b. Convert custom tweak allocations to Command objects
@@ -456,12 +478,13 @@ export function generateCommands(
                 command: cmd,
                 // No slot property for plain commands
             })),
-        // Tweakdefs commands (already structured from packer)
+        // Tweakdefs commands in slot order: packed, custom, performance options
         ...tweakdefsResult.commands,
-        // Tweakunits commands (already structured from packer)
+        ...customCommands.filter((cmd) => cmd.type === 'tweakdefs'),
+        ...performanceResult.commands,
+        // Tweakunits commands (already structured from packer), then custom ones
         ...tweakunitsResult.commands,
-        // Custom tweak commands
-        ...customCommands,
+        ...customCommands.filter((cmd) => cmd.type === 'tweakunits'),
     ];
 
     // 7. Validate command sizes before returning
@@ -472,7 +495,8 @@ export function generateCommands(
         slotUsage: {
             tweakdefs:
                 tweakdefsResult.slotUsage.used +
-                allocationResult.allocated.tweakdefs,
+                allocationResult.allocated.tweakdefs +
+                performanceResult.slotUsage.used,
             tweakunits:
                 tweakunitsResult.slotUsage.used +
                 allocationResult.allocated.tweakunits,

@@ -3,25 +3,36 @@ import type { TweakValue, ValueMapping } from '@/types/types';
 import { getWaveFile, WAVE_IDS, type WaveId } from './waves';
 
 /**
- * Extra waves load after every other tweak, in tweakdefs slots of their own.
- * apex-tentacles-v2 must load after main-defs, which sets the build limit it
- * lifts. They also load after the game-wide rules, which still cover them
- * because each wave only copies units the rules have already changed. So a
- * wave must not add what those rules look for: beam weapons, shields or build
- * options.
+ * Extra waves load after every other built-in tweak except the performance
+ * options, in tweakdefs slots of their own. apex-tentacles-v2 must load after
+ * main-defs, which sets the build limit it lifts. They also load after the
+ * game-wide rules, which still cover them because each wave only copies units
+ * the rules have already changed. So a wave must not add what those rules look
+ * for: beam weapons, shields or build options.
  */
 const WAVES_PRIORITY = 100;
 
-/** The performance options load last, in the last tweakdefs slot */
-const PERFORMANCE_PRIORITY = 110;
+/**
+ * Default priority for Lua files not explicitly listed, such as preset tweaks
+ * that replace nothing: after the extra waves, so they can change the units
+ * the waves add, and before the performance options, so those cover the units
+ * they add.
+ */
+export const DEFAULT_LUA_PRIORITY = 105;
 
 /**
- * Priorities that start a new tweakdefs slot: the waves get slots of their
- * own, and the performance options always get the last one.
+ * The performance options load last: they are packed apart, into the last
+ * tweakdefs slots, after the user's custom tweakdefs too.
+ */
+export const PERFORMANCE_PRIORITY = 110;
+
+/**
+ * Priorities that start a new tweakdefs slot: the waves and the preset tweaks
+ * that replace nothing get slots of their own.
  */
 export const TWEAKDEFS_SLOT_BREAKS: readonly number[] = [
     WAVES_PRIORITY,
-    PERFORMANCE_PRIORITY,
+    DEFAULT_LUA_PRIORITY,
 ];
 
 /**
@@ -73,13 +84,6 @@ export const LUA_PRIORITIES: Record<string, number> = {
     'lua/effects-reduction.template.lua': PERFORMANCE_PRIORITY,
     'lua/death-effects-reduction.lua': PERFORMANCE_PRIORITY + 1,
 } as const;
-
-/**
- * Default priority for Lua files not explicitly listed, such as preset tweaks
- * that replace nothing: after every built-in tweak except the extra waves and
- * the performance options.
- */
-export const DEFAULT_LUA_PRIORITY = 99;
 
 /**
  * Base commands always included for Raptors mode.

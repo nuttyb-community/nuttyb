@@ -359,22 +359,26 @@ describe('Extra waves', () => {
         ).toBeGreaterThan(LUA_PRIORITIES['lua/main-defs.lua']);
     });
 
-    test('get slots of their own, above the last slot of performance options', () => {
-        const isWave = (path: string) => path.startsWith('lua/waves/');
-        const tweakdefsSlots = (waves: readonly WaveId[]) =>
-            generateCommands(
-                { ...DEFAULT_CONFIGURATION, waves },
-                luaFiles
-            ).commands.flatMap((command) =>
-                command.type === 'tweakdefs' && command.slot
-                    ? [command.slot.sources.map(cleanLuaPath)]
-                    : []
-            );
-        const performance = [
-            'lua/effects-reduction.template.lua',
-            'lua/death-effects-reduction.lua',
-        ];
+    const isWave = (path: string) => path.startsWith('lua/waves/');
+    const tweakdefsSlots = (
+        waves: readonly WaveId[],
+        customTweaks?: EnabledCustomTweak[]
+    ) =>
+        generateCommands(
+            { ...DEFAULT_CONFIGURATION, waves },
+            luaFiles,
+            customTweaks
+        ).commands.flatMap((command) =>
+            command.type === 'tweakdefs' && command.slot
+                ? [command.slot.sources.map(cleanLuaPath)]
+                : []
+        );
+    const performance = [
+        'lua/effects-reduction.template.lua',
+        'lua/death-effects-reduction.lua',
+    ];
 
+    test('get slots of their own, above the last slot of performance options', () => {
         const slots = tweakdefsSlots(WAVE_IDS);
         expect(slots.at(-1)).toEqual(performance);
         const waveSlots = slots.filter((sources) => sources.some(isWave));
@@ -383,6 +387,34 @@ describe('Extra waves', () => {
         expect(slots.slice(-1 - waveSlots.length, -1)).toEqual(waveSlots);
 
         expect(tweakdefsSlots([]).at(-1)).toEqual(performance);
+    });
+
+    test('come before preset tweaks that replace nothing and custom tweaks, so those can change wave units', () => {
+        const tweak = (
+            source: EnabledCustomTweak['source'],
+            description: string
+        ): EnabledCustomTweak => ({
+            id: source === 'preset' ? 1 : 2,
+            description,
+            type: 'tweakdefs',
+            code: encode(
+                `-- ${description}\ndo\n    UnitDefs.raptor_consort.health = 1\nend`
+            ),
+            priority: 0,
+            source,
+            enabled: true,
+        });
+
+        const slots = tweakdefsSlots(WAVE_IDS, [
+            tweak('preset', 'Preset tweak'),
+            tweak('user', 'Custom tweak'),
+        ]);
+        expect(slots.slice(-3)).toEqual([
+            ['preset:Preset tweak'],
+            ['custom:Custom tweak'],
+            performance,
+        ]);
+        expect(slots.at(-4)?.every(isWave)).toBe(true);
     });
 
     test('the packer starts a new slot at each slot break, even when the file fits', () => {
@@ -707,6 +739,20 @@ describe('Command size validation', () => {
         expect(Math.max(...slotIndices)).toBe(MAX_SLOTS_PER_TYPE - 1);
         expect(new Set(slotIndices).size).toBe(MAX_SLOTS_PER_TYPE);
         expect(result.droppedCustomTweaks.length).toBeGreaterThan(0);
+
+        // The performance options keep the last slot
+        const lastSlot = result.commands.find(
+            (cmd) =>
+                cmd.type === 'tweakdefs' &&
+                cmd.slot?.index === MAX_SLOTS_PER_TYPE - 1
+        );
+        expect(lastSlot?.slot?.sources.map(cleanLuaPath)).toEqual([
+            'lua/effects-reduction.template.lua',
+            'lua/death-effects-reduction.lua',
+        ]);
+        expect(lastSlot?.command).toStartWith(
+            `!bset tweakdefs${MAX_SLOTS_PER_TYPE - 1} `
+        );
     });
 
     test('Valid custom tweaks are allocated while oversized ones are dropped', () => {

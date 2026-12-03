@@ -9,7 +9,7 @@ When you select a preset:
 - It **applies your preset's configuration** (settings like raptor HP, map, economy multipliers, etc.). Only the keys you define override the defaults — everything else stays.
 - It **keeps all the regular settings** in the configurator, so you can fine-tune the preset afterwards. Changed settings mark the preset as modified (`*`).
 - Its **name goes into the default lobby name tag**, e.g. `NuttyB CE [Mini Bosses][Medium][No Mex]`. A custom lobby name tag replaces it.
-- Any **custom Lua tweaks** in your preset get merged into the bundle. If a tweak has a `replaces` field matching a built-in tweak, yours replaces it. If not, it's added alongside everything else.
+- Any **custom Lua tweaks** in your preset get merged into the bundle. If a tweak has a `replaces` field matching a built-in tweak, yours replaces it and loads in its place. If not, it's added: a tweakdefs one loads after the extra waves, so it can change their units, and before the effects reduction options.
 
 > Only one preset can be active at a time. You can export presets and manually merge them into one if needed.
 
@@ -140,7 +140,7 @@ Adding a *new* tweak to your preset (modifying the `presetTweaks` array in `conf
 | `description` | Yes | Human-readable name |
 | `type` | Yes | `"tweakdefs"` or `"tweakunits"` |
 | `path` | Yes | GitHub raw URL (`raw.githubusercontent.com` or `gist.githubusercontent.com`) or bundle path |
-| `replaces` | No | Built-in tweak path(s) to replace. Can be a string or array. If omitted, the tweak is **added** alongside everything. |
+| `replaces` | No | Built-in tweak path(s) to replace. Can be a string or array. If omitted, the tweak is **added**, and a tweakdefs one loads after the extra waves and before the effects reduction options. |
 
 ## Character Limits & Minification
 

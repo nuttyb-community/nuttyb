@@ -200,13 +200,15 @@ function minifyCached(content: string): string {
  * @param slotType Either 'tweakdefs' or 'tweakunits'
  * @param slotBreaks The first source at or past each of these priorities
  * starts a new slot, so it never shares one with the sources before it
+ * @param firstSlot Index of the first slot to fill
  * @returns Packed commands and slot usage
  * @throws Error if slot limit exceeded
  */
 export function packLuaSources(
     sources: readonly LuaSource[],
     slotType: LuaTweakType,
-    slotBreaks: readonly number[] = []
+    slotBreaks: readonly number[] = [],
+    firstSlot = 0
 ): PackingResult {
     if (sources.length === 0) {
         return {
@@ -305,9 +307,9 @@ export function packLuaSources(
         slots.push(currentSlot);
     }
 
-    if (slots.length > MAX_SLOTS_PER_TYPE) {
+    if (firstSlot + slots.length > MAX_SLOTS_PER_TYPE) {
         throw new Error(
-            `Too many ${slotType} slots needed (${slots.length}). ` +
+            `Too many ${slotType} slots needed (${firstSlot + slots.length}). ` +
                 `Maximum is ${MAX_SLOTS_PER_TYPE}. Disable some settings to reduce usage.`
         );
     }
@@ -320,7 +322,8 @@ export function packLuaSources(
             slot.minifiedContent
         );
         const encoded = encode(finalMinifiedContent);
-        const slotName = formatSlotName(slotType, i);
+        const index = firstSlot + i;
+        const slotName = formatSlotName(slotType, index);
         const commandString = `!bset ${slotName} ${encoded}`;
 
         const finalUnminifiedContent = buildFinalContent(
@@ -333,7 +336,7 @@ export function packLuaSources(
             type: slotType, // 'tweakdefs' or 'tweakunits'
             command: commandString,
             slot: {
-                index: i,
+                index,
                 sources: slot.sources,
                 content: finalUnminifiedContent,
             },
