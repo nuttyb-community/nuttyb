@@ -26,7 +26,20 @@ for unitName, unitDef in pairs(UnitDefs) do
         unitDef.customparams
         and unitDef.customparams.subfolder == 'other/raptors'
     then
-        unitDef.nochasecategory = 'OBJECT'
+        -- Only raptors with a weapon aimed at aircraft chase them; the rest
+        -- keep BAR's VTOL. OBJECT only covers untargetable decorations, so
+        -- it lets a raptor chase anything. Copies later tweaks make of these
+        -- raptors keep it.
+        local targetsAircraft = false
+        for _, weapon in ipairs(unitDef.weapons or {}) do
+            local categories = string.upper(weapon.onlytargetcategory or '')
+            for category in string.gmatch(categories, '%S+') do
+                if category == 'VTOL' then
+                    targetsAircraft = true
+                end
+            end
+        end
+        unitDef.nochasecategory = targetsAircraft and 'OBJECT' or 'VTOL'
     end
 end
 
