@@ -1,5 +1,5 @@
 -- TPL_HP_MULTIPLIERX.HP
--- NuttyB v1.52 TPL_HP_MULTIPLIERX HP
+-- NuttyB v1.52a TPL_HP_MULTIPLIERX HP
 -- https://github.com/nuttyb-community/nuttyb
 
 for unitName, unitDef in pairs(UnitDefs) do
@@ -21,21 +21,40 @@ for unitName, unitDef in pairs(UnitDefs) do
         unitDef.health = unitDef.health * TPL_HP_MULTIPLIER
         unitDef.sfxtypes = {}
     end
-end
-
-local oldUnitDef_Post = UnitDef_Post
-function UnitDef_Post(unitID, unitDef)
-    if oldUnitDef_Post and oldUnitDef_Post ~= UnitDef_Post then
-        oldUnitDef_Post(unitID, unitDef)
-    end
 
     if
         unitDef.customparams
         and unitDef.customparams.subfolder == 'other/raptors'
     then
         unitDef.nochasecategory = 'OBJECT'
-        if unitDef.metalcost and unitDef.health then
-            unitDef.metalcost = math.floor(unitDef.health * 0.75 / TPL_HP_MULTIPLIER)
+    end
+end
+
+-- Raptor metal costs follow their health without the HP multiplier. BAR sets
+-- every raptor's metal cost from its health after all tweaks run, then calls
+-- Spring.GetModOptions() again while it loads the weapons, so costs set from
+-- there are the ones the game keeps. BAR clears the UnitDefs global by then,
+-- so the table is kept here.
+do
+    local unitDefs = UnitDefs
+    local getModOptions = Spring.GetModOptions
+
+    ---@diagnostic disable-next-line: duplicate-set-field
+    Spring.GetModOptions = function(...)
+        local options = getModOptions(...)
+
+        for _, unitDef in pairs(unitDefs) do
+            if
+                unitDef.customparams
+                and unitDef.customparams.subfolder == 'other/raptors'
+                and unitDef.metalcost
+                and unitDef.health
+            then
+                unitDef.metalcost =
+                    math.floor(unitDef.health * 0.75 / TPL_HP_MULTIPLIER)
+            end
         end
+
+        return options
     end
 end

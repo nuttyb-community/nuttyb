@@ -141,8 +141,10 @@ do
         },
     }, true)
 
-    -- Metal costs rise with raptor health above 1.3x. They are set in
-    -- UnitDef_Post so the game's own post-processing cannot overwrite them.
+    -- Metal costs rise with raptor health above 1.3x. BAR sets every
+    -- raptor's metal cost from its health after all tweaks run, then calls
+    -- Spring.GetModOptions() again while it loads the weapons, so costs set
+    -- from there are the ones the game keeps.
     local newCosts = {
         raptor_mama_ba = 36000,
         raptor_mama_fi = 36000,
@@ -155,18 +157,19 @@ do
         nbHpScale = nbHpMult / 1.3
     end
 
-    local oldUnitDef_Post = UnitDef_Post
+    local getModOptions = spring.GetModOptions
 
-    function UnitDef_Post(unitName, unitDef)
-        if oldUnitDef_Post then
-            oldUnitDef_Post(unitName, unitDef)
-        end
+    ---@diagnostic disable-next-line: duplicate-set-field
+    spring.GetModOptions = function(...)
+        local options = getModOptions(...)
 
         for matronaName, baseCost in pairs(newCosts) do
-            if UnitDefs[matronaName] then
-                UnitDefs[matronaName].metalcost =
+            if unitDefs[matronaName] then
+                unitDefs[matronaName].metalcost =
                     math.floor(baseCost * nbHpScale)
             end
         end
+
+        return options
     end
 end
