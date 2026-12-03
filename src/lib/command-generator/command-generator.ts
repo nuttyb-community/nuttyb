@@ -129,11 +129,11 @@ export function cleanLuaPath(path: string): string {
 
 /**
  * Normalises a `replaces` value (which may be a single string or an array)
- * into a guaranteed array.
+ * into a guaranteed array. Blank entries are dropped, so an empty value
+ * replaces nothing.
  */
 function normalizeReplaces(replaces?: string | string[]): string[] {
-    if (!replaces) return [];
-    return Array.isArray(replaces) ? replaces : [replaces];
+    return [replaces ?? []].flat().filter((path) => path.trim() !== '');
 }
 
 /**
@@ -150,9 +150,10 @@ function getLuaPriority(path: string): number {
  * inherits the slot position of the first file it replaces.
  */
 function getPresetPriority(replaces?: string | string[]): number {
-    if (!replaces) return DEFAULT_LUA_PRIORITY;
-    const targets = normalizeReplaces(replaces);
-    return getLuaPriority(targets[0]);
+    const [firstTarget] = normalizeReplaces(replaces);
+    return firstTarget === undefined
+        ? DEFAULT_LUA_PRIORITY
+        : getLuaPriority(firstTarget);
 }
 
 /** A single custom tweak allocation */
@@ -271,8 +272,8 @@ function filterActivePresetTweaks(
 ): EnabledCustomTweak[] {
     return enabledTweaks.filter((t) => {
         if (t.source !== 'preset') return false;
-        if (!t.replaces) return true; // Standalone preset tweaks always apply
         const targets = normalizeReplaces(t.replaces);
+        if (targets.length === 0) return true; // Standalone preset tweaks always apply
         return targets.every((target) => activePaths.has(cleanLuaPath(target)));
     });
 }

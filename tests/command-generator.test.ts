@@ -937,4 +937,30 @@ describe('Preset replacement tweaks', () => {
             }
         }
     });
+
+    test('an empty replaces value replaces nothing', () => {
+        const slotOf = (replaces?: string | string[]) => {
+            const result = generateCommands(DEFAULT_CONFIGURATION, luaFiles, [
+                {
+                    id: 1,
+                    description: 'Standalone',
+                    type: 'tweakdefs',
+                    code: encode('-- Standalone\ndo end'),
+                    priority: 0,
+                    source: 'preset',
+                    enabled: true,
+                    replaces,
+                },
+            ]);
+            return result.commands.find((command) =>
+                command.slot?.sources.includes('preset:Standalone')
+            )?.slot;
+        };
+
+        const standalone = slotOf(undefined);
+        expect(standalone?.sources).toEqual(['preset:Standalone']);
+        for (const replaces of ['', [], ['']]) {
+            expect(slotOf(replaces)).toEqual(standalone);
+        }
+    });
 });
