@@ -60,7 +60,7 @@ Removing an option is the same list in reverse; stale localStorage keys are drop
 - `configuration` is a **partial** — unspecified keys fall back to defaults.
 - `"status": "disabled"` hides a preset without deleting it.
 - `presetTweaks[].path` is a bundled path (`lua/...`) or an `https://raw.githubusercontent.com/...` / gist URL — remote hosts are whitelisted in `src/lib/presets/tweak-url.ts`.
-- `replaces` (string or array) disables the listed built-in file(s) while the preset is active; the tweak inherits the replaced file's load priority.
+- `replaces` (string or array) disables the listed built-in file(s) while the preset is active; the tweak inherits the replaced file's load priority. Without `replaces`, a tweakdefs one loads at `DEFAULT_LUA_PRIORITY`: after the extra waves, in a slot of its own, before the performance options.
 
 2. Run `bun run sync -p .` — presets ship inside `public/data/lua-bundle.json`; without a sync the new preset does not appear.
 3. Preset ordering on the showcase is hardcoded in `presets-context.tsx` (`casual`, `easy`, `default`, `hard`, then the rest by name).
