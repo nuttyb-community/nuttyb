@@ -46,6 +46,8 @@ export const LUA_PRIORITIES: Record<string, number> = {
     'lua/builders-t3.template.lua': 4,
     'lua/defences-t3.lua': 4,
     'lua/defences-t4.lua': 4,
+    // After main-defs, which gives the raptor antinukes the build limit this
+    // takes away
     'lua/mega-nuke.lua': 5,
     'lua/cross-faction-t2.lua': 7,
     'lua/lrpc-rebalance.lua': 7,
@@ -370,7 +372,7 @@ export const CONFIGURATION_MAPPING: ValueMapping = {
     isMegaNuke: {
         description: 'Mega Nuke',
         values: {
-            true: { tweakunits: ['lua/mega-nuke.lua'] },
+            true: { tweakdefs: ['lua/mega-nuke.lua'] },
             false: undefined,
         },
     },
