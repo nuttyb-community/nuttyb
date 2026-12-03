@@ -70,6 +70,8 @@ const PresetMenu: React.FC<EditablePresetProps> = ({ preset, onEdit }) => {
     );
 };
 
+export const PRESET_CARD_WIDTH = 220;
+
 export const PresetCard: React.FC<EditablePresetProps> = ({
     preset,
     onEdit,
@@ -83,7 +85,7 @@ export const PresetCard: React.FC<EditablePresetProps> = ({
 
     return (
         // The menu sits beside the card, not inside it: a radio can't contain a button
-        <Box pos='relative' flex='none' w={220}>
+        <Box pos='relative' flex='none' w={PRESET_CARD_WIDTH}>
             <Popover
                 opened={(hovered && hoveredLong) || isKeyboardFocused}
                 width={320}
