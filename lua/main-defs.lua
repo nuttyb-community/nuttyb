@@ -436,8 +436,9 @@ do
         raptor_acidspawnling = {
             health = basehp * 2,
             icontype = 'raptor_land_swarmer_basic_t1_v1',
-            buildpic = 'raptors/raptorh1b.DDS',
-            objectname = 'Raptors/raptor_droneb.s3o',
+            -- It keeps the T1 swarmer's model: the drone model NuttyB gave
+            -- it lacks the firepoint piece the swarmer's script aims from,
+            -- and the drone's own script cannot fire a weapon.
             weapondefs = { throwup = weapon_throwup },
             weapons = {
                 [1] = {
