@@ -354,10 +354,16 @@ export const CONFIGURATION_MAPPING: ValueMapping = {
     ecoStyle: {
         description: 'Economy style',
         values: {
-            Classic: { tweakdefs: ['lua/eco-t3.lua', 'lua/eco-t4.lua'] },
+            Classic: { tweakdefs: ['lua/eco-t3.lua'] },
             // Evolving eco is added with its max tier in getMappedData()
             Evolving: undefined,
         },
+    },
+    // Added in getMappedData(), with classic eco only: evolving eco has a T4
+    // of its own
+    isT4Eco: {
+        description: 'T4 eco',
+        values: { true: undefined, false: undefined },
     },
     isRFLRPCRebalance: {
         description: 'RFLRPC Rebalance',

@@ -48,6 +48,8 @@ export interface Configuration {
     lobbyName: string;
     enabledMilitaryTiers: EnabledMilitaryTiers;
     ecoStyle: EcoStyle;
+    /** Classic eco only: T4 fusion reactors and energy converters */
+    isT4Eco: boolean;
     isRFLRPCRebalance: boolean;
     isRFLRPCT4: boolean;
     isMegaNuke: boolean;
@@ -78,6 +80,7 @@ export const DEFAULT_CONFIGURATION: Configuration = {
     lobbyName: '',
     enabledMilitaryTiers: 'T3',
     ecoStyle: 'Classic',
+    isT4Eco: false,
     isRFLRPCRebalance: true,
     isRFLRPCT4: true,
     isMegaNuke: false,

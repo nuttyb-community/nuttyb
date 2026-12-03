@@ -282,18 +282,25 @@ describe('T3 aide cap', () => {
     });
 });
 
-const ecoTweaks = (ecoStyle: EcoStyle, ecoMaxTier: number) =>
+const ecoTweaks = (ecoStyle: EcoStyle, ecoMaxTier: number, isT4Eco = false) =>
     getMappedData({
         ...DEFAULT_CONFIGURATION,
         ecoStyle,
         ecoMaxTier,
+        isT4Eco,
     }).tweakdefs.filter((path) =>
         /^lua\/eco-(t3|t4|evo\.template)\.lua/.test(path)
     );
 
 describe('Economy style', () => {
-    test('classic uses T3 and T4 eco, not evolving eco', () => {
-        expect(ecoTweaks('Classic', 6)).toEqual([
+    test('T4 eco is off by default', () => {
+        expect(DEFAULT_CONFIGURATION.isT4Eco).toBe(false);
+    });
+
+    test('classic uses T3 eco, and T4 eco only when it is ticked', () => {
+        expect(ecoTweaks('Classic', 6)).toEqual(['lua/eco-t3.lua']);
+        // Load order comes from LUA_PRIORITIES, not from this list
+        expect(ecoTweaks('Classic', 6, true).sort()).toEqual([
             'lua/eco-t3.lua',
             'lua/eco-t4.lua',
         ]);
@@ -303,7 +310,7 @@ describe('Economy style', () => {
         expect(ecoTweaks('Evolving', 6)).toEqual([
             'lua/eco-evo.template.lua{MAX_TIER=6}',
         ]);
-        expect(ecoTweaks('Evolving', 11)).toEqual([
+        expect(ecoTweaks('Evolving', 11, true)).toEqual([
             'lua/eco-evo.template.lua{MAX_TIER=11}',
         ]);
     });
