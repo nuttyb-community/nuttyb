@@ -25,9 +25,7 @@ export function getMappedData(configuration: Configuration): {
         `lua/raptor-hp.template.lua{HP_MULTIPLIER=${configuration.raptorHpMult}}`,
         `lua/queen-hp.template.lua{HP_MULTIPLIER=${configuration.queenHpMult}}`,
         `lua/builders-t3.template.lua{T3_AIDE_CAP=${configuration.t3AideCap}}`,
-        ...(configuration.ecoStyle === 'Evolving'
-            ? [`lua/eco-evo.template.lua{MAX_TIER=${configuration.ecoMaxTier}}`]
-            : []),
+        ...getEcoTweakdefs(configuration),
     ];
 
     for (const configKey in configuration) {
@@ -50,4 +48,14 @@ export function getMappedData(configuration: Configuration): {
     }
 
     return { commands, tweakunits, tweakdefs };
+}
+
+/** Eco files that can't be value-mapped, as they depend on the eco style */
+function getEcoTweakdefs(configuration: Configuration): string[] {
+    if (configuration.ecoStyle === 'Evolving') {
+        return [
+            `lua/eco-evo.template.lua{MAX_TIER=${configuration.ecoMaxTier}}`,
+        ];
+    }
+    return configuration.isT4Eco ? ['lua/eco-t4.lua'] : [];
 }

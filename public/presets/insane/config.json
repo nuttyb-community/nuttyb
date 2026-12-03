@@ -24,6 +24,7 @@
         "buildDistMult": 1.5,
         "t3AideCap": 1,
         "ecoStyle": "Classic",
+        "isT4Eco": false,
         "enabledMilitaryTiers": "T2-T3",
         "isCrossFactionT2": true,
         "isDefencesT4": false,

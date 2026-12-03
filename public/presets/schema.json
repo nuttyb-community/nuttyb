@@ -67,6 +67,7 @@
                 "lobbyName": { "type": "string" },
                 "enabledMilitaryTiers": { "enum": ["None", "T3", "T2-T3", "T1-T3"] },
                 "ecoStyle": { "enum": ["Classic", "Evolving"] },
+                "isT4Eco": { "type": "boolean" },
                 "isRFLRPCRebalance": { "type": "boolean" },
                 "isRFLRPCT4": { "type": "boolean" },
                 "isMegaNuke": { "type": "boolean" },
