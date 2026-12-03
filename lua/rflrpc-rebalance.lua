@@ -84,13 +84,18 @@
                 collidefeature = 0,
                 avoidfeature = 0,
                 avoidfriendly = 0,
-                burst = 1,
+                -- Three-shell bursts every 0.5 s fire as fast as one shell
+                -- every 0.167 s, with or without experience. The Buzzsaw's
+                -- script divides by (reload frames - 4), and a 5-frame
+                -- reload shortened to 4 by experience made it divide by zero.
+                burst = 3,
+                burstrate = 0.1,
                 craterareaofeffect = 140,
                 craterboost = 0,
                 cratermult = 0,
                 cameraShake = 0,
                 edgeeffectiveness = 0.45,
-                energypershot = 2500,
+                energypershot = 7500,
                 explosiongenerator = 'custom:plasmahit-large-blue',
                 firestarter = 85,
                 impactonly = 1,
@@ -99,7 +104,7 @@
                 name = 'Cortex Devastator',
                 noselfdamage = true,
                 range = 2800,
-                reloadtime = 0.167,
+                reloadtime = 0.5,
                 rgbcolor = '0.2/0.8/1.0',
                 soundhitdry = 'xplomed2',
                 soundhitwet = 'splshbig',
