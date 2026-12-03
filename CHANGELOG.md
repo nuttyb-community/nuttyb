@@ -4,6 +4,16 @@ Notable changes to the NuttyB CE configurator and tweaks, grouped by date with
 the newest first. Entries are curated to highlight what's relevant to players and repo
 visitors. To scaffold a draft from recent commits, run `bun run changelog-draft`.
 
+## 2026-12-03
+
+- New presets from NuttyB: Very Easy, Easy, Normal, Hard, Very Hard and Insane.
+- Challenges are now Extra Waves: pick each wave and see when it spawns.
+- Classic economy is now T3. T4 eco is an option.
+- Cortex and Legion commander XP sharing is now optional.
+- Classic unit launchers are back as T3 unit launcher v1.
+- Import and Export your saved presets.
+- Fixed Mega Nuke, acid spawnlings, the Buzzsaw and raptor changes a BAR update had switched off.
+
 ## 2026-10-20
 
 - New Economy & Production section. Pick the economy style: classic T4 eco, or evolving economy adapted from timuela's tweak.
