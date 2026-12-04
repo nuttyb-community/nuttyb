@@ -28,7 +28,7 @@ export default function Page() {
     const { luaFiles, isLoading: isLuaLoading, error } = useLuaBundleContext();
     const { getEnabledTweaks, isLoading: isTweaksLoading } =
         useCustomTweaksContext();
-    const { activePresetTweaks, activePresetName } = usePresetsContext();
+    const { activePresetTweaks, difficultyName } = usePresetsContext();
 
     // Memoised: a fresh array identity here would re-run full command
     // generation (Lua minification of the whole bundle) on every render.
@@ -45,7 +45,7 @@ export default function Page() {
         configuration,
         luaFiles,
         enabledCustomTweaks,
-        activePresetName
+        difficultyName
     );
 
     const isLoading = isLuaLoading || isConfigLoading || isTweaksLoading;

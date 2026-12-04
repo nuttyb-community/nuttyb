@@ -10,7 +10,11 @@ import {
     interpolateCommandTemplate,
     isCommandTemplate,
 } from '@/lib/command-generator/command-template';
-import { DEFAULT_CONFIGURATION } from '@/lib/command-generator/data/configuration';
+import {
+    DEFAULT_CONFIGURATION,
+    isSameDifficulty,
+} from '@/lib/command-generator/data/configuration';
+import { BASE_COMMANDS } from '@/lib/command-generator/data/configuration-mapping';
 
 describe('isCommandTemplate', () => {
     test('detects template with $variable$ pattern', () => {
@@ -168,24 +172,33 @@ describe('buildTemplateContext', () => {
     test('builds context from configuration', () => {
         const context = buildTemplateContext(DEFAULT_CONFIGURATION);
 
-        expect(context.lobbyName).toBe('Raptors [Mini Bosses][No Mex]');
+        expect(context.lobbyName).toBe('[Custom] [No Mex]');
         expect(context.gameMap).toBe('Full Metal Plate (12P)');
         expect(context.start).toBe('No rush');
     });
 
-    test('trims lobby name', () => {
+    test('trims a custom name tag and puts it in brackets', () => {
         const context = buildTemplateContext({
             ...DEFAULT_CONFIGURATION,
             lobbyName: '  My Game  ',
         });
 
-        expect(context.lobbyName).toBe('My Game');
+        expect(context.lobbyName).toBe('[My Game]');
     });
 
-    test('puts the preset name in the default lobby name tag', () => {
-        const context = buildTemplateContext(DEFAULT_CONFIGURATION, 'Medium');
+    test('keeps the brackets a custom name tag brings', () => {
+        const context = buildTemplateContext({
+            ...DEFAULT_CONFIGURATION,
+            lobbyName: '[My Game] [No Mex]',
+        });
 
-        expect(context.lobbyName).toBe('Raptors [Mini Bosses][Medium][No Mex]');
+        expect(context.lobbyName).toBe('[My Game] [No Mex]');
+    });
+
+    test('puts the difficulty in the default name tag', () => {
+        const context = buildTemplateContext(DEFAULT_CONFIGURATION, 'Normal');
+
+        expect(context.lobbyName).toBe('[Normal] [No Mex]');
     });
 });
 
@@ -193,7 +206,7 @@ describe('interpolateCommands', () => {
     test('interpolates template commands', () => {
         const commands = [
             '!preset coop',
-            '!rename NuttyB CE $?[$lobbyName$]?$',
+            '!rename [Mod] NuttyB CE Raptors $lobbyName$',
             '!balance',
         ];
 
@@ -205,7 +218,7 @@ describe('interpolateCommands', () => {
 
         expect(result).toEqual([
             '!preset coop',
-            '!rename NuttyB CE [Raptors [Mini Bosses][Medium][No Mex]]',
+            '!rename [Mod] NuttyB CE Raptors [Medium] [No Mex]',
             '!balance',
         ]);
     });
@@ -221,7 +234,7 @@ describe('interpolateCommands', () => {
     test('handles mixed template and non-template commands', () => {
         const commands = [
             '!preset coop',
-            '!rename NuttyB CE $?[$lobbyName$]?$',
+            '!rename [Mod] NuttyB CE Raptors $lobbyName$',
             '!teamsize 12',
         ];
 
@@ -234,8 +247,59 @@ describe('interpolateCommands', () => {
 
         expect(result).toEqual([
             '!preset coop',
-            '!rename NuttyB CE [Epic Battle]',
+            '!rename [Mod] NuttyB CE Raptors [Epic Battle]',
             '!teamsize 12',
         ]);
+    });
+});
+
+describe('Lobby name', () => {
+    const rename = (difficulty?: string, lobbyName = '') =>
+        interpolateCommands(
+            BASE_COMMANDS,
+            { ...DEFAULT_CONFIGURATION, lobbyName },
+            difficulty
+        ).find((command) => command.startsWith('!rename'));
+
+    test('names the mod, then the difficulty or Custom', () => {
+        expect(rename('Normal')).toBe(
+            '!rename [Mod] NuttyB CE Raptors [Normal] [No Mex]'
+        );
+        expect(rename('Very Hard')).toBe(
+            '!rename [Mod] NuttyB CE Raptors [Very Hard] [No Mex]'
+        );
+        expect(rename()).toBe(
+            '!rename [Mod] NuttyB CE Raptors [Custom] [No Mex]'
+        );
+    });
+
+    test('a custom name tag replaces the difficulty and No Mex tags', () => {
+        expect(rename('Normal', 'Epic Battle')).toBe(
+            '!rename [Mod] NuttyB CE Raptors [Epic Battle]'
+        );
+    });
+
+    test('counts only settings that change the game', () => {
+        const preset = DEFAULT_CONFIGURATION;
+        expect(isSameDifficulty({ ...preset }, preset)).toBe(true);
+        expect(
+            isSameDifficulty(
+                {
+                    ...preset,
+                    gameMap: 'Raptor Crater (16P)',
+                    lobbyName: 'Mine',
+                    effectsReduction: 'Heavy',
+                    isReducedDeathEffects: !preset.isReducedDeathEffects,
+                },
+                preset
+            )
+        ).toBe(true);
+        expect(isSameDifficulty({ ...preset, queenCount: 50 }, preset)).toBe(
+            false
+        );
+        expect(isSameDifficulty({ ...preset, waves: [] }, preset)).toBe(false);
+        expect(
+            isSameDifficulty({ ...preset, start: 'Zero grace' }, preset)
+        ).toBe(false);
     });
 });
