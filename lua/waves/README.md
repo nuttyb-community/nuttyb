@@ -50,6 +50,10 @@ once.
 - BAR gives each unit one window, so the later `air-kamikaze-t2` bursts fly
   as copies of the same flyer (`_wave2` and `_wave3`).
 
-The Doombringer arrives after queen time (`raptor_queentimemult` x 100), plus
-extra anger that grows with queen count and queen health, plus a fixed delay
-of 40 set by `DOOMBRINGER_SPAWN_DELAY` in `doombringer.lua`.
+The Doombringer arrives after the queens hatch, plus extra anger that grows
+with queen count and queen health, plus a fixed delay of 40 set by
+`DOOMBRINGER_SPAWN_DELAY` in `doombringer.lua`. In Raptors, BAR raises anger
+faster with a richer economy while the queens still hatch on the clock, so
+the queens' anger is worked out from the difficulty, queen time, grace period
+and economy settings, and the extra anger and delay scale by the same rate.
+In Scavengers the queens count as queen time (`raptor_queentimemult` x 100).
