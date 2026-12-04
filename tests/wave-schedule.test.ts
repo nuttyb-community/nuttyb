@@ -1,8 +1,10 @@
 import { describe, expect, test } from 'bun:test';
 
+import { BASE_COMMANDS } from '@/lib/command-generator/data/configuration-mapping';
 import { WAVES, type WaveId } from '@/lib/command-generator/data/waves';
 import {
     formatWindow,
+    getQueenArrivalAnger,
     getQueenTimeMult,
     resolveWindow,
     type ScheduleSettings,
@@ -17,7 +19,12 @@ function windows(id: WaveId, settings: ScheduleSettings): string[] {
     );
 }
 
-const NO_RUSH = { queenTimeMult: 1.3, queenCount: 12, queenHpMult: 1.5 };
+const NO_RUSH: ScheduleSettings = {
+    start: 'No rush',
+    incomeMult: 1,
+    queenCount: 12,
+    queenHpMult: 1.5,
+};
 
 describe('Wave schedule', () => {
     test('reads the queen time from the start option', () => {
@@ -42,22 +49,57 @@ describe('Wave schedule', () => {
         ]);
         expect(windows('matrona', NO_RUSH)[0]).toBe('55–89');
 
-        const zeroGrace = { ...NO_RUSH, queenTimeMult: 1.4 };
+        const zeroGrace: ScheduleSettings = { ...NO_RUSH, start: 'Zero grace' };
         expect(windows('mini-queen', zeroGrace)[2]).toBe('116–134');
         expect(windows('matrona', zeroGrace)[0]).toBe('55–92');
     });
 
-    test('times the Doombringer from queen time, count and health', () => {
-        expect(windows('doombringer', NO_RUSH)).toEqual(['184+']);
+    // Expected values from running lua/waves/doombringer.lua with these settings
+    test('times the Doombringer after the queens, by count and health', () => {
+        expect(windows('doombringer', NO_RUSH)).toEqual(['193+']);
         expect(windows('doombringer', { ...NO_RUSH, queenCount: 42 })).toEqual([
-            '203+',
+            '213+',
+        ]);
+        const zeroGrace: ScheduleSettings = {
+            start: 'Zero grace',
+            incomeMult: 1,
+            queenCount: 30,
+            queenHpMult: 2,
+        };
+        expect(windows('doombringer', zeroGrace)).toEqual(['223+']);
+    });
+
+    test('moves the Doombringer with income, as the queens move', () => {
+        // Insane's queens and health
+        const insane = { ...NO_RUSH, queenCount: 100, queenHpMult: 2 };
+        expect(windows('doombringer', insane)).toEqual(['243+']);
+        expect(windows('doombringer', { ...insane, incomeMult: 10 })).toEqual([
+            '664+',
         ]);
         expect(
             windows('doombringer', {
-                queenTimeMult: 1.4,
+                start: 'Zero grace',
+                incomeMult: 5,
                 queenCount: 30,
                 queenHpMult: 2,
             })
-        ).toEqual(['216+']);
+        ).toEqual(['396+']);
+    });
+
+    // Expected values from stepping raptor_spawner_defense.lua's anger update
+    test('places the queens where BAR hatches them', () => {
+        // The queen marker assumes Epic difficulty
+        expect(BASE_COMMANDS).toContain('!raptor_difficulty epic');
+
+        expect(getQueenArrivalAnger('No rush', 1)).toBe(137);
+        expect(getQueenArrivalAnger('No rush solo', 1)).toBe(137);
+        expect(getQueenArrivalAnger('Zero grace', 1)).toBe(144);
+    });
+
+    test('moves the queens to a higher anger with more income', () => {
+        expect(getQueenArrivalAnger('No rush', 2)).toBe(164);
+        expect(getQueenArrivalAnger('No rush', 5)).toBe(243);
+        expect(getQueenArrivalAnger('No rush', 10)).toBe(375);
+        expect(getQueenArrivalAnger('Zero grace', 10)).toBe(395);
     });
 });

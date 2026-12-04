@@ -25,21 +25,21 @@ import {
 } from '@/lib/command-generator/data/waves';
 import {
     formatWindow,
-    getQueenTimeMult,
+    getQueenArrivalAnger,
     type ResolvedWindow,
     resolveWindow,
 } from '@/lib/waves/schedule';
 
-/** Right edge of the wave timeline, in anger */
-const TIMELINE_MAX = 200;
-const TIMELINE_TICKS = [0, 50, 100, 150, 200];
+/** Right edge of the wave timeline, in anger, unless the queens arrive later */
+const TIMELINE_MIN_MAX = 200;
+const TIMELINE_TICK_COUNT = 4;
 
 const ON_COLOR = 'var(--mantine-color-teal-6)';
 const OFF_COLOR = 'var(--mantine-color-dimmed)';
 
-/** Where an anger value sits on the timeline, in percent */
-function percent(anger: number): number {
-    return (Math.min(Math.max(anger, 0), TIMELINE_MAX) / TIMELINE_MAX) * 100;
+/** Where an anger value sits on a timeline ending at max, in percent */
+function percent(anger: number, max: number): number {
+    return (Math.min(Math.max(anger, 0), max) / max) * 100;
 }
 
 const describeWindow = (window: ResolvedWindow) =>
@@ -49,10 +49,16 @@ interface WaveTrackProps {
     windows: ResolvedWindow[];
     isOn: boolean;
     queenAt: number;
+    timelineMax: number;
 }
 
 /** A wave's anger windows as bars; open-ended ones fade out */
-const WaveTrack: React.FC<WaveTrackProps> = ({ windows, isOn, queenAt }) => {
+const WaveTrack: React.FC<WaveTrackProps> = ({
+    windows,
+    isOn,
+    queenAt,
+    timelineMax,
+}) => {
     const color = isOn ? ON_COLOR : OFF_COLOR;
     return (
         <Box
@@ -63,18 +69,18 @@ const WaveTrack: React.FC<WaveTrackProps> = ({ windows, isOn, queenAt }) => {
             aria-hidden
         >
             {windows.map((window) => {
-                const isOpen = window.to === null || window.to > TIMELINE_MAX;
-                const from = Math.min(window.from, TIMELINE_MAX - 4);
+                const isOpen = window.to === null || window.to > timelineMax;
+                const from = Math.min(window.from, timelineMax - 4);
                 const to =
-                    isOpen || window.to === null ? TIMELINE_MAX : window.to;
+                    isOpen || window.to === null ? timelineMax : window.to;
                 return (
                     <Box
                         key={`${window.label}${window.from}`}
                         pos='absolute'
                         top={0}
                         bottom={0}
-                        left={`${percent(from)}%`}
-                        w={`${percent(to) - percent(from)}%`}
+                        left={`${percent(from, timelineMax)}%`}
+                        w={`${percent(to, timelineMax) - percent(from, timelineMax)}%`}
                         miw={4}
                         bdrs='xl'
                         bg={
@@ -91,7 +97,7 @@ const WaveTrack: React.FC<WaveTrackProps> = ({ windows, isOn, queenAt }) => {
                 top={-3}
                 bottom={-3}
                 w={2}
-                left={`${percent(queenAt)}%`}
+                left={`${percent(queenAt, timelineMax)}%`}
                 bg='orange.7'
             />
         </Box>
@@ -103,6 +109,7 @@ interface WaveRowProps {
     windows: ResolvedWindow[];
     isOn: boolean;
     queenAt: number;
+    timelineMax: number;
     onToggle: (id: WaveId, isOn: boolean) => void;
 }
 
@@ -111,6 +118,7 @@ const WaveRow: React.FC<WaveRowProps> = ({
     windows,
     isOn,
     queenAt,
+    timelineMax,
     onToggle,
 }) => (
     <Grid rowGap={4} columnGap='md' align='center' py='xs'>
@@ -126,7 +134,12 @@ const WaveRow: React.FC<WaveRowProps> = ({
         </Grid.Col>
         <Grid.Col span={{ base: 12, sm: 7 }}>
             <Stack gap={4}>
-                <WaveTrack windows={windows} isOn={isOn} queenAt={queenAt} />
+                <WaveTrack
+                    windows={windows}
+                    isOn={isOn}
+                    queenAt={queenAt}
+                    timelineMax={timelineMax}
+                />
                 <Text size='xs' c='dimmed'>
                     {windows.map(describeWindow).join(' · ')}
                 </Text>
@@ -137,17 +150,22 @@ const WaveRow: React.FC<WaveRowProps> = ({
 
 export const ExtraWavesSection: React.FC = () => {
     const { configuration, setProperty } = useConfiguratorContext();
-    const { waves, start, queenCount, queenHpMult } = configuration;
+    const { waves, start, queenCount, queenHpMult, incomeMult } = configuration;
 
     const settings = useMemo(
-        () => ({
-            queenTimeMult: getQueenTimeMult(start),
-            queenCount,
-            queenHpMult,
-        }),
-        [start, queenCount, queenHpMult]
+        () => ({ start, incomeMult, queenCount, queenHpMult }),
+        [start, incomeMult, queenCount, queenHpMult]
     );
-    const queenAt = Math.round(settings.queenTimeMult * 100);
+    const queenAt = getQueenArrivalAnger(start, incomeMult);
+    // Room for the queen marker when a rich economy makes anger climb faster
+    const timelineMax = Math.max(
+        TIMELINE_MIN_MAX,
+        Math.ceil(queenAt / 100) * 100
+    );
+    const timelineTicks = Array.from(
+        { length: TIMELINE_TICK_COUNT + 1 },
+        (_, index) => (timelineMax / TIMELINE_TICK_COUNT) * index
+    );
 
     const setWaves = (ids: readonly WaveId[]) =>
         setProperty(
@@ -194,7 +212,9 @@ export const ExtraWavesSection: React.FC = () => {
             <Text size='sm' c='dimmed'>
                 Each wave spawns only while raptor anger is inside its window.
                 Windows follow your start and queen settings; a fading bar keeps
-                going for the rest of the game.
+                going for the rest of the game. The orange line marks when the
+                queens hatch: a higher income makes anger climb faster, so they
+                arrive at a higher anger. Destroying hives brings them sooner.
             </Text>
             <Stack gap={0}>
                 <Grid rowGap={4} columnGap='md' align='flex-end'>
@@ -205,7 +225,7 @@ export const ExtraWavesSection: React.FC = () => {
                     </Grid.Col>
                     <Grid.Col span={{ base: 12, sm: 7 }}>
                         <Group justify='space-between' aria-hidden>
-                            {TIMELINE_TICKS.map((tick) => (
+                            {timelineTicks.map((tick) => (
                                 <Text key={tick} size='xs' c='dimmed'>
                                     {tick}
                                 </Text>
@@ -224,6 +244,7 @@ export const ExtraWavesSection: React.FC = () => {
                             )}
                             isOn={waves.includes(wave.id)}
                             queenAt={queenAt}
+                            timelineMax={timelineMax}
                             onToggle={toggleWave}
                         />
                     </Box>
