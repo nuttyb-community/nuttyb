@@ -57,7 +57,9 @@ do
 
     local baseHealth = unitDefs.raptor_matriarch_basic.health
     local nbHpMult = baseHealth / 60000
-    local nbQhpMult = unitDefs.raptor_queen_epic.health / 1250000
+    -- BAR's Epic queen has 1,875,000 health (since June 2026), times the
+    -- queen HP multiplier
+    local nbQhpMult = unitDefs.raptor_queen_epic.health / 1875000
 
     -- Doombringers spawn after queen time, later with more or tougher queens
     local mqTimeMult =
@@ -79,7 +81,63 @@ do
     local baseQueenAnger = exponentialPart + linearPart
 
     local mqDoomAnger = math.ceil(mqDoomAngerScale * baseQueenAnger)
+    -- Scavengers: queen time as anger
     local mqAngerBoss = mqTimeMult * 100 + mqDoomAnger + DOOMBRINGER_SPAWN_DELAY
+
+    -- Raptors: BAR's spawner raises anger faster with a richer economy, while
+    -- the queens still hatch on the clock (raptor_spawner_defense.lua). Count
+    -- from the anger they really hatch at, and scale the delay after them the
+    -- same way, so the Doombringers follow the queens at any income.
+    if isRaptors then
+        local function modOption(key, default)
+            return tonumber(modOptions[key]) or default
+        end
+
+        -- Grace period and queen time in minutes (raptor_spawn_defs.lua)
+        local difficultyTimes = {
+            veryeasy = { 9, 55 },
+            easy = { 8, 50 },
+            normal = { 7, 45 },
+            hard = { 6, 40 },
+            veryhard = { 5, 35 },
+            epic = { 4, 30 },
+        }
+        local times = difficultyTimes[modOptions.raptor_difficulty]
+            or difficultyTimes.normal
+        local queenTimeMult = modOption('raptor_queentimemult', 1)
+        local graceMult = modOption('raptor_graceperiodmult', 1)
+        local grace = times[1] * 60 * graceMult
+        local queenTime = times[2] * 60 * queenTimeMult + grace
+
+        local function startResource(key)
+            return ((modOption(key, 1000) - 1000) / 9000 + 1) * 0.1 + 0.9
+        end
+        local economy = modOption('multiplier_resourceincome', 1)
+            * (0.67 + modOption('multiplier_metalextraction', 1) * 0.33)
+            * (0.67 + modOption('multiplier_energyconversion', 1) * 0.33)
+            * (0.67 + modOption('multiplier_energyproduction', 1) * 0.33)
+            * startResource('startmetal')
+            * startResource('startenergy')
+        local angerRate = math.min(5, economy * 0.33 + 0.67) * 0.5 + 0.5
+
+        -- Queen hatch rounds up, so it reaches 100% once 99% of the time has
+        -- passed, at the spawner's next update (frame 16 of each second)
+        local updateOffset = 16 / 30
+        local hatchAt = grace + 0.99 * (queenTime - grace)
+        local hatchTime = math.floor(hatchAt - updateOffset) + 1 + updateOffset
+        -- Anger counts from the base grace period, however long the grace is
+        local angerStart = graceMult <= 1 and grace or grace / graceMult
+        local queenAnger = math.ceil(
+            (hatchTime - angerStart)
+                / (queenTime / queenTimeMult - angerStart)
+                * 100
+                * angerRate
+        )
+
+        mqAngerBoss = queenAnger
+            + math.ceil((mqDoomAnger + DOOMBRINGER_SPAWN_DELAY) * angerRate)
+    end
+
     local maxDoombringers =
         math.max(3, scaledMax(math.floor((21 * mqNumQueens + 36) / 19)))
 
