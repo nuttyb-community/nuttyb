@@ -24,21 +24,30 @@ export interface ConfigDiff {
     value: string;
 }
 
+/** Shown for every preset, first, so presets compare at a glance */
+const MAIN_SETTINGS: readonly (keyof Configuration)[] = [
+    'queenCount',
+    'raptorHpMult',
+    'queenHpMult',
+    'waves',
+];
+
 /**
- * Settings that differ from the defaults, labelled with the mapping
- * descriptions. Shown in the preset popover and form.
+ * A preset's settings as the preset popover and form list them: the main
+ * settings, then any other setting that differs from the defaults (the Normal
+ * preset), labelled with the mapping descriptions.
  */
 export function computeConfigDiff(config: Configuration): ConfigDiff[] {
     const defaultKeys = Object.keys(DEFAULT_CONFIGURATION) as Array<
         keyof typeof DEFAULT_CONFIGURATION
     >;
-    return defaultKeys
-        .filter(
-            (key) =>
-                !isSameSettingValue(config[key], DEFAULT_CONFIGURATION[key])
-        )
-        .map((key) => ({
-            label: CONFIGURATION_MAPPING[key].description,
-            value: formatValue(config[key]),
-        }));
+    const changedKeys = defaultKeys.filter(
+        (key) =>
+            !MAIN_SETTINGS.includes(key) &&
+            !isSameSettingValue(config[key], DEFAULT_CONFIGURATION[key])
+    );
+    return [...MAIN_SETTINGS, ...changedKeys].map((key) => ({
+        label: CONFIGURATION_MAPPING[key].description,
+        value: formatValue(config[key]),
+    }));
 }

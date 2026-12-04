@@ -171,13 +171,7 @@ const PresetForm: React.FC<PresetFormProps> = ({ preset, onClose }) => {
                     <Text size='sm'>
                         {SETTINGS_SOURCE_TEXT[settingsSource]}
                     </Text>
-                    {configDiff.length > 0 ? (
-                        <ConfigDiffTable overrides={configDiff} />
-                    ) : (
-                        <Text size='sm' c='dimmed'>
-                            Same as the default configuration.
-                        </Text>
-                    )}
+                    <ConfigDiffTable overrides={configDiff} />
                 </Stack>
 
                 <PresetTweakList

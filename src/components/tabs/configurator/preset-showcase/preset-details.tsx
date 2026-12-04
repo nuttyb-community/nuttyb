@@ -18,8 +18,18 @@ export const ConfigDiffTable: React.FC<{ overrides: ConfigDiff[] }> = ({
         <Table.Tbody>
             {overrides.map((o) => (
                 <Table.Tr key={o.label}>
-                    <Table.Td>{o.label}</Table.Td>
-                    <Table.Td ta='right' fw={700}>
+                    {/* Labels stay on one line; long values, like the waves, wrap */}
+                    <Table.Td
+                        style={{ whiteSpace: 'nowrap', verticalAlign: 'top' }}
+                    >
+                        {o.label}
+                    </Table.Td>
+                    <Table.Td
+                        ta='right'
+                        fw={700}
+                        pl='md'
+                        style={{ verticalAlign: 'top' }}
+                    >
                         {o.value}
                     </Table.Td>
                 </Table.Tr>
@@ -28,7 +38,7 @@ export const ConfigDiffTable: React.FC<{ overrides: ConfigDiff[] }> = ({
     </Table>
 );
 
-/** What a preset sets: name, description, changed settings and tweaks. */
+/** What a preset sets: name, description, main and changed settings, tweaks. */
 export const PresetDetails: React.FC<{ preset: Preset }> = ({ preset }) => {
     const overrides = computeConfigDiff(preset.configuration);
 
@@ -40,14 +50,12 @@ export const PresetDetails: React.FC<{ preset: Preset }> = ({ preset }) => {
                     <Text size='sm'>{preset.description}</Text>
                 )}
             </Stack>
-            {overrides.length > 0 && (
-                <Stack gap='xs'>
-                    <Text size='sm' fw={700}>
-                        Settings
-                    </Text>
-                    <ConfigDiffTable overrides={overrides} />
-                </Stack>
-            )}
+            <Stack gap='xs'>
+                <Text size='sm' fw={700}>
+                    Settings
+                </Text>
+                <ConfigDiffTable overrides={overrides} />
+            </Stack>
             {preset.presetTweaks && preset.presetTweaks.length > 0 && (
                 <Stack gap='xs'>
                     <Text size='sm' fw={700}>
