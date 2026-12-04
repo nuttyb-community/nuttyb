@@ -1,4 +1,4 @@
-import { CHALLENGE_WAVES, MINI_BOSSES_WAVES, type WaveId } from './waves';
+import { MINI_BOSSES_WAVES, type WaveId } from './waves';
 
 export const MAPS = [
     'Full Metal Plate (12P)',
@@ -115,27 +115,36 @@ export function isSameSettingValue(a: unknown, b: unknown): boolean {
     return a === b;
 }
 
-/** Lobby name tags for the wave sets of the former Challenges setting */
-const WAVE_TAGS: readonly [readonly WaveId[], string][] = [
-    [CHALLENGE_WAVES['Mini Bosses'], ' [Mini Bosses]'],
-    [CHALLENGE_WAVES['Mini Bosses Extended'], ' [Mini Bosses Ext]'],
-    [CHALLENGE_WAVES['Experimental Wave Challenge'], ' [Expo Waves]'],
-];
+/** Settings that leave the game as hard as it was */
+const NON_DIFFICULTY_SETTINGS: ReadonlySet<keyof Configuration> = new Set([
+    'gameMap',
+    'lobbyName',
+    'effectsReduction',
+    'isReducedDeathEffects',
+]);
 
 /**
- * Generates the default lobby name tag from the extra waves and the active
- * preset's name. Without a preset, the preset part is left out.
+ * Whether a configuration plays like a preset's: every setting matches except
+ * the map, the name tag and the visual effects options.
  */
-export function getDefaultLobbyNameTag(
-    config: { waves: readonly WaveId[] },
-    presetName?: string
-): string {
-    let wavesTag = config.waves.length > 0 ? ' [Extra Waves]' : '';
-    for (const [waves, tag] of WAVE_TAGS) {
-        if (isSameSettingValue(waves, config.waves)) wavesTag = tag;
-    }
+export function isSameDifficulty(
+    configuration: Configuration,
+    presetConfiguration: Configuration
+): boolean {
+    return (Object.keys(presetConfiguration) as (keyof Configuration)[]).every(
+        (key) =>
+            NON_DIFFICULTY_SETTINGS.has(key) ||
+            isSameSettingValue(configuration[key], presetConfiguration[key])
+    );
+}
 
-    const presetTag = presetName ? `[${presetName}]` : '';
-
-    return `Raptors${wavesTag}${presetTag}[No Mex]`;
+/**
+ * The tag after "[Mod] NuttyB CE Raptors" in the lobby name: the difficulty, or
+ * Custom when the settings aren't a built-in preset's.
+ *
+ * @param difficulty The active built-in preset's name, while its settings are
+ * unchanged
+ */
+export function getDefaultLobbyNameTag(difficulty?: string): string {
+    return `[${difficulty ?? 'Custom'}] [No Mex]`;
 }

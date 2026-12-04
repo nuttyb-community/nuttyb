@@ -8,7 +8,7 @@ When you select a preset:
 
 - It **applies your preset's configuration** (settings like raptor HP, map, economy multipliers, etc.). Only the keys you define override the defaults — everything else stays.
 - It **keeps all the regular settings** in the configurator, so you can fine-tune the preset afterwards. Changed settings mark the preset as modified (`*`).
-- Its **name goes into the default lobby name tag**, e.g. `Raptors [Extra Waves][Normal][No Mex]`. A custom lobby name tag replaces it.
+- A **built-in preset's name goes into the lobby name**, e.g. `[Mod] NuttyB CE Raptors [Normal] [No Mex]`. Your own presets, and built-in ones you've changed, show `[Custom]` instead. Changing the map or the performance options doesn't count. A custom name tag replaces both tags.
 - Any **custom Lua tweaks** in your preset get merged into the bundle. If a tweak has a `replaces` field matching a built-in tweak, yours replaces it and loads in its place. If not, it's added: a tweakdefs one loads after the extra waves, so it can change their units, and before the effects reduction options.
 
 > Only one preset can be active at a time. You can export presets and manually merge them into one if needed.
@@ -121,7 +121,7 @@ Adding a *new* tweak to your preset (modifying the `presetTweaks` array in `conf
 | `waves` | string[] | Extra waves, each named after its file in `lua/waves/` (e.g. `"matrona"`, `"apex-tentacles-v2"`); `[]` for none. Presets saved with the former `challenges` setting keep its waves. |
 | `gameMap` | string | Map name (e.g. `"Full Metal Plate (12P)"`) |
 | `start` | string | `"No rush"`, `"No rush solo"`, `"Zero grace"`, `"Surrounded"` |
-| `lobbyName` | string | Default lobby name |
+| `lobbyName` | string | Name tag after `[Mod] NuttyB CE Raptors`; empty for the difficulty and `[No Mex]` |
 | `ecoStyle` | string | `"Classic"` (T3 eco) or `"Evolving"` (upgradeable fusion reactors and energy converters) |
 | `isT4Eco` | boolean | Classic eco only: add T4 fusion reactors and energy converters |
 | `ecoMaxTier` | number | Highest evolving eco tier: `4` – `11` |

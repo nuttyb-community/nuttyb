@@ -17,6 +17,7 @@ import { useLocalStorage } from '@/hooks/use-local-storage';
 import type { EnabledCustomTweak } from '@/lib/command-generator/command-generator';
 import {
     type Configuration,
+    isSameDifficulty,
     isSameSettingValue,
 } from '@/lib/command-generator/data/configuration';
 import {
@@ -36,8 +37,12 @@ import { isAllowedRemoteTweakUrl } from '@/lib/presets/tweak-url';
 
 interface PresetsContextValue {
     activePresetId: string | null;
-    /** Shown in the default lobby name tag */
-    activePresetName?: string;
+    /**
+     * The active built-in preset's name, for the lobby name, while the
+     * settings play like it (see isSameDifficulty). Otherwise the lobby name
+     * says Custom.
+     */
+    difficultyName?: string;
     activePresetTweaks: EnabledCustomTweak[];
     builtInPresets: Preset[];
     localPresets: Preset[];
@@ -280,6 +285,12 @@ export function PresetsProvider({ children }: { children: React.ReactNode }) {
         });
     }, [configuration, activePresetId, setLocalPresets, builtInPresets]);
 
+    const difficultyName =
+        activePreset?.isBuiltIn &&
+        isSameDifficulty(configuration, activePreset.configuration)
+            ? activePreset.name
+            : undefined;
+
     // Resolve active preset tweaks from file paths and inline codes
     const activePresetTweaks = useMemo<EnabledCustomTweak[]>(() => {
         if (!activePreset) return [];
@@ -386,7 +397,7 @@ export function PresetsProvider({ children }: { children: React.ReactNode }) {
     const value = useMemo(
         () => ({
             activePresetId,
-            activePresetName: activePreset?.name,
+            difficultyName,
             activePresetTweaks,
             builtInPresets,
             localPresets,
@@ -400,8 +411,8 @@ export function PresetsProvider({ children }: { children: React.ReactNode }) {
         }),
         [
             activePresetId,
-            activePreset,
             activePresetTweaks,
+            difficultyName,
             builtInPresets,
             localPresets,
             isModified,

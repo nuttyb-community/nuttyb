@@ -26,7 +26,7 @@ export function useTweakData(
     configuration: Configuration,
     luaFiles: LuaFile[],
     enabledCustomTweaks?: EnabledCustomTweak[],
-    presetName?: string
+    difficulty?: string
 ): UseTweakDataReturn {
     const result = useMemo<UseTweakDataReturn>(() => {
         if (luaFiles.length === 0) {
@@ -38,7 +38,7 @@ export function useTweakData(
                 configuration,
                 luaFiles,
                 enabledCustomTweaks,
-                presetName
+                difficulty
             );
 
             const commandText = result.commands
@@ -77,7 +77,7 @@ export function useTweakData(
                         : 'Failed to generate commands',
             };
         }
-    }, [configuration, luaFiles, enabledCustomTweaks, presetName]);
+    }, [configuration, luaFiles, enabledCustomTweaks, difficulty]);
 
     return result;
 }
