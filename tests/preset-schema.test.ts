@@ -87,4 +87,21 @@ describe('Bundled presets', () => {
 
         expect(unknownTargets).toEqual([]);
     });
+
+    // A first visit starts from the default settings with Normal selected,
+    // so any difference shows Normal as modified and the lobby as Custom.
+    test("the default settings are the Normal preset's", () => {
+        const normal = JSON.parse(
+            fs.readFileSync(
+                path.join(PRESETS_DIR, 'default/config.json'),
+                'utf8'
+            )
+        ) as { name: string; configuration: Record<string, unknown> };
+
+        expect(normal.name).toBe('Normal');
+        expect(DEFAULT_CONFIGURATION).toEqual({
+            ...DEFAULT_CONFIGURATION,
+            ...normal.configuration,
+        });
+    });
 });

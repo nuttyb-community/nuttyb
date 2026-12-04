@@ -1,4 +1,4 @@
-import { MINI_BOSSES_WAVES, type WaveId } from './waves';
+import type { WaveId } from './waves';
 
 export const MAPS = [
     'Full Metal Plate (12P)',
@@ -73,34 +73,35 @@ export interface Configuration {
     ecoMaxTier: number;
 }
 
+/** The Normal preset's settings (public/presets/default), on a common map */
 export const DEFAULT_CONFIGURATION: Configuration = {
-    waves: MINI_BOSSES_WAVES,
+    waves: ['apex-tentacles-v2'],
     gameMap: 'Full Metal Plate (12P)',
     start: 'No rush',
     lobbyName: '',
-    enabledMilitaryTiers: 'T3',
+    enabledMilitaryTiers: 'T2-T3',
     ecoStyle: 'Classic',
     isT4Eco: false,
     isRFLRPCRebalance: true,
-    isRFLRPCT4: true,
+    isRFLRPCT4: false,
     isMegaNuke: false,
     isT3GeoWalls: false,
     isCrossFactionT2: true,
-    isDefencesT4: true,
-    t3UnitLauncher: 'v2',
+    isDefencesT4: false,
+    t3UnitLauncher: 'v1',
     isTumbleweedLauncher: false,
     isCorComXp: false,
     isLegComXp: false,
     effectsReduction: 'Light',
     isReducedDeathEffects: true,
     // Numeric multipliers
-    raptorHpMult: 1.5,
-    queenHpMult: 1.5,
+    raptorHpMult: 1.3,
+    queenHpMult: 1.3,
     incomeMult: 1,
     buildDistMult: 1.5,
     buildPowerMult: 1,
     queenCount: 12,
-    t3AideCap: 10,
+    t3AideCap: 1,
     ecoMaxTier: 4,
 };
 
