@@ -86,6 +86,17 @@ describe('Wave schedule', () => {
         ).toEqual(['396+']);
     });
 
+    test('keeps the Doombringer within the anger BAR reaches', () => {
+        expect(
+            windows('doombringer', {
+                start: 'No rush',
+                incomeMult: 10,
+                queenCount: 100,
+                queenHpMult: 10,
+            })
+        ).toEqual(['999+']);
+    });
+
     // Expected values from stepping raptor_spawner_defense.lua's anger update
     test('places the queens where BAR hatches them', () => {
         // The queen marker assumes Epic difficulty

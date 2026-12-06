@@ -138,6 +138,9 @@ do
             + math.ceil((mqDoomAnger + DOOMBRINGER_SPAWN_DELAY) * angerRate)
     end
 
+    -- BAR caps anger at 999, so a later start would never spawn
+    mqAngerBoss = math.min(mqAngerBoss, 999)
+
     local maxDoombringers =
         math.max(3, scaledMax(math.floor((21 * mqNumQueens + 36) / 19)))
 
