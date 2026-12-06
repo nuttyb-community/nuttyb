@@ -131,10 +131,11 @@ function doombringerAnger({
     const extraAnger = Math.ceil(angerScale * (exponentialPart + linearPart));
     const delay = 40;
     // After the queens hatch, with the extra anger raised at the same rate
-    return (
+    const anger =
         getQueenArrivalAnger(start, incomeMult) +
-        Math.ceil((extraAnger + delay) * getAngerEconomyFactor(incomeMult))
-    );
+        Math.ceil((extraAnger + delay) * getAngerEconomyFactor(incomeMult));
+    // BAR caps anger at 999, so a later start would never spawn
+    return Math.min(anger, 999);
 }
 
 function resolveBound(bound: WaveBound, settings: ScheduleSettings): number {
