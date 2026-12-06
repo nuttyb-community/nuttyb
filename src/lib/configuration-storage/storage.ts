@@ -87,10 +87,23 @@ export function sanitizeConfiguration(partial: unknown): Configuration {
         (result as unknown as Record<string, unknown>)[key] = value;
     }
 
-    // The T3 unit launcher used to be an on/off setting; keep it off for
-    // configurations saved with it off
-    if (!('t3UnitLauncher' in input) && input.isT3UnitLauncher === false) {
-        result.t3UnitLauncher = 'Off';
+    // The T3 unit launcher used to be an on/off setting. On loaded the launcher
+    // that is now v2, so configurations saved with it keep the same one.
+    if (
+        !('t3UnitLauncher' in input) &&
+        typeof input.isT3UnitLauncher === 'boolean'
+    ) {
+        result.t3UnitLauncher = input.isT3UnitLauncher ? 'v2' : 'Off';
+    }
+
+    // T4 eco used to come with classic eco, and before that had its own
+    // on/off setting; configurations saved then keep it
+    if (!('isT4Eco' in input)) {
+        if (typeof input.isEcoT4 === 'boolean') {
+            result.isT4Eco = input.isEcoT4;
+        } else if (input.ecoStyle === 'Classic') {
+            result.isT4Eco = true;
+        }
     }
 
     // The extra waves replaced the Challenges setting; keep the waves a saved

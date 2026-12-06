@@ -104,9 +104,11 @@ export function PresetsProvider({ children }: { children: React.ReactNode }) {
         {
             // Saved presets are never built-in, whatever the stored data says.
             // The form has no status toggle any more, so none stay disabled.
+            // Presets saved by an older version get their settings updated.
             onLoad: (stored) =>
                 stored.map((preset) => ({
                     ...preset,
+                    configuration: sanitizeConfiguration(preset.configuration),
                     isBuiltIn: false,
                     status: 'enabled',
                 })),
