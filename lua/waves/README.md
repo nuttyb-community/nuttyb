@@ -56,4 +56,6 @@ with queen count and queen health, plus a fixed delay of 40 set by
 faster with a richer economy while the queens still hatch on the clock, so
 the queens' anger is worked out from the difficulty, queen time, grace period
 and economy settings, and the extra anger and delay scale by the same rate.
-In Scavengers the queens count as queen time (`raptor_queentimemult` x 100).
+In Scavengers the queens count as queen time (`raptor_queentimemult` x 100). In
+either mode it never starts later than anger 999, where BAR stops raising
+anger.
