@@ -46,7 +46,9 @@ describe('parsePresetFile', () => {
         expect(parsePresetFile('{')).toEqual({
             error: 'The file is not valid JSON.',
         });
-        expect(parsePresetFile('{}')).toHaveProperty('error');
+        expect(parsePresetFile('{}')).toEqual({
+            error: 'The file has no preset name, so it is not a preset.',
+        });
         expect(
             parsePresetFile(
                 JSON.stringify({
@@ -54,7 +56,9 @@ describe('parsePresetFile', () => {
                     presetTweaks: [{ path: 'https://evil.example.com/x.lua' }],
                 })
             )
-        ).toHaveProperty('error');
+        ).toEqual({
+            error: '"Evil" loads scripts from hosts other than GitHub, which are not allowed.',
+        });
     });
 });
 
@@ -217,8 +221,14 @@ describe('Preset files', () => {
     });
 
     test('the preset form points a file of several presets to Import', () => {
-        expect(parsePresetFile(serializePresets(saved))).toEqual({
+        const error = {
             error: 'The file holds several presets. Add them with Import, next to New preset.',
-        });
+        };
+        expect(parsePresetFile(serializePresets(saved))).toEqual(error);
+        // Even a list of one, or one with a broken preset in it
+        expect(parsePresetFile(serializePresets([saved[0]]))).toEqual(error);
+        expect(
+            parsePresetFile(JSON.stringify({ presets: [{ name: '' }] }))
+        ).toEqual(error);
     });
 });

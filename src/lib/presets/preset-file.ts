@@ -118,39 +118,24 @@ function parsePresetData(
     };
 }
 
-/** Parses an exported preset JSON file, or says why it can't be imported. */
-export function parsePresetFile(
-    text: string
-): { preset: ImportedPreset } | { error: string } {
-    const parsed = parseJson(text);
-    if (parsed === undefined) return { error: 'The file is not valid JSON.' };
-    if (isRecord(parsed) && Array.isArray(parsed.presets)) {
-        return {
-            error: 'The file holds several presets. Add them with Import, next to New preset.',
-        };
-    }
-
-    const result = parsePresetData(parsed);
-    if (!('error' in result)) return result;
-    return {
-        error:
-            result.error === 'has no name'
-                ? 'The file has no preset name, so it is not a preset.'
-                : `The preset ${result.error}.`,
-    };
-}
-
 /**
  * Parses a file of exported presets: one preset's file, or the file all saved
  * presets export to. Says why when any preset in it can't be imported.
+ * @param single Only take one preset's file, as the preset form does
  */
 export function parsePresetsFile(
-    text: string
+    text: string,
+    single = false
 ): { presets: ImportedPreset[] } | { error: string } {
     const parsed = parseJson(text);
     if (parsed === undefined) return { error: 'The file is not valid JSON.' };
 
     const isList = isRecord(parsed) && Array.isArray(parsed.presets);
+    if (isList && single) {
+        return {
+            error: 'The file holds several presets. Add them with Import, next to New preset.',
+        };
+    }
     const entries: unknown[] = isList
         ? (parsed.presets as unknown[])
         : [parsed];
@@ -165,18 +150,25 @@ export function parsePresetsFile(
                     error: 'The file has no preset name, so it is not a preset.',
                 };
             }
+            // Only a preset in a list can be nameless here
             const name = isRecord(entry) && entry.name;
             const label =
                 typeof name === 'string' && name
                     ? `"${name}"`
-                    : isList
-                      ? `Preset ${index + 1}`
-                      : 'The preset';
+                    : `Preset ${index + 1}`;
             return { error: `${label} ${result.error}.` };
         }
         presets.push(result.preset);
     }
     return { presets };
+}
+
+/** Parses one exported preset's file, or says why it can't be imported. */
+export function parsePresetFile(
+    text: string
+): { preset: ImportedPreset } | { error: string } {
+    const result = parsePresetsFile(text, true);
+    return 'error' in result ? result : { preset: result.presets[0] };
 }
 
 /** What makes two saved presets the same, whatever their ids */
