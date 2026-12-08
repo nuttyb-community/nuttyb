@@ -62,6 +62,9 @@ export function getQueenTimeMult(start: StartOption): number {
 const EPIC_GRACE_SECONDS = 4 * 60;
 const EPIC_QUEEN_SECONDS = 30 * 60;
 
+/** BAR stops raising anger here, so a window that starts later never spawns */
+const MAX_ANGER = 999;
+
 /**
  * How much faster BAR raises raptor anger for a richer economy:
  * raptor_spawn_defs.lua's economyScale, from the base commands' economy
@@ -108,7 +111,10 @@ export function getQueenArrivalAnger(
     const anger =
         ((hatchTime - angerStart) / (queenTime / queenTimeMult - angerStart)) *
         100;
-    return Math.min(999, Math.ceil(anger * getAngerEconomyFactor(incomeMult)));
+    return Math.min(
+        MAX_ANGER,
+        Math.ceil(anger * getAngerEconomyFactor(incomeMult))
+    );
 }
 
 /** When Doombringers arrive in Raptors, as in lua/waves/doombringer.lua */
@@ -134,8 +140,7 @@ function doombringerAnger({
     const anger =
         getQueenArrivalAnger(start, incomeMult) +
         Math.ceil((extraAnger + delay) * getAngerEconomyFactor(incomeMult));
-    // BAR caps anger at 999, so a later start would never spawn
-    return Math.min(anger, 999);
+    return Math.min(anger, MAX_ANGER);
 }
 
 function resolveBound(bound: WaveBound, settings: ScheduleSettings): number {
