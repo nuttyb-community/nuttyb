@@ -90,8 +90,9 @@ do
 
         local mqDoomAnger = math.ceil(mqDoomAngerScale * baseQueenAnger)
         -- Scavengers: queen time as anger
-        local mqAngerBoss =
-            mqTimeMult * 100 + mqDoomAnger + DOOMBRINGER_SPAWN_DELAY
+        local mqAngerBoss = mqTimeMult * 100
+            + mqDoomAnger
+            + DOOMBRINGER_SPAWN_DELAY
 
         -- Raptors: BAR's spawner raises anger faster with a richer economy,
         -- while the queens still hatch on the clock
@@ -135,8 +136,9 @@ do
             -- second)
             local updateOffset = 16 / 30
             local hatchAt = grace + 0.99 * (queenTime - grace)
-            local hatchTime =
-                math.floor(hatchAt - updateOffset) + 1 + updateOffset
+            local hatchTime = math.floor(hatchAt - updateOffset)
+                + 1
+                + updateOffset
             -- Anger counts from the base grace period, however long the grace
             -- is
             local angerStart = graceMult <= 1 and grace or grace / graceMult
