@@ -217,3 +217,38 @@ export function toNewPresets(
     }
     return { presets, skipped: imported.length - presets.length };
 }
+
+/** What an import did, for the message under the Preset heading */
+export interface ImportSummary {
+    added: number;
+    skipped: number;
+    /** Why files couldn't be imported */
+    errors: string[];
+}
+
+/**
+ * Imports exported preset files: the presets to save, with new ids, and what
+ * happened. A broken file is left out, and named when there are several.
+ */
+export function importPresetFiles(
+    files: readonly { name: string; text: string }[],
+    saved: Preset[],
+    createId: () => string
+): { presets: Preset[]; summary: ImportSummary } {
+    const imported: ImportedPreset[] = [];
+    const errors: string[] = [];
+    for (const file of files) {
+        const result = parsePresetsFile(file.text);
+        if ('error' in result) {
+            errors.push(
+                files.length > 1
+                    ? `${file.name}: ${result.error}`
+                    : result.error
+            );
+        } else {
+            imported.push(...result.presets);
+        }
+    }
+    const { presets, skipped } = toNewPresets(imported, saved, createId);
+    return { presets, summary: { added: presets.length, skipped, errors } };
+}

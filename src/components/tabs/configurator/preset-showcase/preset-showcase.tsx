@@ -8,14 +8,11 @@ import { useDisclosure } from '@mantine/hooks';
 import { IconArrowBackUp, IconPlus } from '@tabler/icons-react';
 
 import { usePresetsContext } from '@/components/contexts/presets-context';
+import type { ImportSummary } from '@/lib/presets/preset-file';
 import type { Preset } from '@/lib/presets/registry';
 
 import { PresetCardList } from './preset-card-list';
-import {
-    type ImportSummary,
-    ImportSummaryAlert,
-    PresetFileButtons,
-} from './preset-file-buttons';
+import { ImportSummaryAlert, PresetFileButtons } from './preset-file-buttons';
 import { PresetModal } from './preset-modal';
 
 export const PresetShowcase: React.FC = () => {

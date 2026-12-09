@@ -2,6 +2,7 @@ import { describe, expect, test } from 'bun:test';
 
 import { DEFAULT_CONFIGURATION } from '@/lib/command-generator/data/configuration';
 import {
+    importPresetFiles,
     parsePresetFile,
     parsePresetsFile,
     serializePreset,
@@ -251,6 +252,31 @@ describe('Preset files', () => {
         expect(
             parsePresetFile(JSON.stringify({ presets: [{ name: '' }] }))
         ).toEqual(error);
+    });
+});
+
+describe('importPresetFiles', () => {
+    test('adds new presets, skips saved ones and names broken files', () => {
+        const files = [
+            { name: 'all.json', text: serializePresets(saved) },
+            { name: 'broken.json', text: '{' },
+        ];
+        const { presets, summary } = importPresetFiles(
+            files,
+            [saved[0]],
+            createId
+        );
+
+        expect(presets.map((p) => p.name)).toEqual(['Other']);
+        expect(summary).toEqual({
+            added: 1,
+            skipped: 1,
+            errors: ['broken.json: The file is not valid JSON.'],
+        });
+        // One file needs no name in its error
+        expect(
+            importPresetFiles([files[1]], [], createId).summary.errors
+        ).toEqual(['The file is not valid JSON.']);
     });
 });
 
