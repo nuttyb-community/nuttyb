@@ -468,7 +468,7 @@ describe('Tweakunits plain table isolation', () => {
     test('Plain table tweakunits files get separate slots', () => {
         // Plain table format - starts with { after comments
         const plainTable1: LuaSource = {
-            path: 'lua/evocom-arm.lua',
+            path: 'lua/commanders/evocom-arm.lua',
             content: `--NuttyB Armada Com
 {
     armcom = { health = 5000 }
@@ -477,7 +477,7 @@ describe('Tweakunits plain table isolation', () => {
         };
 
         const plainTable2: LuaSource = {
-            path: 'lua/evocom-cor.lua',
+            path: 'lua/commanders/evocom-cor.lua',
             content: `--NuttyB Cortex Com
 return {
     corcom = { health = 5000 }

@@ -47,12 +47,12 @@ export const LUA_PRIORITIES: Record<string, number> = {
     // Runs before every other tweakdefs (custom ones included), so military
     // units that later tweaks add to build menus stay buildable
     'lua/military-units.template.lua': 0,
-    'lua/evocom-arm.lua': 1,
-    'lua/evocom-cor.lua': 1,
-    'lua/evocom-leg.lua': 1,
+    'lua/commanders/evocom-arm.lua': 1,
+    'lua/commanders/evocom-cor.lua': 1,
+    'lua/commanders/evocom-leg.lua': 1,
     'lua/main-defs.lua': 2,
-    'lua/commander-xp-cor.lua': 2,
-    'lua/commander-xp-leg.lua': 2,
+    'lua/commanders/commander-xp-cor.lua': 2,
+    'lua/commanders/commander-xp-leg.lua': 2,
     'lua/eco-t3.lua': 3,
     'lua/builders-t3.template.lua': 4,
     'lua/defences-t3.lua': 4,
@@ -164,9 +164,9 @@ export const BASE_TWEAKS = {
     ],
     tweakunits: [
         'lua/main-units.lua',
-        'lua/evocom-leg.lua',
-        'lua/evocom-arm.lua',
-        'lua/evocom-cor.lua',
+        'lua/commanders/evocom-leg.lua',
+        'lua/commanders/evocom-arm.lua',
+        'lua/commanders/evocom-cor.lua',
     ],
 } as const;
 
@@ -423,14 +423,14 @@ export const CONFIGURATION_MAPPING: ValueMapping = {
     isCorComXp: {
         description: 'Cortex commander XP sharing',
         values: {
-            true: { tweakdefs: ['lua/commander-xp-cor.lua'] },
+            true: { tweakdefs: ['lua/commanders/commander-xp-cor.lua'] },
             false: undefined,
         },
     },
     isLegComXp: {
         description: 'Legion commander XP sharing',
         values: {
-            true: { tweakdefs: ['lua/commander-xp-leg.lua'] },
+            true: { tweakdefs: ['lua/commanders/commander-xp-leg.lua'] },
             false: undefined,
         },
     },
