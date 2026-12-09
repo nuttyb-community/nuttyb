@@ -1,10 +1,12 @@
 import { describe, expect, test } from 'bun:test';
 
 import { DEFAULT_CONFIGURATION } from '@/lib/command-generator/data/configuration';
+import { sanitizeConfiguration } from '@/lib/configuration-storage/storage';
 import {
     importPresetFiles,
     parsePresetFile,
     parsePresetsFile,
+    parseSavedPreset,
     serializePreset,
     serializePresets,
     toNewPresets,
@@ -274,6 +276,44 @@ describe('importPresetFiles', () => {
         expect(
             importPresetFiles([files[1]], [], createId).summary.errors
         ).toEqual(['The file is not valid JSON.']);
+    });
+});
+
+describe('parseSavedPreset', () => {
+    test('updates old settings, drops scripts that cannot load, never built in', () => {
+        const stored = {
+            id: 'old',
+            name: 'Old',
+            description: '',
+            configuration: { challenges: 'Mini Bosses' },
+            presetTweaks: [
+                {
+                    description: 'Kept',
+                    type: 'tweakdefs',
+                    path: 'lua/eco-t3.lua',
+                    replaces: 'lua/eco-t3.lua',
+                },
+                { description: 'No path' },
+                { path: 'https://evil.example.com/x.lua' },
+            ],
+            isBuiltIn: true,
+        } as unknown as Preset;
+
+        const preset = parseSavedPreset(stored);
+
+        expect(preset.configuration).toEqual(
+            sanitizeConfiguration({ challenges: 'Mini Bosses' })
+        );
+        expect(preset.configuration.waves).toContain('matrona');
+        expect(preset.presetTweaks).toEqual([
+            {
+                description: 'Kept',
+                type: 'tweakdefs',
+                path: 'lua/eco-t3.lua',
+                replaces: ['lua/eco-t3.lua'],
+            },
+        ]);
+        expect(preset.isBuiltIn).toBe(false);
     });
 });
 

@@ -66,7 +66,9 @@ export function parseJson(text: string): unknown {
 }
 
 /** A tweak in the shape presets store, or what is wrong with it */
-export function parseTweak(value: unknown): PresetTweak | { error: string } {
+function parseTweak(
+    value: unknown
+): { tweak: PresetTweak } | { error: string } {
     const path =
         isRecord(value) && typeof value.path === 'string'
             ? value.path.trim()
@@ -87,11 +89,13 @@ export function parseTweak(value: unknown): PresetTweak | { error: string } {
                 typeof target === 'string' && target.trim() !== ''
         );
     return {
-        description:
-            typeof value.description === 'string' ? value.description : '',
-        type: value.type === 'tweakunits' ? 'tweakunits' : 'tweakdefs',
-        path,
-        ...(replaces.length > 0 && { replaces }),
+        tweak: {
+            description:
+                typeof value.description === 'string' ? value.description : '',
+            type: value.type === 'tweakunits' ? 'tweakunits' : 'tweakdefs',
+            path,
+            ...(replaces.length > 0 && { replaces }),
+        },
     };
 }
 
@@ -108,9 +112,9 @@ export function parsePreset(
     for (const tweakValue of Array.isArray(value.presetTweaks)
         ? value.presetTweaks
         : []) {
-        const tweak = parseTweak(tweakValue);
-        if ('error' in tweak) return tweak;
-        presetTweaks.push(tweak);
+        const result = parseTweak(tweakValue);
+        if ('error' in result) return result;
+        presetTweaks.push(result.tweak);
     }
 
     return {
@@ -123,6 +127,25 @@ export function parsePreset(
                 : undefined,
             presetTweaks,
         },
+    };
+}
+
+/**
+ * A preset saved in the browser, as this version reads it. Settings saved by
+ * an older version are converted, and scripts that could never load (no path,
+ * untrusted host) are dropped, so the rest of the preset still works.
+ */
+export function parseSavedPreset(stored: Preset): Preset {
+    return {
+        ...stored,
+        configuration: sanitizeConfiguration(stored.configuration),
+        // Older versions could leave the tweaks out
+        presetTweaks: (stored.presetTweaks ?? []).flatMap((value) => {
+            const result = parseTweak(value);
+            return 'error' in result ? [] : [result.tweak];
+        }),
+        // Saved presets are never built-in, whatever the stored data says
+        isBuiltIn: false,
     };
 }
 
