@@ -180,7 +180,7 @@
                 damage = {
                     commanders = 0,
                     default = 20000,
-                    raptors = 10000,
+                    raptor = 10000,
                 },
             },
         },
@@ -337,7 +337,7 @@
                     commanders = 0,
                     default = 20000,
                     scavboss = 1000,
-                    raptors = 10000,
+                    raptor = 10000,
                 },
             },
         },
@@ -494,7 +494,7 @@
                     commanders = 0,
                     default = 20000,
                     scavboss = 1000,
-                    raptors = 10000,
+                    raptor = 10000,
                 },
             },
             corcomeyelaser = {
