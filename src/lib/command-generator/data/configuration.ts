@@ -55,6 +55,7 @@ export interface Configuration {
     isDefencesT4: boolean;
     isT3UnitLauncher: boolean;
     isTumbleweedLauncher: boolean;
+    isArmComXp: boolean;
     isCorComXp: boolean;
     isLegComXp: boolean;
     effectsReduction: EffectsReductionLevel;
@@ -87,6 +88,7 @@ export const DEFAULT_CONFIGURATION: Configuration = {
     isDefencesT4: false,
     isT3UnitLauncher: true,
     isTumbleweedLauncher: false,
+    isArmComXp: true,
     isCorComXp: false,
     isLegComXp: false,
     effectsReduction: 'Light',

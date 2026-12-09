@@ -76,6 +76,7 @@
                 "isDefencesT4": { "type": "boolean" },
                 "isT3UnitLauncher": { "type": "boolean" },
                 "isTumbleweedLauncher": { "type": "boolean" },
+                "isArmComXp": { "type": "boolean" },
                 "isCorComXp": { "type": "boolean" },
                 "isLegComXp": { "type": "boolean" },
                 "effectsReduction": { "enum": ["Off", "Light", "Medium", "Heavy"] },

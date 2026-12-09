@@ -130,6 +130,7 @@ Adding a *new* tweak to your preset (modifying the `presetTweaks` array in `conf
 | `isMegaNuke` | boolean | Enable mega nuke |
 | `isT3GeoWalls` | boolean | Enable T3 geo and walls |
 | `isT3UnitLauncher` | boolean | Enable the T3 unit launcher (launches a random Titan, Behemoth, Juggernaut or Sol Invictus) |
+| `isArmComXp` | boolean | Armada commanders share XP with the turrets and combat units they build |
 | `isCorComXp` | boolean | Cortex commanders share XP with the turrets and combat units they build |
 | `isLegComXp` | boolean | Legion commanders share XP with the turrets and combat units they build |
 | `incomeMult` | number | Income multiplier (0.1 – 10) |

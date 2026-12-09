@@ -34,6 +34,7 @@
         "isTumbleweedLauncher": false,
         "isMegaNuke": false,
         "isT3GeoWalls": false,
+        "isArmComXp": true,
         "isCorComXp": false,
         "isLegComXp": false,
         "effectsReduction": "Light",
