@@ -74,7 +74,7 @@
                 "isT3GeoWalls": { "type": "boolean" },
                 "isCrossFactionT2": { "type": "boolean" },
                 "isDefencesT4": { "type": "boolean" },
-                "t3UnitLauncher": { "enum": ["Off", "v1", "v2"] },
+                "isT3UnitLauncher": { "type": "boolean" },
                 "isTumbleweedLauncher": { "type": "boolean" },
                 "isCorComXp": { "type": "boolean" },
                 "isLegComXp": { "type": "boolean" },

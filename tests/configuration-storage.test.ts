@@ -134,23 +134,6 @@ describe('sanitizeConfiguration', () => {
         );
     });
 
-    test('keeps the T3 unit launcher of configs saved with the old on/off setting', () => {
-        expect(
-            sanitizeConfiguration({ isT3UnitLauncher: false }).t3UnitLauncher
-        ).toBe('Off');
-        // On loaded unit-launchers.lua, which is now v2
-        expect(
-            sanitizeConfiguration({ isT3UnitLauncher: true }).t3UnitLauncher
-        ).toBe('v2');
-        // The new setting wins over the old one
-        expect(
-            sanitizeConfiguration({
-                isT3UnitLauncher: true,
-                t3UnitLauncher: 'v1',
-            }).t3UnitLauncher
-        ).toBe('v1');
-    });
-
     test('keeps T4 eco for classic eco configs saved before it was an option', () => {
         // Classic eco loaded T4 eco
         expect(sanitizeConfiguration({ ecoStyle: 'Classic' }).isT4Eco).toBe(

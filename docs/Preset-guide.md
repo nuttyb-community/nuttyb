@@ -129,7 +129,7 @@ Adding a *new* tweak to your preset (modifying the `presetTweaks` array in `conf
 | `isRFLRPCT4` | boolean | Enable T4 LRPC |
 | `isMegaNuke` | boolean | Enable mega nuke |
 | `isT3GeoWalls` | boolean | Enable T3 geo and walls |
-| `t3UnitLauncher` | string | `"Off"`, `"v1"` (launchers on the Epic Commando) or `"v2"` (single T3 unit launcher) |
+| `isT3UnitLauncher` | boolean | Enable the T3 unit launcher (launches a random Titan, Behemoth, Juggernaut or Sol Invictus) |
 | `isCorComXp` | boolean | Cortex commanders share XP with the turrets and combat units they build |
 | `isLegComXp` | boolean | Legion commanders share XP with the turrets and combat units they build |
 | `incomeMult` | number | Income multiplier (0.1 – 10) |

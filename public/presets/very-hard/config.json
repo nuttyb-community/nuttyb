@@ -27,7 +27,7 @@
         "isDefencesT4": false,
         "isRFLRPCRebalance": true,
         "isRFLRPCT4": false,
-        "t3UnitLauncher": "v1",
+        "isT3UnitLauncher": true,
         "isTumbleweedLauncher": false,
         "isMegaNuke": false,
         "isT3GeoWalls": false,
