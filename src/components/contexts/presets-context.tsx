@@ -24,19 +24,14 @@ import {
     ACTIVE_PRESET_ID_STORAGE_KEY,
     LOCAL_PRESETS_STORAGE_KEY,
 } from '@/lib/configuration-storage/keys';
-import { sanitizeConfiguration } from '@/lib/configuration-storage/storage';
 import {
     type ImportSummary,
     importPresetFiles,
-    parseTweak,
+    parseSavedPreset,
     serializePreset,
     serializePresets,
 } from '@/lib/presets/preset-file';
-import {
-    type Preset,
-    type PresetTweak,
-    parseBuiltInPresets,
-} from '@/lib/presets/registry';
+import { type Preset, parseBuiltInPresets } from '@/lib/presets/registry';
 import { resolvePresetTweaks } from '@/lib/presets/resolver';
 import { isAllowedRemoteTweakUrl } from '@/lib/presets/tweak-url';
 
@@ -104,22 +99,7 @@ export function PresetsProvider({ children }: { children: React.ReactNode }) {
     const [localPresets, setLocalPresets] = useLocalStorage<Preset[]>(
         LOCAL_PRESETS_STORAGE_KEY,
         [],
-        {
-            // Saved presets are never built-in, whatever the stored data says.
-            // Presets saved by an older version get their settings updated.
-            // Tweaks that could never load (no path, untrusted host) are dropped.
-            onLoad: (stored) =>
-                stored.map((preset) => ({
-                    ...preset,
-                    configuration: sanitizeConfiguration(preset.configuration),
-                    presetTweaks: (preset.presetTweaks ?? [])
-                        .map(parseTweak)
-                        .filter(
-                            (tweak): tweak is PresetTweak => !('error' in tweak)
-                        ),
-                    isBuiltIn: false,
-                })),
-        }
+        { onLoad: (stored) => stored.map(parseSavedPreset) }
     );
 
     const builtInPresets = useMemo(
