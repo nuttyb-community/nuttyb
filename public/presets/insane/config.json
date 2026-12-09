@@ -1,7 +1,7 @@
 {
     "$schema": "../schema.json",
     "name": "Insane",
-    "description": "Very Hard with 100 queens, plus Hive assault, T3 swarmers and T4 evolved artillery",
+    "description": "100 queens, 2× HP, Very Hard waves plus hives, swarmers and artillery",
     "configuration": {
         "raptorHpMult": 2,
         "queenHpMult": 2,

@@ -1,7 +1,7 @@
 {
     "$schema": "../schema.json",
     "name": "Very Easy",
-    "description": "Normal with 6 queens, 0.7× raptor and queen HP and no Apex v2 tentacles",
+    "description": "6 queens, 0.7× HP, no extra waves",
     "configuration": {
         "raptorHpMult": 0.7,
         "queenHpMult": 0.7,

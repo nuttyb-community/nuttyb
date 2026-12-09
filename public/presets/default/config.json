@@ -1,6 +1,6 @@
 {
     "$schema": "../schema.json",
     "name": "Normal",
-    "description": "12 queens, 1.3× raptor and queen HP, 1× income and the Apex v2 tentacles. No T4 defences or T4 RFLRPC.",
+    "description": "12 queens, 1.3× HP, Apex v2 tentacles",
     "configuration": {}
 }

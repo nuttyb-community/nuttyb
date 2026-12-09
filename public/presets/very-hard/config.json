@@ -1,7 +1,7 @@
 {
     "$schema": "../schema.json",
     "name": "Very Hard",
-    "description": "Hard with 30 queens and the five Mini Bosses waves",
+    "description": "30 queens, 2× HP, Apex v2 tentacles and Mini Bosses",
     "configuration": {
         "raptorHpMult": 2,
         "queenHpMult": 2,

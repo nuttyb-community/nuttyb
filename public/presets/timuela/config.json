@@ -1,7 +1,7 @@
 {
     "$schema": "../schema.json",
     "name": "Timuela",
-    "description": "1.3× HP, 1× income, Mini Bosses, evolving eco",
+    "description": "12 queens, 1.3× HP, Mini Bosses, evolving eco",
     "configuration": {
         "raptorHpMult": 1.3,
         "queenHpMult": 1.3,
