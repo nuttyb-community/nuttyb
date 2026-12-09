@@ -38,9 +38,8 @@ import { isAllowedRemoteTweakUrl } from '@/lib/presets/tweak-url';
 interface PresetsContextValue {
     activePresetId: string | null;
     /**
-     * The active built-in preset's name, for the lobby name, while the
-     * settings play like it (see isSameDifficulty). Otherwise the lobby name
-     * says Custom.
+     * The active preset's name, for the lobby name, while the settings play
+     * like it (see isSameDifficulty). Otherwise the lobby name says Custom.
      */
     difficultyName?: string;
     activePresetTweaks: EnabledCustomTweak[];
@@ -288,7 +287,7 @@ export function PresetsProvider({ children }: { children: React.ReactNode }) {
     }, [configuration, activePresetId, setLocalPresets, builtInPresets]);
 
     const difficultyName =
-        activePreset?.isBuiltIn &&
+        activePreset &&
         isSameDifficulty(configuration, activePreset.configuration)
             ? activePreset.name
             : undefined;

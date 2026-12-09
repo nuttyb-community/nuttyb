@@ -48,10 +48,10 @@ export const LobbyNameInput: React.FC = () => {
             label={
                 <LabelWithTooltip
                     label='Name tag'
-                    tooltip='Follows [Mod] NuttyB CE Raptors in the lobby name. Empty: the difficulty, or Custom, and [No Mex]'
+                    tooltip='Follows NuttyB CE in the lobby name. Empty: Raptors, the preset or Custom, and the HP multipliers'
                 />
             }
-            placeholder={getDefaultLobbyNameTag(difficultyName)}
+            placeholder={getDefaultLobbyNameTag(configuration, difficultyName)}
             value={localLobbyName}
             onChange={handleLobbyNameChange}
             onBlur={() => debouncedSetProperty.flush()}
