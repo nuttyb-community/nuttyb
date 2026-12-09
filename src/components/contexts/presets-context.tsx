@@ -17,8 +17,8 @@ import { useLocalStorage } from '@/hooks/use-local-storage';
 import type { EnabledCustomTweak } from '@/lib/command-generator/command-generator';
 import {
     type Configuration,
+    changedSettings,
     isSameDifficulty,
-    isSameSettingValue,
 } from '@/lib/command-generator/data/configuration';
 import {
     ACTIVE_PRESET_ID_STORAGE_KEY,
@@ -239,19 +239,13 @@ export function PresetsProvider({ children }: { children: React.ReactNode }) {
     }, [activePreset]);
 
     // Check if configuration differs from active preset configuration
-    const isModified = useMemo(() => {
-        if (!activePreset) return false;
-        // Compare only configuration keys
-        const presetConfig = activePreset.configuration;
-        for (const key of Object.keys(presetConfig) as Array<
-            keyof typeof presetConfig
-        >) {
-            if (!isSameSettingValue(configuration[key], presetConfig[key])) {
-                return true;
-            }
-        }
-        return false;
-    }, [activePreset, configuration]);
+    const isModified = useMemo(
+        () =>
+            activePreset !== null &&
+            changedSettings(configuration, activePreset.configuration).length >
+                0,
+        [activePreset, configuration]
+    );
 
     // Automatically save configuration changes to custom presets
     useEffect(() => {
@@ -267,11 +261,9 @@ export function PresetsProvider({ children }: { children: React.ReactNode }) {
             const currentLocal = prev.find((p) => p.id === activePresetId);
             if (!currentLocal) return prev;
 
-            // Configuration holds primitives and the waves list, whose order
-            // is fixed, so stringify is safe
             if (
-                JSON.stringify(currentLocal.configuration) ===
-                JSON.stringify(configuration)
+                changedSettings(currentLocal.configuration, configuration)
+                    .length === 0
             )
                 return prev;
 

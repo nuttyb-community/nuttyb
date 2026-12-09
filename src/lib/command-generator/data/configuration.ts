@@ -108,11 +108,21 @@ export const DEFAULT_CONFIGURATION: Configuration = {
  * Whether two values of a setting match. Lists match when they hold the same
  * items in the same order.
  */
-export function isSameSettingValue(a: unknown, b: unknown): boolean {
+function isSameSettingValue(a: unknown, b: unknown): boolean {
     if (Array.isArray(a) && Array.isArray(b)) {
         return a.length === b.length && a.every((item, i) => item === b[i]);
     }
     return a === b;
+}
+
+/** The settings whose values differ between two configurations */
+export function changedSettings(
+    a: Configuration,
+    b: Configuration
+): (keyof Configuration)[] {
+    return (
+        Object.keys(DEFAULT_CONFIGURATION) as (keyof Configuration)[]
+    ).filter((key) => !isSameSettingValue(a[key], b[key]));
 }
 
 /** Settings that leave the game as hard as it was */
@@ -131,10 +141,8 @@ export function isSameDifficulty(
     configuration: Configuration,
     presetConfiguration: Configuration
 ): boolean {
-    return (Object.keys(presetConfiguration) as (keyof Configuration)[]).every(
-        (key) =>
-            NON_DIFFICULTY_SETTINGS.has(key) ||
-            isSameSettingValue(configuration[key], presetConfiguration[key])
+    return changedSettings(configuration, presetConfiguration).every((key) =>
+        NON_DIFFICULTY_SETTINGS.has(key)
     );
 }
 
