@@ -12,6 +12,7 @@ export const WAVE_IDS = [
     'apex-tentacles-v2',
     'mini-queen',
     'arm-com-boss',
+    'queen-degenerative',
     'hive-assault-superheavy',
     'consort',
     'air-kamikaze-t2',
@@ -120,6 +121,13 @@ export const WAVES: readonly Wave[] = [
         windows: [{ from: 70 }],
     },
     {
+        id: 'queen-degenerative',
+        name: 'Queen Degenerative',
+        description:
+            "A queen boss in pairs, 3 at most. Level 4 Cortex commanders' disintegrator deals less damage to queens and more to the rest.",
+        windows: [{ from: 70, to: 150 }],
+    },
+    {
         id: 'hive-assault-superheavy',
         name: 'Superheavy hive assault',
         description:
@@ -194,5 +202,6 @@ export const CHALLENGE_WAVES: Readonly<Record<string, readonly WaveId[]>> = {
         'hive-assault-superheavy',
         'air-kamikaze-t2',
         'matriarchs',
+        'queen-degenerative',
     ]),
 };

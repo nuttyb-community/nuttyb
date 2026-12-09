@@ -121,6 +121,7 @@ describe('sanitizeConfiguration', () => {
             'air-scout-t2',
             'evolved-motort4',
             'hive-assault-heavy',
+            'queen-degenerative',
             'hive-assault-superheavy',
             'air-kamikaze-t2',
             'matriarchs',

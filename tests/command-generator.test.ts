@@ -391,6 +391,22 @@ describe('Extra waves', () => {
         expect(waveFiles(WAVE_IDS)).toHaveLength(WAVE_IDS.length);
     });
 
+    test('Queen Degenerative brings the Cortex disintegrator change, and only it does', () => {
+        const disintegrator = 'lua/commanders/commander-disintegrator-cor.lua';
+        const hasDisintegrator = (waves: readonly WaveId[]) =>
+            getMappedData({
+                ...DEFAULT_CONFIGURATION,
+                waves,
+            }).tweakdefs.includes(disintegrator);
+
+        expect(hasDisintegrator(['queen-degenerative'])).toBe(true);
+        expect(
+            hasDisintegrator(
+                WAVE_IDS.filter((id) => id !== 'queen-degenerative')
+            )
+        ).toBe(false);
+    });
+
     test('each have a file in the bundle', () => {
         const paths = new Set(luaFiles.map((file) => file.path));
         expect(WAVES.map((wave) => wave.id)).toEqual([...WAVE_IDS]);

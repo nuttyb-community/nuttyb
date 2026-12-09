@@ -26,6 +26,7 @@ once.
 | 65+         | `matrona`                 | Paralyzing Matrona                      | 1     | 4      | 5      |
 | 70–85†      | `mini-queen`              | Queenling Prima                         | 1     | 2      | 5      |
 | 70+         | `arm-com-boss`            | Arm Com Boss                            | 1     | 3‡     | 5      |
+| 70–150      | `queen-degenerative`      | Queen Degenerative§                     | 2     | 3      | 2      |
 | 75+         | `apex-tentacles-v2`       | Apex acid, EMP and brood tentacles v2¶  | –     | 1 each | –      |
 | 80–85       | `hive-assault-superheavy` | `raptor_hive_assault_superheavy`        | 25    | –      | 1      |
 | 85†+        | `consort`                 | Raptor Consort                          | 1     | 6      | 5      |
@@ -53,6 +54,9 @@ once.
   Without this wave they don't spawn at all.
 - BAR gives each unit one window, so the later `air-kamikaze-t2` bursts fly
   as copies of the same flyer (`_wave2` and `_wave3`).
+- `queen-degenerative` also loads
+  `lua/commanders/commander-disintegrator-cor.lua`: the level 4 Cortex
+  commander's disintegrator deals 5000 damage to queens and 99999 to the rest.
 
 The Doombringer arrives after the queens hatch, plus extra anger that grows
 with queen count and queen health, plus a fixed delay of 40 set by
