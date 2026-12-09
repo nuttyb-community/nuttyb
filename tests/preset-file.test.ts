@@ -247,11 +247,10 @@ describe('Preset files', () => {
             error: 'The file holds several presets. Add them with Import, next to New preset.',
         };
         expect(parsePresetFile(serializePresets(saved))).toEqual(error);
-        // Even a list of one, or one with a broken preset in it
-        expect(parsePresetFile(serializePresets([saved[0]]))).toEqual(error);
-        expect(
-            parsePresetFile(JSON.stringify({ presets: [{ name: '' }] }))
-        ).toEqual(error);
+        // A list of one is just that preset
+        expect(parsePresetFile(serializePresets([saved[0]]))).toEqual(
+            parsePresetFile(serializePreset(saved[0]))
+        );
     });
 });
 

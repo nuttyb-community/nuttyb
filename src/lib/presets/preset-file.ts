@@ -49,6 +49,14 @@ function isRecord(value: unknown): value is Record<string, unknown> {
     return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
+function hasName(
+    value: unknown
+): value is Record<string, unknown> & { name: string } {
+    return (
+        isRecord(value) && typeof value.name === 'string' && value.name !== ''
+    );
+}
+
 /** The parsed JSON, or undefined when the text isn't JSON */
 export function parseJson(text: string): unknown {
     try {
@@ -95,9 +103,7 @@ export function parseTweak(value: unknown): PresetTweak | { error: string } {
 export function parsePreset(
     value: unknown
 ): { preset: ImportedPreset } | { error: string } {
-    if (!isRecord(value) || typeof value.name !== 'string' || !value.name) {
-        return { error: 'has no name' };
-    }
+    if (!hasName(value)) return { error: 'has no name' };
 
     const presetTweaks: PresetTweak[] = [];
     for (const tweakValue of Array.isArray(value.presetTweaks)
@@ -124,20 +130,16 @@ export function parsePreset(
 /**
  * Parses a file of exported presets: one preset's file, or the file all saved
  * presets export to. Says why when any preset in it can't be imported.
- * @param single Only take one preset's file, as the preset form does
  */
 export function parsePresetsFile(
-    text: string,
-    single = false
+    text: string
 ): { presets: ImportedPreset[] } | { error: string } {
     const parsed = parseJson(text);
     if (parsed === undefined) return { error: 'The file is not valid JSON.' };
 
     const isList = isRecord(parsed) && Array.isArray(parsed.presets);
-    if (isList && single) {
-        return {
-            error: 'The file holds several presets. Add them with Import, next to New preset.',
-        };
+    if (!isList && !hasName(parsed)) {
+        return { error: 'The file has no preset name, so it is not a preset.' };
     }
     const entries: unknown[] = isList
         ? (parsed.presets as unknown[])
@@ -148,17 +150,9 @@ export function parsePresetsFile(
     for (const [index, entry] of entries.entries()) {
         const result = parsePreset(entry);
         if ('error' in result) {
-            if (!isList && result.error === 'has no name') {
-                return {
-                    error: 'The file has no preset name, so it is not a preset.',
-                };
-            }
-            // Only a preset in a list can be nameless here
-            const name = isRecord(entry) && entry.name;
-            const label =
-                typeof name === 'string' && name
-                    ? `"${name}"`
-                    : `Preset ${index + 1}`;
+            const label = hasName(entry)
+                ? `"${entry.name}"`
+                : `Preset ${index + 1}`;
             return { error: `${label} ${result.error}.` };
         }
         presets.push(result.preset);
@@ -170,8 +164,14 @@ export function parsePresetsFile(
 export function parsePresetFile(
     text: string
 ): { preset: ImportedPreset } | { error: string } {
-    const result = parsePresetsFile(text, true);
-    return 'error' in result ? result : { preset: result.presets[0] };
+    const result = parsePresetsFile(text);
+    if ('error' in result) return result;
+    if (result.presets.length > 1) {
+        return {
+            error: 'The file holds several presets. Add them with Import, next to New preset.',
+        };
+    }
+    return { preset: result.presets[0] };
 }
 
 /** What makes two saved presets the same, whatever their ids */
