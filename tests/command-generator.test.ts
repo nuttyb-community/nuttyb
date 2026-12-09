@@ -40,7 +40,7 @@ import {
     extractSourceManifest,
     parseSourceManifest,
 } from '@/lib/lua-utils/comment-handler';
-import type { Preset } from '@/lib/presets/registry';
+import { type Preset, parseBuiltInPresets } from '@/lib/presets/registry';
 import { resolvePresetTweaks } from '@/lib/presets/resolver';
 import type { TweakValue } from '@/types/types';
 
@@ -890,7 +890,7 @@ describe('Preset replacement tweaks', () => {
                     description: 'Dynamic Single Replacement',
                     type: 'tweakdefs',
                     path: singleTarget,
-                    replaces: singleTarget,
+                    replaces: [singleTarget],
                 },
                 {
                     description: 'Dynamic Multi Replacement',
@@ -930,18 +930,13 @@ describe('Preset replacement tweaks', () => {
     });
 
     test('filters out actual replaced files from dynamic preset configs', () => {
-        const configs = luaFiles.filter((f) =>
-            /^public\/presets\/[^/]+\/config\.json$/.test(f.path)
-        );
-
         // Get the active paths under DEFAULT_CONFIGURATION, templates included
         const { tweakdefs, tweakunits } = getMappedData(DEFAULT_CONFIGURATION);
         const activePaths = new Set(
             [...tweakdefs, ...tweakunits].map((p) => cleanLuaPath(p))
         );
 
-        for (const config of configs) {
-            const parsed = JSON.parse(config.data) as Preset;
+        for (const parsed of parseBuiltInPresets(luaFiles)) {
             const mockRemoteFiles: Record<string, string> = {};
             for (const tweak of parsed.presetTweaks || []) {
                 if (tweak.path.startsWith('https://')) {
@@ -966,10 +961,9 @@ describe('Preset replacement tweaks', () => {
             // Assert correctness dynamically for each preset tweak
             for (const tweak of presetTweaks) {
                 if (tweak.replaces) {
-                    const targets = Array.isArray(tweak.replaces)
-                        ? tweak.replaces
-                        : [tweak.replaces];
-                    const cleanTargets = targets.map((t) => cleanLuaPath(t));
+                    const cleanTargets = tweak.replaces.map((t) =>
+                        cleanLuaPath(t)
+                    );
                     const allTargetsActive = cleanTargets.every((t) =>
                         activePaths.has(t)
                     );
@@ -1000,8 +994,9 @@ describe('Preset replacement tweaks', () => {
         }
     });
 
-    test('an empty replaces value replaces nothing', () => {
-        const slotOf = (replaces?: string | string[]) => {
+    // Preset parsing drops blank entries, so only an empty list gets here
+    test('an empty replaces list replaces nothing', () => {
+        const slotOf = (replaces?: string[]) => {
             const result = generateCommands(DEFAULT_CONFIGURATION, luaFiles, [
                 {
                     id: 1,
@@ -1021,8 +1016,6 @@ describe('Preset replacement tweaks', () => {
 
         const standalone = slotOf(undefined);
         expect(standalone?.sources).toEqual(['preset:Standalone']);
-        for (const replaces of ['', [], ['']]) {
-            expect(slotOf(replaces)).toEqual(standalone);
-        }
+        expect(slotOf([])).toEqual(standalone);
     });
 });

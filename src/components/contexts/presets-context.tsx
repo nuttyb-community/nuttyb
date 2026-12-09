@@ -27,11 +27,16 @@ import {
 import { sanitizeConfiguration } from '@/lib/configuration-storage/storage';
 import {
     type ImportedPreset,
+    parseTweak,
     serializePreset,
     serializePresets,
     toNewPresets,
 } from '@/lib/presets/preset-file';
-import { type Preset, parsePresetStatus } from '@/lib/presets/registry';
+import {
+    type Preset,
+    type PresetTweak,
+    parseBuiltInPresets,
+} from '@/lib/presets/registry';
 import { resolvePresetTweaks } from '@/lib/presets/resolver';
 import { isAllowedRemoteTweakUrl } from '@/lib/presets/tweak-url';
 
@@ -104,68 +109,26 @@ export function PresetsProvider({ children }: { children: React.ReactNode }) {
             // Saved presets are never built-in, whatever the stored data says.
             // The form has no status toggle any more, so none stay disabled.
             // Presets saved by an older version get their settings updated.
+            // Tweaks that could never load (no path, untrusted host) are dropped.
             onLoad: (stored) =>
                 stored.map((preset) => ({
                     ...preset,
                     configuration: sanitizeConfiguration(preset.configuration),
+                    presetTweaks: (preset.presetTweaks ?? [])
+                        .map(parseTweak)
+                        .filter(
+                            (tweak): tweak is PresetTweak => !('error' in tweak)
+                        ),
                     isBuiltIn: false,
                     status: 'enabled',
                 })),
         }
     );
 
-    // Combine hardcoded base presets and dynamically loaded presets from the bundle
-    const parsedPresets = useMemo<Preset[]>(() => {
-        const dynamicPresets: Preset[] = [];
-        for (const file of luaFiles) {
-            // Check if file is a config.json inside a preset folder
-            // e.g. public/presets/example/config.json
-            const match = file.path.match(
-                /^public\/presets\/([^/]+)\/config\.json$/
-            );
-            if (match) {
-                try {
-                    const parsed = JSON.parse(file.data) as Partial<Preset>;
-                    if (parsed.name && parsed.configuration) {
-                        dynamicPresets.push({
-                            id: parsed.id || match[1], // fallback to folder name as id
-                            name: parsed.name,
-                            description: parsed.description || '',
-                            configuration: sanitizeConfiguration(
-                                parsed.configuration
-                            ),
-                            presetTweaks: parsed.presetTweaks || [],
-                            status: parsePresetStatus(parsed.status),
-                            isBuiltIn: true,
-                        });
-                    }
-                } catch (error) {
-                    console.error(
-                        `Failed to parse preset config from ${file.path}:`,
-                        error
-                    );
-                }
-            }
-        }
-        // Difficulty presets from easiest (Normal is 'default'), then the rest by name
-        const order = [
-            'very-easy',
-            'easy',
-            'default',
-            'hard',
-            'very-hard',
-            'insane',
-        ];
-        dynamicPresets.sort((a, b) => {
-            const indexA = order.indexOf(a.id);
-            const indexB = order.indexOf(b.id);
-            if (indexA !== -1 && indexB !== -1) return indexA - indexB;
-            if (indexA !== -1) return -1;
-            if (indexB !== -1) return 1;
-            return a.name.localeCompare(b.name);
-        });
-        return dynamicPresets;
-    }, [luaFiles]);
+    const parsedPresets = useMemo(
+        () => parseBuiltInPresets(luaFiles),
+        [luaFiles]
+    );
 
     // Disabled presets stay in the bundle but are hidden and unselectable
     const builtInPresets = useMemo<Preset[]>(
