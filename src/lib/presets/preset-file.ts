@@ -1,4 +1,7 @@
-import type { Configuration } from '@/lib/command-generator/data/configuration';
+import {
+    type Configuration,
+    DEFAULT_CONFIGURATION,
+} from '@/lib/command-generator/data/configuration';
 import { sanitizeConfiguration } from '@/lib/configuration-storage/storage';
 
 import type { Preset, PresetTweak } from './registry';
@@ -201,7 +204,10 @@ function presetKey(preset: Omit<Preset, 'id'>): string {
     return JSON.stringify([
         preset.name,
         preset.description,
-        sanitizeConfiguration(preset.configuration),
+        // In a fixed order, however the settings object was built
+        Object.keys(DEFAULT_CONFIGURATION).map(
+            (key) => preset.configuration[key as keyof Configuration]
+        ),
         preset.presetTweaks.map((tweak) => [
             tweak.description,
             tweak.type,
@@ -228,7 +234,7 @@ export function toNewPresets(
             id: createId(),
             name: preset.name.trim(),
             description: preset.description,
-            configuration: preset.configuration ?? sanitizeConfiguration({}),
+            configuration: preset.configuration ?? { ...DEFAULT_CONFIGURATION },
             presetTweaks: preset.presetTweaks,
         };
         const key = presetKey(newPreset);
