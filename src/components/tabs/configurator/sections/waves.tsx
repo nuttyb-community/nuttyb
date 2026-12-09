@@ -148,7 +148,7 @@ const WaveRow: React.FC<WaveRowProps> = ({
     </Grid>
 );
 
-export const ExtraWavesSection: React.FC = () => {
+export const WavesSection: React.FC = () => {
     const { configuration, setProperty } = useConfiguratorContext();
     const { waves, start, queenCount, queenHpMult, incomeMult } = configuration;
 
@@ -179,7 +179,7 @@ export const ExtraWavesSection: React.FC = () => {
         <Stack gap='md'>
             <Group justify='space-between' align='flex-end'>
                 <Stack gap={0}>
-                    <Title order={2}>Extra Waves</Title>
+                    <Title order={2}>Waves</Title>
                     <Text size='sm' c='dimmed'>
                         {waves.length} of {WAVES.length} selected
                     </Text>
