@@ -50,7 +50,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 /** The parsed JSON, or undefined when the text isn't JSON */
-function parseJson(text: string): unknown {
+export function parseJson(text: string): unknown {
     try {
         return JSON.parse(text) as unknown;
     } catch {
@@ -59,7 +59,7 @@ function parseJson(text: string): unknown {
 }
 
 /** A tweak in the shape presets store, or what is wrong with it */
-function parseTweak(value: unknown): PresetTweak | { error: string } {
+export function parseTweak(value: unknown): PresetTweak | { error: string } {
     const path =
         isRecord(value) && typeof value.path === 'string'
             ? value.path.trim()
@@ -88,8 +88,11 @@ function parseTweak(value: unknown): PresetTweak | { error: string } {
     };
 }
 
-/** One preset from a file, or what is wrong with it */
-function parsePresetData(
+/**
+ * One preset from a file, or what is wrong with it. Every preset that comes
+ * from outside the app's own code (bundled, imported) passes through here.
+ */
+export function parsePreset(
     value: unknown
 ): { preset: ImportedPreset } | { error: string } {
     if (!isRecord(value) || typeof value.name !== 'string' || !value.name) {
@@ -143,7 +146,7 @@ export function parsePresetsFile(
 
     const presets: ImportedPreset[] = [];
     for (const [index, entry] of entries.entries()) {
-        const result = parsePresetData(entry);
+        const result = parsePreset(entry);
         if ('error' in result) {
             if (!isList && result.error === 'has no name') {
                 return {
@@ -181,7 +184,7 @@ function presetKey(preset: Omit<Preset, 'id'>): string {
             tweak.description,
             tweak.type,
             tweak.path,
-            [tweak.replaces ?? []].flat(),
+            tweak.replaces ?? [],
         ]),
     ]);
 }

@@ -8,7 +8,7 @@ import {
     serializePresets,
     toNewPresets,
 } from '@/lib/presets/preset-file';
-import type { Preset } from '@/lib/presets/registry';
+import { type Preset, parseBuiltInPresets } from '@/lib/presets/registry';
 
 describe('parsePresetFile', () => {
     test('reads a valid preset and sanitizes its settings', () => {
@@ -161,6 +161,15 @@ describe('Preset files', () => {
                 name: 'Messy',
                 presetTweaks: [
                     { type: 'bogus', path: ' lua/eco-t3.lua ', replaces: '' },
+                    {
+                        type: 'tweakunits',
+                        path: 'lua/main-units.lua',
+                        replaces: ['', 'lua/main-units.lua'],
+                    },
+                    {
+                        path: 'lua/main-defs.lua',
+                        replaces: 'lua/main-defs.lua',
+                    },
                 ],
             })
         );
@@ -175,6 +184,18 @@ describe('Preset files', () => {
                             description: '',
                             type: 'tweakdefs',
                             path: 'lua/eco-t3.lua',
+                        },
+                        {
+                            description: '',
+                            type: 'tweakunits',
+                            path: 'lua/main-units.lua',
+                            replaces: ['lua/main-units.lua'],
+                        },
+                        {
+                            description: '',
+                            type: 'tweakdefs',
+                            path: 'lua/main-defs.lua',
+                            replaces: ['lua/main-defs.lua'],
                         },
                     ],
                 },
@@ -230,5 +251,39 @@ describe('Preset files', () => {
         expect(
             parsePresetFile(JSON.stringify({ presets: [{ name: '' }] }))
         ).toEqual(error);
+    });
+});
+
+describe('parseBuiltInPresets', () => {
+    const file = (folder: string, preset: object) => ({
+        path: `public/presets/${folder}/config.json`,
+        data: JSON.stringify(preset),
+    });
+
+    test('orders the difficulty presets first, then the rest by name', () => {
+        const presets = parseBuiltInPresets([
+            file('zeta', { name: 'Zeta', configuration: {} }),
+            file('hard', { name: 'Hard', configuration: { queenCount: 20 } }),
+            file('alpha', { name: 'Alpha', status: 'disabled' }),
+            file('normal', {
+                id: 'default',
+                name: 'Normal',
+                configuration: {},
+            }),
+            file('broken', { configuration: {} }),
+            { path: 'lua/main-defs.lua', data: '-- not a preset' },
+        ]);
+
+        expect(presets.map(({ id, status }) => [id, status])).toEqual([
+            ['default', 'enabled'],
+            ['hard', 'enabled'],
+            ['alpha', 'disabled'],
+            ['zeta', 'enabled'],
+        ]);
+        expect(presets[1].configuration).toEqual({
+            ...DEFAULT_CONFIGURATION,
+            queenCount: 20,
+        });
+        expect(presets.every((preset) => preset.isBuiltIn)).toBe(true);
     });
 });

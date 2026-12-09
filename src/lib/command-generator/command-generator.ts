@@ -77,8 +77,8 @@ export interface CustomTweak {
     priority: number;
     /** Origin: saved by the user, or resolved transiently from a preset */
     source: 'user' | 'preset';
-    /** Built-in file path(s) to replace, e.g. 'lua/eco-t3.lua' */
-    replaces?: string | string[];
+    /** Built-in file paths to replace, e.g. 'lua/eco-t3.lua' */
+    replaces?: string[];
 }
 
 /** Custom tweak with enabled state */
@@ -128,15 +128,6 @@ export function cleanLuaPath(path: string): string {
 }
 
 /**
- * Normalises a `replaces` value (which may be a single string or an array)
- * into a guaranteed array. Blank entries are dropped, so an empty value
- * replaces nothing.
- */
-function normalizeReplaces(replaces?: string | string[]): string[] {
-    return [replaces ?? []].flat().filter((path) => path.trim() !== '');
-}
-
-/**
  * Gets priority for a Lua file path.
  * Strips ~ prefix and template variables before lookup.
  */
@@ -149,8 +140,8 @@ function getLuaPriority(path: string): number {
  * Uses the first replaced target's priority: a multi-target replacement
  * inherits the slot position of the first file it replaces.
  */
-function getPresetPriority(replaces?: string | string[]): number {
-    const [firstTarget] = normalizeReplaces(replaces);
+function getPresetPriority(replaces: string[] = []): number {
+    const [firstTarget] = replaces;
     return firstTarget === undefined
         ? DEFAULT_LUA_PRIORITY
         : getLuaPriority(firstTarget);
@@ -272,7 +263,7 @@ function filterActivePresetTweaks(
 ): EnabledCustomTweak[] {
     return enabledTweaks.filter((t) => {
         if (t.source !== 'preset') return false;
-        const targets = normalizeReplaces(t.replaces);
+        const targets = t.replaces ?? [];
         if (targets.length === 0) return true; // Standalone preset tweaks always apply
         return targets.every((target) => activePaths.has(cleanLuaPath(target)));
     });
@@ -284,7 +275,7 @@ function filterActivePresetTweaks(
 function collectReplacedPaths(presetTweaks: EnabledCustomTweak[]): Set<string> {
     const replaced = new Set<string>();
     for (const t of presetTweaks) {
-        for (const target of normalizeReplaces(t.replaces)) {
+        for (const target of t.replaces ?? []) {
             replaced.add(cleanLuaPath(target));
         }
     }
