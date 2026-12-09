@@ -28,9 +28,13 @@ do
         }
     end
 
-    table.mergeInPlace(unitDefs, {
-        raptor_land_swarmer_basic_t3_v1 = {
-            customparams = pveSquad(0, 40, 'raider', 'basic', 25, 2),
-        },
-    }, true)
+    -- Skipped if BAR renames or removes a unit this wave builds on, instead
+    -- of failing or adding an incomplete unit
+    if unitDefs.raptor_land_swarmer_basic_t3_v1 then
+        table.mergeInPlace(unitDefs, {
+            raptor_land_swarmer_basic_t3_v1 = {
+                customparams = pveSquad(0, 40, 'raider', 'basic', 25, 2),
+            },
+        }, true)
+    end
 end

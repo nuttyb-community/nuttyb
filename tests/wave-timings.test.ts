@@ -111,9 +111,8 @@ for i = 1, 14 do
     TEAMS[i] = i - 1
 end
 
--- Runs the queen HP tweak and a wave file on fresh units, and lists the
--- anger windows of the raptor squads they set up as "min:max"
-function runWave(queenHpSource, waveSource, modOptions)
+-- BAR's globals, as a tweakdefs file sees them in a Raptors game
+local function setUpGame(modOptions, unitDefs)
     local gametype = {
         IsRaptors = function() return true end,
         IsScavengers = function() return false end,
@@ -124,7 +123,24 @@ function runWave(queenHpSource, waveSource, modOptions)
         Utilities = { Gametype = gametype },
     }
     BAR = { Utilities = { Gametype = gametype } }
-    UnitDefs = autoTable(newUnitDef)
+    UnitDefs = unitDefs
+end
+
+-- Runs a wave file in a game without any units, and counts the units it adds
+function countUnitsAddedWithoutBarUnits(waveSource)
+    setUpGame({}, {})
+    assert(load(waveSource, '=wave'))()
+    local count = 0
+    for _ in pairs(UnitDefs) do
+        count = count + 1
+    end
+    return count
+end
+
+-- Runs the queen HP tweak and a wave file on fresh units, and lists the
+-- anger windows of the raptor squads they set up as "min:max"
+function runWave(queenHpSource, waveSource, modOptions)
+    setUpGame(modOptions, autoTable(newUnitDef))
     for name, health in pairs(BAR_HEALTH) do
         UnitDefs[name].health = health
     end
@@ -298,6 +314,25 @@ describe('Wave timings', () => {
             WAVES.map((wave) => getWaveFile(wave.id)).sort()
         );
     });
+
+    // Waves share tweakdefs slots, so an error in one would stop the others
+    test.each(WAVES.map((wave) => wave.id))(
+        '%s skips the units BAR does not have, without an error',
+        async (id) => {
+            const lua = await luaFactory.createEngine();
+            try {
+                await lua.doString(HARNESS);
+                lua.global.set('WAVE_SOURCE', luaFileMap.get(getWaveFile(id)));
+                expect(
+                    await lua.doString(
+                        'return countUnitsAddedWithoutBarUnits(WAVE_SOURCE)'
+                    )
+                ).toBe(0);
+            } finally {
+                lua.global.close();
+            }
+        }
+    );
 
     test.each([...presetCases, ...rangeCases])(
         'the configurator shows the windows the wave files set: %s',

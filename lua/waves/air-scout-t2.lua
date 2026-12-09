@@ -28,10 +28,14 @@ do
         }
     end
 
-    table.mergeInPlace(unitDefs, {
-        raptor_air_scout_basic_t2_v1 = {
-            -- High weight: dominates the squads picked in its window
-            customparams = pveSquad(20, 26, 'raider', 'basic', 25, 10),
-        },
-    }, true)
+    -- Skipped if BAR renames or removes a unit this wave builds on, instead
+    -- of failing or adding an incomplete unit
+    if unitDefs.raptor_air_scout_basic_t2_v1 then
+        table.mergeInPlace(unitDefs, {
+            raptor_air_scout_basic_t2_v1 = {
+                -- High weight: dominates the squads picked in its window
+                customparams = pveSquad(20, 26, 'raider', 'basic', 25, 10),
+            },
+        }, true)
+    end
 end
