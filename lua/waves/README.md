@@ -31,6 +31,10 @@ once.
 | 85†+        | `consort`                 | Raptor Consort                          | 1     | 6      | 5      |
 | 90†–105†    | `mini-queen`              | Queenling Secunda                       | 1     | 3      | 5      |
 | 100–105     | `air-kamikaze-t2`         | `raptor_air_kamikaze_basic_t2_v1`       | 55    | –      | 2      |
+| 105–135     | `matriarchs`              | `raptor_matriarch_basic`§               | 30    | –      | 3      |
+| 105–135     | `matriarchs`              | `raptor_matriarch_fire`§                | 30    | –      | 3      |
+| 105–135     | `matriarchs`              | `raptor_matriarch_acid`§                | 30    | –      | 3      |
+| 105–135     | `matriarchs`              | `raptor_matriarch_electric`§            | 30    | –      | 3      |
 | 110†–125†   | `mini-queen`              | Queenling Tertia                        | 1     | 4      | 5      |
 | 112–117     | `air-kamikaze-t2`         | `raptor_air_kamikaze_basic_t2_v1_wave2` | 55    | –      | 2      |
 | 124–129     | `air-kamikaze-t2`         | `raptor_air_kamikaze_basic_t2_v1_wave3` | 55    | –      | 2      |

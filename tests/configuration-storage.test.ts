@@ -123,6 +123,7 @@ describe('sanitizeConfiguration', () => {
             'hive-assault-heavy',
             'hive-assault-superheavy',
             'air-kamikaze-t2',
+            'matriarchs',
         ]);
         // Waves saved alongside win, and unknown challenges change nothing
         expect(
