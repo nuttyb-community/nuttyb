@@ -91,7 +91,7 @@ do
                         damage = {
                             default = 4800,
                             commanders = 2400,
-                            shield = 5000,
+                            shields = 5000,
                         },
                     },
                     armcomsealaserboss = {
