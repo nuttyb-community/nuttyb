@@ -123,6 +123,23 @@ describe('Configuration data integrity', () => {
         }
     });
 
+    test('raptor HP costs load before the fixed raptor costs that override them', () => {
+        // Each wraps Spring.GetModOptions, and the last one loaded runs last
+        const hpPriority = LUA_PRIORITIES['lua/raptor-hp.template.lua'];
+        const fixedCostFiles = luaFiles
+            .filter(
+                (file) =>
+                    file.data.includes('GetModOptions = function') &&
+                    file.path !== 'lua/raptor-hp.template.lua'
+            )
+            .map((file) => file.path);
+
+        expect(fixedCostFiles).toContain('lua/main-defs.lua');
+        for (const path of fixedCostFiles) {
+            expect(LUA_PRIORITIES[path]).toBeGreaterThan(hpPriority);
+        }
+    });
+
     test('every referenced Lua file has an explicit priority', () => {
         const refs = [
             ...BASE_TWEAKS.tweakdefs,
