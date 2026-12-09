@@ -157,7 +157,7 @@ export function buildTemplateContext(
     // A custom name tag replaces the default one, in brackets unless it
     // brings its own
     const customTag = config.lobbyName?.trim() ?? '';
-    let lobbyName = getDefaultLobbyNameTag(difficulty);
+    let lobbyName = getDefaultLobbyNameTag(config, difficulty);
     if (customTag) {
         lobbyName = customTag.startsWith('[') ? customTag : `[${customTag}]`;
     }

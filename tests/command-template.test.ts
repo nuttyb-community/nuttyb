@@ -12,6 +12,7 @@ import {
 } from '@/lib/command-generator/command-template';
 import {
     DEFAULT_CONFIGURATION,
+    getDefaultLobbyNameTag,
     isSameDifficulty,
 } from '@/lib/command-generator/data/configuration';
 import { BASE_COMMANDS } from '@/lib/command-generator/data/configuration-mapping';
@@ -172,7 +173,7 @@ describe('buildTemplateContext', () => {
     test('builds context from configuration', () => {
         const context = buildTemplateContext(DEFAULT_CONFIGURATION);
 
-        expect(context.lobbyName).toBe('[Custom] [No Mex]');
+        expect(context.lobbyName).toBe('Raptors [Custom][1_3x QHP 1_3x HP]');
         expect(context.gameMap).toBe('Full Metal Plate (12P)');
         expect(context.start).toBe('No rush');
     });
@@ -189,16 +190,16 @@ describe('buildTemplateContext', () => {
     test('keeps the brackets a custom name tag brings', () => {
         const context = buildTemplateContext({
             ...DEFAULT_CONFIGURATION,
-            lobbyName: '[My Game] [No Mex]',
+            lobbyName: '[My Game][No Mex]',
         });
 
-        expect(context.lobbyName).toBe('[My Game] [No Mex]');
+        expect(context.lobbyName).toBe('[My Game][No Mex]');
     });
 
     test('puts the difficulty in the default name tag', () => {
         const context = buildTemplateContext(DEFAULT_CONFIGURATION, 'Normal');
 
-        expect(context.lobbyName).toBe('[Normal] [No Mex]');
+        expect(context.lobbyName).toBe('Raptors [Normal][1_3x QHP 1_3x HP]');
     });
 });
 
@@ -206,7 +207,7 @@ describe('interpolateCommands', () => {
     test('interpolates template commands', () => {
         const commands = [
             '!preset coop',
-            '!rename [Mod] NuttyB CE Raptors $lobbyName$',
+            '!rename NuttyB CE $lobbyName$',
             '!balance',
         ];
 
@@ -218,7 +219,7 @@ describe('interpolateCommands', () => {
 
         expect(result).toEqual([
             '!preset coop',
-            '!rename [Mod] NuttyB CE Raptors [Medium] [No Mex]',
+            '!rename NuttyB CE Raptors [Medium][1_3x QHP 1_3x HP]',
             '!balance',
         ]);
     });
@@ -234,7 +235,7 @@ describe('interpolateCommands', () => {
     test('handles mixed template and non-template commands', () => {
         const commands = [
             '!preset coop',
-            '!rename [Mod] NuttyB CE Raptors $lobbyName$',
+            '!rename NuttyB CE $lobbyName$',
             '!teamsize 12',
         ];
 
@@ -247,7 +248,7 @@ describe('interpolateCommands', () => {
 
         expect(result).toEqual([
             '!preset coop',
-            '!rename [Mod] NuttyB CE Raptors [Epic Battle]',
+            '!rename NuttyB CE [Epic Battle]',
             '!teamsize 12',
         ]);
     });
@@ -261,21 +262,27 @@ describe('Lobby name', () => {
             difficulty
         ).find((command) => command.startsWith('!rename'));
 
-    test('names the mod, then the difficulty or Custom', () => {
+    test('names the preset or Custom, then the HP multipliers', () => {
         expect(rename('Normal')).toBe(
-            '!rename [Mod] NuttyB CE Raptors [Normal] [No Mex]'
-        );
-        expect(rename('Very Hard')).toBe(
-            '!rename [Mod] NuttyB CE Raptors [Very Hard] [No Mex]'
+            '!rename NuttyB CE Raptors [Normal][1_3x QHP 1_3x HP]'
         );
         expect(rename()).toBe(
-            '!rename [Mod] NuttyB CE Raptors [Custom] [No Mex]'
+            '!rename NuttyB CE Raptors [Custom][1_3x QHP 1_3x HP]'
         );
     });
 
-    test('a custom name tag replaces the difficulty and No Mex tags', () => {
+    test('writes the HP multipliers without dots', () => {
+        expect(
+            getDefaultLobbyNameTag(
+                { queenHpMult: 2, raptorHpMult: 1.5 },
+                'Hard'
+            )
+        ).toBe('Raptors [Hard][2x QHP 1_5x HP]');
+    });
+
+    test('a custom name tag replaces everything after NuttyB CE', () => {
         expect(rename('Normal', 'Epic Battle')).toBe(
-            '!rename [Mod] NuttyB CE Raptors [Epic Battle]'
+            '!rename NuttyB CE [Epic Battle]'
         );
     });
 

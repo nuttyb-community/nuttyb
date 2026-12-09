@@ -139,12 +139,16 @@ export function isSameDifficulty(
 }
 
 /**
- * The tag after "[Mod] NuttyB CE Raptors" in the lobby name: the difficulty, or
- * Custom when the settings aren't a built-in preset's.
+ * The lobby name after "NuttyB CE", e.g. "Raptors [Normal][1_3x QHP 1_3x HP]":
+ * the preset, or Custom once its settings change, and the HP multipliers.
  *
- * @param difficulty The active built-in preset's name, while its settings are
- * unchanged
+ * @param presetName The active preset's name, while its settings are unchanged
  */
-export function getDefaultLobbyNameTag(difficulty?: string): string {
-    return `[${difficulty ?? 'Custom'}] [No Mex]`;
+export function getDefaultLobbyNameTag(
+    config: Pick<Configuration, 'queenHpMult' | 'raptorHpMult'>,
+    presetName?: string
+): string {
+    // Lobby names have no dots: 1.5 reads 1_5
+    const mult = (value: number) => String(value).replace('.', '_');
+    return `Raptors [${presetName ?? 'Custom'}][${mult(config.queenHpMult)}x QHP ${mult(config.raptorHpMult)}x HP]`;
 }
