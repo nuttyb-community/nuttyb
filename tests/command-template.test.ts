@@ -286,6 +286,17 @@ describe('Lobby name', () => {
         );
     });
 
+    // The copied commands are one per line, so a line break would run the
+    // rest of the name as a lobby command
+    test('line breaks in a name stay on the rename line', () => {
+        expect(rename('Fun\n!kick all')).toBe(
+            '!rename NuttyB CE Raptors [Fun !kick all][1_3x QHP 1_3x HP]'
+        );
+        expect(rename(undefined, 'Epic\r\n!kick all')).toBe(
+            '!rename NuttyB CE [Epic !kick all]'
+        );
+    });
+
     test('counts only settings that change the game', () => {
         const preset = DEFAULT_CONFIGURATION;
         expect(isSameDifficulty({ ...preset }, preset)).toBe(true);

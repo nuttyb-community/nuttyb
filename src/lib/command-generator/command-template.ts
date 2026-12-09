@@ -137,8 +137,9 @@ export function interpolateCommandTemplate(
     // 2. Replace remaining required variables
     result = replaceRequiredVariables(result, context);
 
-    // 3. Normalize whitespace (collapse multiple spaces, trim)
-    return result.replaceAll(/\s{2,}/g, ' ').trim();
+    // 3. Normalize whitespace: one command stays one line, whatever a preset
+    // file put in its values, and spaces collapse
+    return result.replaceAll(/\s+/g, ' ').trim();
 }
 
 /**
