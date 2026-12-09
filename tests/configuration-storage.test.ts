@@ -137,21 +137,28 @@ describe('sanitizeConfiguration', () => {
     });
 
     test('keeps T4 eco for classic eco configs saved before it was an option', () => {
-        // Classic eco loaded T4 eco
-        expect(sanitizeConfiguration({ ecoStyle: 'Classic' }).isT4Eco).toBe(
-            true
-        );
-        expect(sanitizeConfiguration({ ecoStyle: 'Evolving' }).isT4Eco).toBe(
-            false
-        );
+        // Classic eco loaded T4 eco; every config saved then has a challenge
+        const old = { challenges: 'None' };
+        expect(
+            sanitizeConfiguration({ ...old, ecoStyle: 'Classic' }).isT4Eco
+        ).toBe(true);
+        expect(
+            sanitizeConfiguration({ ...old, ecoStyle: 'Evolving' }).isT4Eco
+        ).toBe(false);
         // Before the eco styles, T4 eco had its own on/off setting
         expect(sanitizeConfiguration({ isEcoT4: true }).isT4Eco).toBe(true);
         expect(sanitizeConfiguration({ isEcoT4: false }).isT4Eco).toBe(false);
-        // The new setting wins, and a config without eco settings gets the default
+        // The new setting wins, and a new sparse config isn't taken for an old one
         expect(
-            sanitizeConfiguration({ ecoStyle: 'Classic', isT4Eco: false })
-                .isT4Eco
+            sanitizeConfiguration({
+                ...old,
+                ecoStyle: 'Classic',
+                isT4Eco: false,
+            }).isT4Eco
         ).toBe(false);
+        expect(sanitizeConfiguration({ ecoStyle: 'Classic' }).isT4Eco).toBe(
+            DEFAULT_CONFIGURATION.isT4Eco
+        );
         expect(sanitizeConfiguration({}).isT4Eco).toBe(
             DEFAULT_CONFIGURATION.isT4Eco
         );
