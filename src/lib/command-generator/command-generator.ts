@@ -319,7 +319,7 @@ function assertCommandSizes(commands: Command[]): void {
  * @param configuration User's selected configuration
  * @param luaFiles Available Lua files from bundle
  * @param customTweaks Optional enabled custom tweaks
- * @param difficulty The active built-in preset's name, while its settings are
+ * @param presetName The active preset's name, while its settings are
  *     unchanged, for the lobby name
  *
  * @returns GenerationResult with commands, slot usage, and dropped tweaks
@@ -328,7 +328,7 @@ export function generateCommands(
     configuration: Configuration,
     luaFiles: LuaFile[],
     customTweaks?: EnabledCustomTweak[],
-    difficulty?: string
+    presetName?: string
 ): GenerationResult {
     const luaFileMap = new Map(luaFiles.map((f) => [f.path, f.data]));
 
@@ -364,7 +364,7 @@ export function generateCommands(
     const interpolatedCommands = interpolateCommands(
         rawCommands,
         configuration,
-        difficulty
+        presetName
     );
 
     // 3. Resolve and pack tweakdefs (including preset tweaks merged into main pack).

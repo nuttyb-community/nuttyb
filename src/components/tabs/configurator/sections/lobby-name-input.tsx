@@ -15,7 +15,7 @@ import { getDefaultLobbyNameTag } from '@/lib/command-generator/data/configurati
 /** Lobby name tag, saved after a pause in typing; empty means the auto tag. */
 export const LobbyNameInput: React.FC = () => {
     const { configuration, setProperty } = useConfiguratorContext();
-    const { difficultyName } = usePresetsContext();
+    const { activePresetName } = usePresetsContext();
     const lobbyName = configuration.lobbyName ?? '';
     const [localLobbyName, setLocalLobbyName] = useState(lobbyName);
 
@@ -51,7 +51,10 @@ export const LobbyNameInput: React.FC = () => {
                     tooltip='Follows NuttyB CE in the lobby name. Empty: Raptors, the preset or Custom, and the HP multipliers'
                 />
             }
-            placeholder={getDefaultLobbyNameTag(configuration, difficultyName)}
+            placeholder={getDefaultLobbyNameTag(
+                configuration,
+                activePresetName
+            )}
             value={localLobbyName}
             onChange={handleLobbyNameChange}
             onBlur={() => debouncedSetProperty.flush()}

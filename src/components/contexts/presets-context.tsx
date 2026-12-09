@@ -46,7 +46,7 @@ interface PresetsContextValue {
      * The active preset's name, for the lobby name, while the settings play
      * like it (see isSameDifficulty). Otherwise the lobby name says Custom.
      */
-    difficultyName?: string;
+    activePresetName?: string;
     activePresetTweaks: EnabledCustomTweak[];
     builtInPresets: Preset[];
     localPresets: Preset[];
@@ -240,7 +240,7 @@ export function PresetsProvider({ children }: { children: React.ReactNode }) {
         });
     }, [configuration, activePresetId, setLocalPresets, builtInPresets]);
 
-    const difficultyName =
+    const activePresetName =
         activePreset &&
         isSameDifficulty(configuration, activePreset.configuration)
             ? activePreset.name
@@ -353,7 +353,7 @@ export function PresetsProvider({ children }: { children: React.ReactNode }) {
     const value = useMemo(
         () => ({
             activePresetId,
-            difficultyName,
+            activePresetName,
             activePresetTweaks,
             builtInPresets,
             localPresets,
@@ -368,7 +368,7 @@ export function PresetsProvider({ children }: { children: React.ReactNode }) {
         [
             activePresetId,
             activePresetTweaks,
-            difficultyName,
+            activePresetName,
             builtInPresets,
             localPresets,
             isModified,
