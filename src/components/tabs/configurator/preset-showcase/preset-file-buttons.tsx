@@ -7,18 +7,7 @@ import { Alert, Button, List, Text, Tooltip } from '@mantine/core';
 import { IconFileExport, IconFileImport } from '@tabler/icons-react';
 
 import { usePresetsContext } from '@/components/contexts/presets-context';
-import {
-    type ImportedPreset,
-    parsePresetsFile,
-} from '@/lib/presets/preset-file';
-
-/** What an import did, for the message under the Preset heading */
-export interface ImportSummary {
-    added: number;
-    skipped: number;
-    /** Why files couldn't be imported */
-    errors: string[];
-}
+import type { ImportSummary } from '@/lib/presets/preset-file';
 
 const presetCount = (count: number) =>
     `${count} preset${count === 1 ? '' : 's'}`;
@@ -40,21 +29,13 @@ export const PresetFileButtons: React.FC<{
         input.value = '';
         if (files.length === 0) return;
 
-        const presets: ImportedPreset[] = [];
-        const errors: string[] = [];
-        for (const file of files) {
-            const result = parsePresetsFile(await file.text());
-            if ('error' in result) {
-                errors.push(
-                    files.length > 1
-                        ? `${file.name}: ${result.error}`
-                        : result.error
-                );
-            } else {
-                presets.push(...result.presets);
-            }
-        }
-        onImport({ ...importPresets(presets), errors });
+        const texts = await Promise.all(
+            files.map(async (file) => ({
+                name: file.name,
+                text: await file.text(),
+            }))
+        );
+        onImport(importPresets(texts));
     };
 
     return (

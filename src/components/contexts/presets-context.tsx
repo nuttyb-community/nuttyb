@@ -26,11 +26,11 @@ import {
 } from '@/lib/configuration-storage/keys';
 import { sanitizeConfiguration } from '@/lib/configuration-storage/storage';
 import {
-    type ImportedPreset,
+    type ImportSummary,
+    importPresetFiles,
     parseTweak,
     serializePreset,
     serializePresets,
-    toNewPresets,
 } from '@/lib/presets/preset-file';
 import {
     type Preset,
@@ -60,11 +60,10 @@ interface PresetsContextValue {
     exportPreset: (id: string) => void;
     /** Downloads every saved preset as one file */
     exportLocalPresets: () => void;
-    /** Saves imported presets, skipping ones already saved */
-    importPresets: (presets: ImportedPreset[]) => {
-        added: number;
-        skipped: number;
-    };
+    /** Saves the presets in exported files, skipping ones already saved */
+    importPresets: (
+        files: readonly { name: string; text: string }[]
+    ) => ImportSummary;
 }
 
 /** Makes the browser download a JSON file */
@@ -336,16 +335,17 @@ export function PresetsProvider({ children }: { children: React.ReactNode }) {
     }, [localPresets]);
 
     const importPresets = useCallback(
-        (imported: ImportedPreset[]) => {
-            const { presets, skipped } = toNewPresets(
-                imported,
+        (files: readonly { name: string; text: string }[]) => {
+            const { presets, summary } = importPresetFiles(
+                files,
                 localPresets,
                 () => crypto.randomUUID()
             );
+            // Added to the same presets the duplicates were checked against
             if (presets.length > 0) {
-                setLocalPresets((prev) => [...prev, ...presets]);
+                setLocalPresets([...localPresets, ...presets]);
             }
-            return { added: presets.length, skipped };
+            return summary;
         },
         [localPresets, setLocalPresets]
     );
