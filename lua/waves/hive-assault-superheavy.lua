@@ -28,9 +28,13 @@ do
         }
     end
 
-    table.mergeInPlace(unitDefs, {
-        raptor_hive_assault_superheavy = {
-            customparams = pveSquad(80, 85, 'berserk', 'basic', 25, 1),
-        },
-    }, true)
+    -- Skipped if BAR renames or removes a unit this wave builds on, instead
+    -- of failing or adding an incomplete unit
+    if unitDefs.raptor_hive_assault_superheavy then
+        table.mergeInPlace(unitDefs, {
+            raptor_hive_assault_superheavy = {
+                customparams = pveSquad(80, 85, 'berserk', 'basic', 25, 1),
+            },
+        }, true)
+    end
 end

@@ -47,16 +47,23 @@ do
         }
     end
 
-    table.mergeInPlace(unitDefs, {
-        raptor_land_assault_basic_t4_v2 = {
-            maxthisunit = scaledMax(8),
-            customparams = pveSquad(33, 50, 'raider'),
-        },
+    -- Skipped if BAR renames or removes a unit this wave builds on, instead
+    -- of failing or adding an incomplete unit
+    if
+        unitDefs.raptor_land_assault_basic_t4_v2
+        and unitDefs.raptor_land_assault_basic_t4_v1
+    then
+        table.mergeInPlace(unitDefs, {
+            raptor_land_assault_basic_t4_v2 = {
+                maxthisunit = scaledMax(8),
+                customparams = pveSquad(33, 50, 'raider'),
+            },
 
-        -- Takes over from v2, spawning in pairs
-        raptor_land_assault_basic_t4_v1 = {
-            maxthisunit = scaledMax(12),
-            customparams = pveSquad(51, 64, 'raider', 'basic', 2),
-        },
-    }, true)
+            -- Takes over from v2, spawning in pairs
+            raptor_land_assault_basic_t4_v1 = {
+                maxthisunit = scaledMax(12),
+                customparams = pveSquad(51, 64, 'raider', 'basic', 2),
+            },
+        }, true)
+    end
 end

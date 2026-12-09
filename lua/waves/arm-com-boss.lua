@@ -54,83 +54,87 @@ do
         end
     end
 
-    local baseHealth = unitDefs.raptor_matriarch_basic.health
-    local nbHpMult = baseHealth / 60000
+    -- Skipped if BAR renames or removes a unit this wave builds on, instead
+    -- of failing or adding an incomplete unit
+    if unitDefs.raptor_matriarch_basic and unitDefs.armcomboss then
+        local baseHealth = unitDefs.raptor_matriarch_basic.health
+        local nbHpMult = baseHealth / 60000
 
-    -- Shares the Doombringer cap, which grows with the queen count
-    local mqNumQueens = tonumber(modOptions.raptor_queen_count) or 1
-    local maxBosses =
-        math.max(3, scaledMax(math.floor((21 * mqNumQueens + 36) / 19)))
+        -- Shares the Doombringer cap, which grows with the queen count
+        local mqNumQueens = tonumber(modOptions.raptor_queen_count) or 1
+        local maxBosses =
+            math.max(3, scaledMax(math.floor((21 * mqNumQueens + 36) / 19)))
 
-    newUnit('armcomboss', 'raptor_armcomboss', {
-        name = 'Arm Com Boss',
-        icontype = 'armcomboss',
-        health = baseHealth * 6,
-        customparams = {
-            i18n_en_humanname = 'Arm Com Boss',
-            i18n_en_tooltip = 'Swift and sharp, a noble among raptors.',
-        },
-    })
+        newUnit('armcomboss', 'raptor_armcomboss', {
+            name = 'Arm Com Boss',
+            icontype = 'armcomboss',
+            health = baseHealth * 6,
+            customparams = {
+                i18n_en_humanname = 'Arm Com Boss',
+                i18n_en_tooltip = 'Swift and sharp, a noble among raptors.',
+            },
+        })
 
-    table.mergeInPlace(unitDefs, {
-        raptor_armcomboss = {
-            explodeas = 'ScavComBossExplo',
-            maxthisunit = maxBosses,
-            -- Arrives with Queenling Prima, then stays for the game
-            customparams = pveSquad(70, 1000, 'berserk'),
-            weapondefs = {
-                armcomlaserboss = {
-                    name = 'Laser Boss',
-                    reloadtime = 0,
-                    rgbcolor = '0.3 1 0',
-                    range = 1250,
-                    speed = 25,
-                    damage = {
-                        default = 4800,
-                        commanders = 2400,
-                        shield = 5000,
+        table.mergeInPlace(unitDefs, {
+            raptor_armcomboss = {
+                explodeas = 'ScavComBossExplo',
+                maxthisunit = maxBosses,
+                -- Arrives with Queenling Prima, then stays for the game
+                customparams = pveSquad(70, 1000, 'berserk'),
+                weapondefs = {
+                    armcomlaserboss = {
+                        name = 'Laser Boss',
+                        reloadtime = 0,
+                        rgbcolor = '0.3 1 0',
+                        range = 1250,
+                        speed = 25,
+                        damage = {
+                            default = 4800,
+                            commanders = 2400,
+                            shield = 5000,
+                        },
+                    },
+                    armcomsealaserboss = {
+                        name = 'Sea Laser Boss',
+                        damage = { default = 5000 },
                     },
                 },
-                armcomsealaserboss = {
-                    name = 'Sea Laser Boss',
-                    damage = { default = 5000 },
+                weapons = {
+                    [1] = {
+                        def = 'armcomlaserboss',
+                        badtargetcategory = 'VTOL OBJECT',
+                    },
+                    [2] = {
+                        def = 'armcomsealaserboss',
+                        maindir = '0 0 1',
+                        maxangledif = 180,
+                        badtargetcategory = 'VTOL OBJECT',
+                    },
                 },
             },
-            weapons = {
-                [1] = {
-                    def = 'armcomlaserboss',
-                    badtargetcategory = 'VTOL OBJECT',
-                },
-                [2] = {
-                    def = 'armcomsealaserboss',
-                    maindir = '0 0 1',
-                    maxangledif = 180,
-                    badtargetcategory = 'VTOL OBJECT',
-                },
-            },
-        },
-    }, true)
+        }, true)
 
-    -- Metal cost rises with raptor health above 1.3x. BAR sets every
-    -- raptor's metal cost from its health after all tweaks run, then calls
-    -- Spring.GetModOptions() again while it loads the weapons, so a cost set
-    -- from there is the one the game keeps.
-    local nbHpScale = 1
-    if nbHpMult > 1.3 then
-        nbHpScale = nbHpMult / 1.3
-    end
-    local metalCost = math.floor(45000 * nbHpScale)
-
-    local getModOptions = spring.GetModOptions
-
-    ---@diagnostic disable-next-line: duplicate-set-field
-    spring.GetModOptions = function(...)
-        local options = getModOptions(...)
-
-        if unitDefs.raptor_armcomboss then
-            unitDefs.raptor_armcomboss.metalcost = metalCost
+        -- Metal cost rises with raptor health above 1.3x. BAR sets every
+        -- raptor's metal cost from its health after all tweaks run, then calls
+        -- Spring.GetModOptions() again while it loads the weapons, so a cost
+        -- set from there is the one the game keeps.
+        local nbHpScale = 1
+        if nbHpMult > 1.3 then
+            nbHpScale = nbHpMult / 1.3
         end
+        local metalCost = math.floor(45000 * nbHpScale)
 
-        return options
+        local getModOptions = spring.GetModOptions
+
+        ---@diagnostic disable-next-line: duplicate-set-field
+        spring.GetModOptions = function(...)
+            local options = getModOptions(...)
+
+            if unitDefs.raptor_armcomboss then
+                unitDefs.raptor_armcomboss.metalcost = metalCost
+            end
+
+            return options
+        end
     end
 end

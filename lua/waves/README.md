@@ -59,3 +59,12 @@ and economy settings, and the extra anger and delay scale by the same rate.
 In Scavengers the queens count as queen time (`raptor_queentimemult` x 100). In
 either mode it never starts later than anger 999, where BAR stops raising
 anger.
+
+## Writing a wave
+
+Several waves share one tweakdefs slot, and an error in one stops the rest
+of the slot. So a wave only changes or copies BAR's units inside an
+`if unitDefs.<unit> and ... then ... end` check for every unit it uses, and
+never adds a unit by merging into one BAR doesn't have. Don't `return` early
+instead: that would skip the other waves in the slot too.
+`tests/wave-timings.test.ts` runs every wave without any units to check this.
