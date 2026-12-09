@@ -39,7 +39,7 @@ export function resolvePresetTweaks(
     luaFiles: FileLike[],
     remoteFiles: Record<string, string> = {}
 ): EnabledCustomTweak[] {
-    const tweaksToResolve = preset.presetTweaks || [];
+    const tweaksToResolve = preset.presetTweaks;
 
     return tweaksToResolve
         .map((tweak, index): EnabledCustomTweak | null => {

@@ -7,8 +7,8 @@ import { isValidTweakUrl } from './tweak-url';
 /** Written into exported files, for future changes to their layout */
 const PRESET_FILE_VERSION = 1;
 
-/** An imported preset file, checked before it fills the preset form. */
-export interface ImportedPreset {
+/** A preset read from a file: a shipped one, or one being imported. */
+export interface ParsedPreset {
     name: string;
     description: string;
     /** Missing when the file has no settings; the form keeps its own then */
@@ -21,9 +21,8 @@ function toFileData(preset: Preset) {
     return {
         name: preset.name,
         description: preset.description,
-        status: preset.status ?? 'enabled',
         configuration: preset.configuration,
-        presetTweaks: preset.presetTweaks ?? [],
+        presetTweaks: preset.presetTweaks,
     };
 }
 
@@ -102,7 +101,7 @@ export function parseTweak(value: unknown): PresetTweak | { error: string } {
  */
 export function parsePreset(
     value: unknown
-): { preset: ImportedPreset } | { error: string } {
+): { preset: ParsedPreset } | { error: string } {
     if (!hasName(value)) return { error: 'has no name' };
 
     const presetTweaks: PresetTweak[] = [];
@@ -133,7 +132,7 @@ export function parsePreset(
  */
 export function parsePresetsFile(
     text: string
-): { presets: ImportedPreset[] } | { error: string } {
+): { presets: ParsedPreset[] } | { error: string } {
     const parsed = parseJson(text);
     if (parsed === undefined) return { error: 'The file is not valid JSON.' };
 
@@ -146,7 +145,7 @@ export function parsePresetsFile(
         : [parsed];
     if (entries.length === 0) return { error: 'The file has no presets.' };
 
-    const presets: ImportedPreset[] = [];
+    const presets: ParsedPreset[] = [];
     for (const [index, entry] of entries.entries()) {
         const result = parsePreset(entry);
         if ('error' in result) {
@@ -163,7 +162,7 @@ export function parsePresetsFile(
 /** Parses one exported preset's file, or says why it can't be imported. */
 export function parsePresetFile(
     text: string
-): { preset: ImportedPreset } | { error: string } {
+): { preset: ParsedPreset } | { error: string } {
     const result = parsePresetsFile(text);
     if ('error' in result) return result;
     if (result.presets.length > 1) {
@@ -180,7 +179,7 @@ function presetKey(preset: Omit<Preset, 'id'>): string {
         preset.name,
         preset.description,
         sanitizeConfiguration(preset.configuration),
-        (preset.presetTweaks ?? []).map((tweak) => [
+        preset.presetTweaks.map((tweak) => [
             tweak.description,
             tweak.type,
             tweak.path,
@@ -195,7 +194,7 @@ function presetKey(preset: Omit<Preset, 'id'>): string {
  * settings gets the default configuration.
  */
 export function toNewPresets(
-    imported: ImportedPreset[],
+    imported: ParsedPreset[],
     saved: Preset[],
     createId: () => string
 ): { presets: Preset[]; skipped: number } {
@@ -206,7 +205,6 @@ export function toNewPresets(
             id: createId(),
             name: preset.name.trim(),
             description: preset.description,
-            status: 'enabled',
             configuration: preset.configuration ?? sanitizeConfiguration({}),
             presetTweaks: preset.presetTweaks,
         };
@@ -235,7 +233,7 @@ export function importPresetFiles(
     saved: Preset[],
     createId: () => string
 ): { presets: Preset[]; summary: ImportSummary } {
-    const imported: ImportedPreset[] = [];
+    const imported: ParsedPreset[] = [];
     const errors: string[] = [];
     for (const file of files) {
         const result = parsePresetsFile(file.text);

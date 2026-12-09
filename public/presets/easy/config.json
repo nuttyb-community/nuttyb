@@ -1,6 +1,5 @@
 {
     "$schema": "../schema.json",
-    "id": "easy",
     "name": "Easy",
     "description": "Normal with 8 queens, 1× raptor and queen HP and no Apex v2 tentacles",
     "configuration": {

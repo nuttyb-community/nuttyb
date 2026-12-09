@@ -43,7 +43,7 @@ To back up or move all your presets at once, click **Export** (next to **New pre
 
 ### Option 2: Host on the Configurator
 
-Add a folder under `public/presets/<your-name>/config.json` and submit a PR. Once merged, your preset appears for everyone.
+Add a folder under `public/presets/<your-name>/config.json` and submit a PR. The folder name is the preset's id. Once merged, your preset appears for everyone.
 
 Your custom tweaks reference Lua files on your own repo:
 
@@ -63,7 +63,6 @@ Adding a *new* tweak to your preset (modifying the `presetTweaks` array in `conf
 {
     "$schema": "../schema.json",
     "version": 1,
-    "id": "my-preset",
     "name": "My Preset",
     "description": "What this preset does",
     "status": "enabled",
@@ -103,10 +102,9 @@ Adding a *new* tweak to your preset (modifying the `presetTweaks` array in `conf
 |---|---|---|
 | `$schema` | No | `"../schema.json"` — editor autocomplete and validation ([`public/presets/schema.json`](../public/presets/schema.json)) |
 | `version` | No | Schema version (currently `1`) |
-| `id` | No | Falls back to folder name if hosted; required for exported JSON |
 | `name` | Yes | Display name |
 | `description` | No | Shown on the preset card. Say what the preset changes. |
-| `status` | No | `"enabled"` (default) or `"disabled"`. Disabled built-in presets stay in the bundle but are hidden from the showcase. Presets saved or imported in the configurator are always enabled. |
+| `status` | No | `"enabled"` (default) or `"disabled"`, for hosted presets only. A disabled one stays in the bundle but is hidden from the showcase. Exported files leave it out, and imports ignore it. |
 | `configuration` | Yes | Settings to apply. Sparse merge — omit keys to keep defaults. |
 | `presetTweaks` | No | Array of custom Lua tweaks (see below) |
 

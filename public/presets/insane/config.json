@@ -1,6 +1,5 @@
 {
     "$schema": "../schema.json",
-    "id": "insane",
     "name": "Insane",
     "description": "Very Hard with 100 queens, plus Hive assault, T3 swarmers and T4 evolved artillery",
     "configuration": {

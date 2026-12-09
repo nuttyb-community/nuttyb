@@ -68,7 +68,6 @@ const saved: Preset[] = [
         id: 'a',
         name: 'Mine',
         description: 'Six queens',
-        status: 'enabled',
         configuration: { ...DEFAULT_CONFIGURATION, queenCount: 6 },
         presetTweaks: [
             {
@@ -83,7 +82,6 @@ const saved: Preset[] = [
         id: 'b',
         name: 'Other',
         description: '',
-        status: 'enabled',
         configuration: { ...DEFAULT_CONFIGURATION, isT4Eco: true },
         presetTweaks: [],
     },
@@ -285,25 +283,22 @@ describe('parseBuiltInPresets', () => {
         data: JSON.stringify(preset),
     });
 
-    test('orders the difficulty presets first, then the rest by name', () => {
+    test('names presets by folder, difficulty ones first, the rest by name', () => {
         const presets = parseBuiltInPresets([
             file('zeta', { name: 'Zeta', configuration: {} }),
             file('hard', { name: 'Hard', configuration: { queenCount: 20 } }),
-            file('alpha', { name: 'Alpha', status: 'disabled' }),
-            file('normal', {
-                id: 'default',
-                name: 'Normal',
-                configuration: {},
-            }),
+            file('alpha', { name: 'Alpha', configuration: {} }),
+            file('default', { name: 'Normal', configuration: {} }),
+            file('hidden', { name: 'Hidden', status: 'disabled' }),
             file('broken', { configuration: {} }),
             { path: 'lua/main-defs.lua', data: '-- not a preset' },
         ]);
 
-        expect(presets.map(({ id, status }) => [id, status])).toEqual([
-            ['default', 'enabled'],
-            ['hard', 'enabled'],
-            ['alpha', 'disabled'],
-            ['zeta', 'enabled'],
+        expect(presets.map(({ id }) => id)).toEqual([
+            'default',
+            'hard',
+            'alpha',
+            'zeta',
         ]);
         expect(presets[1].configuration).toEqual({
             ...DEFAULT_CONFIGURATION,
