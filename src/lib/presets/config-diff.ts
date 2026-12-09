@@ -1,7 +1,7 @@
 import {
     type Configuration,
+    changedSettings,
     DEFAULT_CONFIGURATION,
-    isSameSettingValue,
 } from '@/lib/command-generator/data/configuration';
 import { CONFIGURATION_MAPPING } from '@/lib/command-generator/data/configuration-mapping';
 import { WAVES } from '@/lib/command-generator/data/waves';
@@ -38,13 +38,8 @@ const MAIN_SETTINGS: readonly (keyof Configuration)[] = [
  * preset), labelled with the mapping descriptions.
  */
 export function computeConfigDiff(config: Configuration): ConfigDiff[] {
-    const defaultKeys = Object.keys(DEFAULT_CONFIGURATION) as Array<
-        keyof typeof DEFAULT_CONFIGURATION
-    >;
-    const changedKeys = defaultKeys.filter(
-        (key) =>
-            !MAIN_SETTINGS.includes(key) &&
-            !isSameSettingValue(config[key], DEFAULT_CONFIGURATION[key])
+    const changedKeys = changedSettings(config, DEFAULT_CONFIGURATION).filter(
+        (key) => !MAIN_SETTINGS.includes(key)
     );
     return [...MAIN_SETTINGS, ...changedKeys].map((key) => ({
         label: CONFIGURATION_MAPPING[key].description,
