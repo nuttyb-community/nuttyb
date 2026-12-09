@@ -77,11 +77,11 @@ function parseTweak(
             ? value.path.trim()
             : '';
     if (!isRecord(value) || !path) {
-        return { error: 'has a script with no path' };
+        return { error: 'has a custom tweak with no path' };
     }
     if (!isValidTweakUrl(path)) {
         return {
-            error: 'loads scripts from hosts other than GitHub, which are not allowed',
+            error: 'loads a custom tweak from a host that is not allowed. Use a raw GitHub or Gist link (https)',
         };
     }
 
@@ -160,7 +160,8 @@ export function parsePresetsFile(
     text: string
 ): { presets: ParsedPreset[] } | { error: string } {
     const parsed = parseJson(text);
-    if (parsed === undefined) return { error: 'The file is not valid JSON.' };
+    if (parsed === undefined)
+        return { error: 'The file is damaged or not a preset file.' };
 
     const isList = isRecord(parsed) && Array.isArray(parsed.presets);
     if (!isList && !hasName(parsed)) {
@@ -193,7 +194,7 @@ export function parsePresetFile(
     if ('error' in result) return result;
     if (result.presets.length > 1) {
         return {
-            error: 'The file holds several presets. Add them with Import, next to New preset.',
+            error: 'This file has several presets. To add them all, use Import next to New preset.',
         };
     }
     return { preset: result.presets[0] };

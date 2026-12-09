@@ -188,7 +188,7 @@ export const WavesSection: React.FC = () => {
                     <Button
                         size='xs'
                         variant='subtle'
-                        title='The five waves of the original Mini Bosses challenge'
+                        title='Selects only the five waves of the former Mini Bosses challenge'
                         onClick={() => setWaves(MINI_BOSSES_WAVES)}
                     >
                         Mini Bosses
@@ -210,17 +210,17 @@ export const WavesSection: React.FC = () => {
                 </Group>
             </Group>
             <Text size='sm' c='dimmed'>
-                Each wave spawns only while raptor anger is inside its window.
-                Windows follow your start and queen settings; a fading bar keeps
-                going for the rest of the game. The orange line marks when the
-                queens hatch: a higher income makes anger climb faster, so they
-                arrive at a higher anger. Destroying hives brings them sooner.
+                A wave spawns only while raptor anger is in its range. Some
+                ranges move with your Start, income and queen settings. A fading
+                bar lasts to the end of the game. The orange line marks when the
+                queens hatch. A higher income raises anger faster, so they hatch
+                at a higher anger. Destroying hives makes them hatch sooner.
             </Text>
             <Stack gap={0}>
                 <Grid rowGap={4} columnGap='md' align='flex-end'>
                     <Grid.Col span={{ base: 12, sm: 5 }}>
                         <Text size='xs' c='dimmed'>
-                            Anger · queens arrive at {queenAt}
+                            Raptor anger (queens at {queenAt})
                         </Text>
                     </Grid.Col>
                     <Grid.Col span={{ base: 12, sm: 7 }}>

@@ -7,7 +7,7 @@ const MAIN_SETTINGS = [
     { label: 'Raptor queen count', value: '12' },
     { label: 'Raptor HP multiplier', value: '1.3' },
     { label: 'Queen HP multiplier', value: '1.3' },
-    { label: 'Extra waves', value: 'Apex v2 tentacles' },
+    { label: 'Waves', value: 'Apex v2 tentacles' },
 ];
 
 test('computeConfigDiff always lists the main settings first', () => {
@@ -28,7 +28,7 @@ test('computeConfigDiff then lists the other changed settings, labelled', () => 
         { label: 'Raptor queen count', value: '6' },
         MAIN_SETTINGS[1],
         MAIN_SETTINGS[2],
-        { label: 'Extra waves', value: 'None' },
+        { label: 'Waves', value: 'None' },
         { label: 'Mega Nuke', value: 'Enabled' },
     ]);
 });

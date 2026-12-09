@@ -47,7 +47,7 @@ describe('parsePresetFile', () => {
 
     test('rejects broken JSON, nameless files and untrusted hosts', () => {
         expect(parsePresetFile('{')).toEqual({
-            error: 'The file is not valid JSON.',
+            error: 'The file is damaged or not a preset file.',
         });
         expect(parsePresetFile('{}')).toEqual({
             error: 'The file has no preset name, so it is not a preset.',
@@ -60,7 +60,7 @@ describe('parsePresetFile', () => {
                 })
             )
         ).toEqual({
-            error: '"Evil" loads scripts from hosts other than GitHub, which are not allowed.',
+            error: '"Evil" loads a custom tweak from a host that is not allowed. Use a raw GitHub or Gist link (https).',
         });
     });
 });
@@ -209,7 +209,7 @@ describe('Preset files', () => {
 
     test('rejects the whole file when any preset in it is broken', () => {
         expect(parsePresetsFile('{')).toEqual({
-            error: 'The file is not valid JSON.',
+            error: 'The file is damaged or not a preset file.',
         });
         expect(parsePresetsFile('{"presets": []}')).toEqual({
             error: 'The file has no presets.',
@@ -236,18 +236,18 @@ describe('Preset files', () => {
                 })
             )
         ).toEqual({
-            error: '"Evil" loads scripts from hosts other than GitHub, which are not allowed.',
+            error: '"Evil" loads a custom tweak from a host that is not allowed. Use a raw GitHub or Gist link (https).',
         });
         expect(
             parsePresetsFile(
                 JSON.stringify({ name: 'Pathless', presetTweaks: [{}] })
             )
-        ).toEqual({ error: '"Pathless" has a script with no path.' });
+        ).toEqual({ error: '"Pathless" has a custom tweak with no path.' });
     });
 
     test('the preset form points a file of several presets to Import', () => {
         const error = {
-            error: 'The file holds several presets. Add them with Import, next to New preset.',
+            error: 'This file has several presets. To add them all, use Import next to New preset.',
         };
         expect(parsePresetFile(serializePresets(saved))).toEqual(error);
         // A list of one is just that preset
@@ -273,12 +273,12 @@ describe('importPresetFiles', () => {
         expect(summary).toEqual({
             added: 1,
             skipped: 1,
-            errors: ['broken.json: The file is not valid JSON.'],
+            errors: ['broken.json: The file is damaged or not a preset file.'],
         });
         // One file needs no name in its error
         expect(
             importPresetFiles([files[1]], [], createId).summary.errors
-        ).toEqual(['The file is not valid JSON.']);
+        ).toEqual(['The file is damaged or not a preset file.']);
     });
 });
 

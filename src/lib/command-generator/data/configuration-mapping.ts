@@ -184,7 +184,7 @@ export const BASE_TWEAKS = {
 
 export const CONFIGURATION_MAPPING: ValueMapping = {
     waves: {
-        description: 'Extra waves',
+        description: 'Waves',
         values: Object.fromEntries(
             WAVE_IDS.map((id) => [
                 id,

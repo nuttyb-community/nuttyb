@@ -48,12 +48,11 @@ export const EconomySection: React.FC = () => {
                 {configuration.ecoStyle === 'Classic' && (
                     <Stack gap='sm'>
                         <Text size='sm' color='dimmed'>
-                            T3 fusion reactors and energy converters are added
-                            to the game.
+                            Adds T3 fusion reactors and energy converters.
                         </Text>
                         <Checkbox
                             label='T4 eco'
-                            description='T4 fusion reactors and energy converters for T2 constructors and T3 aides. T4 is non-explosive.'
+                            description="Adds T4 fusion reactors and energy converters, built by T2 constructors and T3 aides. They don't explode when destroyed."
                             checked={configuration.isT4Eco}
                             onChange={(event) =>
                                 setProperty(
