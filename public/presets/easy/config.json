@@ -7,27 +7,6 @@
         "raptorHpMult": 1,
         "queenHpMult": 1,
         "queenCount": 8,
-        "waves": [],
-        "start": "No rush",
-        "incomeMult": 1,
-        "buildPowerMult": 1,
-        "buildDistMult": 1.5,
-        "t3AideCap": 1,
-        "ecoStyle": "Classic",
-        "isT4Eco": false,
-        "enabledMilitaryTiers": "T2-T3",
-        "isCrossFactionT2": true,
-        "isDefencesT4": false,
-        "isRFLRPCRebalance": true,
-        "isRFLRPCT4": false,
-        "isT3UnitLauncher": true,
-        "isTumbleweedLauncher": false,
-        "isMegaNuke": false,
-        "isT3GeoWalls": false,
-        "isArmComXp": true,
-        "isCorComXp": false,
-        "isLegComXp": false,
-        "effectsReduction": "Light",
-        "isReducedDeathEffects": true
+        "waves": []
     }
 }

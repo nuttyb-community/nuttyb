@@ -22,6 +22,8 @@ import schema from '../public/presets/schema.json';
 const PRESETS_DIR = './public/presets';
 
 interface PresetFile {
+    name: string;
+    configuration: Record<string, unknown>;
     presetTweaks?: { replaces?: string | string[] }[];
 }
 
@@ -88,20 +90,12 @@ describe('Bundled presets', () => {
         expect(unknownTargets).toEqual([]);
     });
 
-    // A first visit starts from the default settings with Normal selected,
-    // so any difference shows Normal as modified and the lobby as Custom.
-    test("the default settings are the Normal preset's", () => {
-        const normal = JSON.parse(
-            fs.readFileSync(
-                path.join(PRESETS_DIR, 'default/config.json'),
-                'utf8'
-            )
-        ) as { name: string; configuration: Record<string, unknown> };
+    // A first visit starts from the default settings with Normal selected, and
+    // the other presets only list what they change from it
+    test('Normal is the default settings', () => {
+        const normal = presets.find(({ name }) => name === 'default')?.data;
 
-        expect(normal.name).toBe('Normal');
-        expect(DEFAULT_CONFIGURATION).toEqual({
-            ...DEFAULT_CONFIGURATION,
-            ...normal.configuration,
-        });
+        expect(normal?.name).toBe('Normal');
+        expect(normal?.configuration).toEqual({});
     });
 });
