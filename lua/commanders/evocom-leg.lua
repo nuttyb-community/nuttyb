@@ -513,8 +513,6 @@
         workertime = 1700,
         autoheal = 4500,
         health = 53900,
-        customparams = {
-        },
         buildoptions = {
             'legdeflector',
             'legfus',
