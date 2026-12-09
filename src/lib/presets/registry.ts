@@ -12,24 +12,13 @@ export interface PresetTweak {
     replaces?: string[];
 }
 
-/** Showcase availability of a preset. Disabled presets stay in the bundle
- *  but are hidden from the UI and cannot be selected. */
-export type PresetStatus = 'enabled' | 'disabled';
-
 export interface Preset {
     id: string;
     name: string;
     description: string;
     configuration: Configuration;
-    presetTweaks?: PresetTweak[];
-    /** Presets without a status default to enabled. */
-    status?: PresetStatus;
+    presetTweaks: PresetTweak[];
     isBuiltIn?: boolean;
-}
-
-/** Parses an untrusted status value from preset JSON, defaulting to enabled. */
-export function parsePresetStatus(value: unknown): PresetStatus {
-    return value === 'disabled' ? 'disabled' : 'enabled';
 }
 
 /** Difficulty presets from easiest (Normal is 'default'); the rest follow by name */
@@ -49,7 +38,7 @@ const presetRank = (id: string) => {
 
 /**
  * The presets shipped in public/presets/<id>/config.json, in showcase order.
- * A broken one is logged and left out.
+ * A disabled one is left out, and a broken one is logged and left out.
  */
 export function parseBuiltInPresets(
     files: readonly { path: string; data: string }[]
@@ -68,13 +57,12 @@ export function parseBuiltInPresets(
             continue;
         }
         // parsePreset only accepts an object
-        const { id, status } = data as Record<string, unknown>;
+        if ((data as Record<string, unknown>).status === 'disabled') continue;
         presets.push({
             ...result.preset,
-            id: typeof id === 'string' && id ? id : folder,
+            id: folder,
             configuration:
                 result.preset.configuration ?? sanitizeConfiguration({}),
-            status: parsePresetStatus(status),
             isBuiltIn: true,
         });
     }

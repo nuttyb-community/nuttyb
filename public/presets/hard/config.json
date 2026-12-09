@@ -1,6 +1,5 @@
 {
     "$schema": "../schema.json",
-    "id": "hard",
     "name": "Hard",
     "description": "Normal with 20 queens and 2× raptor and queen HP",
     "configuration": {

@@ -106,7 +106,6 @@ export function PresetsProvider({ children }: { children: React.ReactNode }) {
         [],
         {
             // Saved presets are never built-in, whatever the stored data says.
-            // The form has no status toggle any more, so none stay disabled.
             // Presets saved by an older version get their settings updated.
             // Tweaks that could never load (no path, untrusted host) are dropped.
             onLoad: (stored) =>
@@ -119,20 +118,13 @@ export function PresetsProvider({ children }: { children: React.ReactNode }) {
                             (tweak): tweak is PresetTweak => !('error' in tweak)
                         ),
                     isBuiltIn: false,
-                    status: 'enabled',
                 })),
         }
     );
 
-    const parsedPresets = useMemo(
+    const builtInPresets = useMemo(
         () => parseBuiltInPresets(luaFiles),
         [luaFiles]
-    );
-
-    // Disabled presets stay in the bundle but are hidden and unselectable
-    const builtInPresets = useMemo<Preset[]>(
-        () => parsedPresets.filter((p) => p.status !== 'disabled'),
-        [parsedPresets]
     );
 
     /** Finds a preset by ID across the enabled built-in and local presets. */
@@ -163,8 +155,7 @@ export function PresetsProvider({ children }: { children: React.ReactNode }) {
     useEffect(() => {
         if (!activePreset) return;
 
-        const tweaks = activePreset.presetTweaks || [];
-        const remoteUrls = tweaks
+        const remoteUrls = activePreset.presetTweaks
             .map((t) => t.path)
             .filter((path) => path.startsWith('https://'));
 
@@ -266,19 +257,18 @@ export function PresetsProvider({ children }: { children: React.ReactNode }) {
     // If the stored active preset no longer exists (disabled, renamed or
     // removed built-in), fall back to the default preset.
     useEffect(() => {
-        if (parsedPresets.length === 0) return; // bundle still loading
+        if (builtInPresets.length === 0) return; // bundle still loading
         if (!activePresetId) return;
         if (!findPresetById(activePresetId)) selectPreset('default');
-    }, [parsedPresets, activePresetId, findPresetById, selectPreset]);
+    }, [builtInPresets, activePresetId, findPresetById, selectPreset]);
 
     const savePreset = useCallback(
         (presetData: Omit<Preset, 'id' | 'isBuiltIn'>, id?: string) => {
             const presetFields = {
                 name: presetData.name.trim(),
                 description: presetData.description || '',
-                status: presetData.status ?? 'enabled',
                 configuration: { ...presetData.configuration },
-                presetTweaks: presetData.presetTweaks || [],
+                presetTweaks: presetData.presetTweaks,
             };
 
             if (id) {

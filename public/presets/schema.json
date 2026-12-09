@@ -8,16 +8,16 @@
     "properties": {
         "$schema": { "type": "string" },
         "version": { "const": 1 },
-        "id": {
-            "type": "string",
-            "description": "Falls back to the folder name for hosted presets"
-        },
         "name": { "type": "string", "minLength": 1 },
         "description": {
             "type": "string",
             "description": "Shown on the preset card"
         },
-        "status": { "enum": ["enabled", "disabled"], "default": "enabled" },
+        "status": {
+            "enum": ["enabled", "disabled"],
+            "default": "enabled",
+            "description": "A disabled preset ships in the bundle but is not shown"
+        },
         "configuration": {
             "type": "object",
             "description": "Sparse merge over the defaults",

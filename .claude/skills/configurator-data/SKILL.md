@@ -38,11 +38,10 @@ Removing an option is the same list in reverse; stale localStorage keys are drop
 
 ## Checklist: adding a built-in preset
 
-1. Create `public/presets/<id>/config.json`:
+1. Create `public/presets/<id>/config.json` (the folder name is the preset's id):
 
 ```json
 {
-    "id": "my-preset",
     "name": "Display Name",
     "description": "One sentence.",
     "configuration": { "raptorHpMult": 3, "queenHpMult": 3 },

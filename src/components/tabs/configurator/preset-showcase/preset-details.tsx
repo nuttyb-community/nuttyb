@@ -56,7 +56,7 @@ export const PresetDetails: React.FC<{ preset: Preset }> = ({ preset }) => {
                 </Text>
                 <ConfigDiffTable overrides={overrides} />
             </Stack>
-            {preset.presetTweaks && preset.presetTweaks.length > 0 && (
+            {preset.presetTweaks.length > 0 && (
                 <Stack gap='xs'>
                     <Text size='sm' fw={700}>
                         Custom tweaks
