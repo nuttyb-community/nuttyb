@@ -196,7 +196,7 @@ describe('buildTemplateContext', () => {
         expect(context.lobbyName).toBe('[My Game][No Mex]');
     });
 
-    test('puts the difficulty in the default name tag', () => {
+    test('puts the preset name in the default name tag', () => {
         const context = buildTemplateContext(DEFAULT_CONFIGURATION, 'Normal');
 
         expect(context.lobbyName).toBe('Raptors [Normal][1_3x QHP 1_3x HP]');
@@ -255,11 +255,11 @@ describe('interpolateCommands', () => {
 });
 
 describe('Lobby name', () => {
-    const rename = (difficulty?: string, lobbyName = '') =>
+    const rename = (presetName?: string, lobbyName = '') =>
         interpolateCommands(
             BASE_COMMANDS,
             { ...DEFAULT_CONFIGURATION, lobbyName },
-            difficulty
+            presetName
         ).find((command) => command.startsWith('!rename'));
 
     test('names the preset or Custom, then the HP multipliers', () => {

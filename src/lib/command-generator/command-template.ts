@@ -147,18 +147,18 @@ export function interpolateCommandTemplate(
  * Maps configuration properties to template variable names.
  *
  * @param config Configuration object
- * @param difficulty The active built-in preset's name, while its settings are
+ * @param presetName The active preset's name, while its settings are
  * unchanged, for the lobby name
  * @returns Template context with all config values as strings
  */
 export function buildTemplateContext(
     config: Configuration,
-    difficulty?: string
+    presetName?: string
 ): TemplateContext {
     // A custom name tag replaces the default one, in brackets unless it
     // brings its own
     const customTag = config.lobbyName?.trim() ?? '';
-    let lobbyName = getDefaultLobbyNameTag(config, difficulty);
+    let lobbyName = getDefaultLobbyNameTag(config, presetName);
     if (customTag) {
         lobbyName = customTag.startsWith('[') ? customTag : `[${customTag}]`;
     }
@@ -186,9 +186,9 @@ export function buildTemplateContext(
 export function interpolateCommands(
     commands: readonly string[],
     config: Configuration,
-    difficulty?: string
+    presetName?: string
 ): string[] {
-    const context = buildTemplateContext(config, difficulty);
+    const context = buildTemplateContext(config, presetName);
 
     return commands.map((cmd) => {
         if (isCommandTemplate(cmd)) {
