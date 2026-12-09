@@ -7,15 +7,15 @@ import { CONFIGURATION_MAPPING } from '@/lib/command-generator/data/configuratio
 import { WAVES } from '@/lib/command-generator/data/waves';
 
 /** A setting's value as the preset details show it */
-function formatValue(value: Configuration[keyof Configuration]): string {
-    if (typeof value === 'boolean') return value ? 'Enabled' : 'Disabled';
-    if (Array.isArray(value)) {
-        // The extra waves, by name
-        const names = WAVES.filter((wave) => value.includes(wave.id)).map(
-            (wave) => wave.name
-        );
+function formatValue(config: Configuration, key: keyof Configuration): string {
+    if (key === 'waves') {
+        const names = WAVES.filter((wave) =>
+            config.waves.includes(wave.id)
+        ).map((wave) => wave.name);
         return names.length > 0 ? names.join(', ') : 'None';
     }
+    const value = config[key];
+    if (typeof value === 'boolean') return value ? 'Enabled' : 'Disabled';
     return String(value);
 }
 
@@ -43,6 +43,6 @@ export function computeConfigDiff(config: Configuration): ConfigDiff[] {
     );
     return [...MAIN_SETTINGS, ...changedKeys].map((key) => ({
         label: CONFIGURATION_MAPPING[key].description,
-        value: formatValue(config[key]),
+        value: formatValue(config, key),
     }));
 }
