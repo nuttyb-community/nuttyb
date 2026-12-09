@@ -42,6 +42,11 @@ export const TWEAKDEFS_SLOT_BREAKS: readonly number[] = [
 export const LUA_PRIORITIES: Record<string, number> = {
     // Priority 0: Core framework files
     'lua/main-units.lua': 0,
+    // Sets raptor metal costs from health by wrapping Spring.GetModOptions,
+    // which BAR calls again after setting its own raptor costs (modOptions_Post
+    // in gamedata/alldefs_post.lua). main-defs and some waves wrap it too, to
+    // set fixed costs; the wrapper that loads last has the final say, so this
+    // loads before them. If BAR drops that call, these costs silently revert.
     'lua/raptor-hp.template.lua': 0,
     'lua/queen-hp.template.lua': 0,
     // Runs before every other tweakdefs (custom ones included), so military
