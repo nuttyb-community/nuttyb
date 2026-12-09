@@ -316,6 +316,28 @@ describe('Economy style', () => {
     });
 });
 
+describe('Commander XP sharing', () => {
+    const xpTweaks = (configuration: Partial<Configuration>) =>
+        getMappedData({ ...DEFAULT_CONFIGURATION, ...configuration })
+            .tweakdefs.filter((path) => path.includes('commander-xp-'))
+            .sort();
+
+    test('is on for Armada and off for Cortex and Legion by default', () => {
+        expect(xpTweaks({})).toEqual(['lua/commanders/commander-xp-arm.lua']);
+    });
+
+    test('loads each faction file only when it is ticked', () => {
+        expect(xpTweaks({ isArmComXp: false })).toEqual([]);
+        expect(
+            xpTweaks({ isArmComXp: true, isCorComXp: true, isLegComXp: true })
+        ).toEqual([
+            'lua/commanders/commander-xp-arm.lua',
+            'lua/commanders/commander-xp-cor.lua',
+            'lua/commanders/commander-xp-leg.lua',
+        ]);
+    });
+});
+
 describe('Enabled military tiers', () => {
     const militaryTemplate = 'lua/military-units.template.lua';
 
