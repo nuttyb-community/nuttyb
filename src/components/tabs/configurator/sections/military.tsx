@@ -75,30 +75,50 @@ export const MilitarySection: React.FC = () => {
                         )
                     }
                 />
-                <Checkbox
-                    label='Armada commander XP sharing'
-                    description="Turrets and combat units Armada commanders build start with the commander's experience and pass a share of theirs back"
-                    checked={configuration.isArmComXp}
-                    onChange={(event) =>
-                        setProperty('isArmComXp', event.currentTarget.checked)
-                    }
-                />
-                <Checkbox
-                    label='Cortex commander XP sharing'
-                    description="Turrets and combat units Cortex commanders build start with the commander's experience and pass a share of theirs back"
-                    checked={configuration.isCorComXp}
-                    onChange={(event) =>
-                        setProperty('isCorComXp', event.currentTarget.checked)
-                    }
-                />
-                <Checkbox
-                    label='Legion commander XP sharing'
-                    description="Turrets and combat units Legion commanders build start with the commander's experience and pass a share of theirs back; from level 4, their drones and bot cannons share at the same rate"
-                    checked={configuration.isLegComXp}
-                    onChange={(event) =>
-                        setProperty('isLegComXp', event.currentTarget.checked)
-                    }
-                />
+                <Input.Wrapper
+                    label='Commander XP sharing'
+                    description='Turrets and combat units a commander builds start with its XP. The commander gains half of the XP they earn.'
+                    size='md'
+                >
+                    <Stack
+                        gap='sm'
+                        mt='xs'
+                        role='group'
+                        aria-label='Commander XP sharing'
+                    >
+                        <Checkbox
+                            label='Armada'
+                            checked={configuration.isArmComXp}
+                            onChange={(event) =>
+                                setProperty(
+                                    'isArmComXp',
+                                    event.currentTarget.checked
+                                )
+                            }
+                        />
+                        <Checkbox
+                            label='Cortex'
+                            checked={configuration.isCorComXp}
+                            onChange={(event) =>
+                                setProperty(
+                                    'isCorComXp',
+                                    event.currentTarget.checked
+                                )
+                            }
+                        />
+                        <Checkbox
+                            label='Legion'
+                            description='From level 4, its drones and bot cannons share at the same rate.'
+                            checked={configuration.isLegComXp}
+                            onChange={(event) =>
+                                setProperty(
+                                    'isLegComXp',
+                                    event.currentTarget.checked
+                                )
+                            }
+                        />
+                    </Stack>
+                </Input.Wrapper>
             </Stack>
         </Stack>
     );

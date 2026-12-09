@@ -97,9 +97,8 @@ export const ImportSummaryAlert: React.FC<{
         <Alert color={color} title={title} withCloseButton onClose={onClose}>
             {skipped > 0 && (
                 <Text size='sm'>
-                    {skipped === 1
-                        ? '1 preset is already saved, so it was skipped.'
-                        : `${skipped} presets are already saved, so they were skipped.`}
+                    Skipped {presetCount(skipped)}: already saved, or in the
+                    import twice.
                 </Text>
             )}
             {errors.length === 1 && <Text size='sm'>{errors[0]}</Text>}
