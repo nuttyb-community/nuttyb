@@ -26,9 +26,7 @@
             corcomlaser = {
                 range = 370,
                 damage = {
-                    bombers = 180,
                     default = 260,
-                    fighters = 110,
                     subs = 5,
                 },
             },
@@ -135,9 +133,7 @@
                 weapontype = 'BeamLaser',
                 weaponvelocity = 900,
                 damage = {
-                    bombers = 180,
                     default = 1500,
-                    fighters = 110,
                     subs = 5,
                 },
             },

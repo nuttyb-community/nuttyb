@@ -181,7 +181,7 @@
                     commanders = 480,
                     default = 650,
                     shields = 200,
-                    sub = 60,
+                    subs = 60,
                 },
             },
         },

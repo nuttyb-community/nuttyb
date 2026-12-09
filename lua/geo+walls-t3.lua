@@ -308,7 +308,7 @@ do
         weapontype = 'StarburstLauncher',
         weaponvelocity = 1400,
         damage = {
-            commander = 412.5,
+            commanders = 412.5,
             default = 825,
         },
     }

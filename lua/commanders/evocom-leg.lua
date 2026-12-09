@@ -158,9 +158,7 @@
                 weapontype = 'LaserCannon',
                 weaponvelocity = 2200,
                 damage = {
-                    bombers = 180,
                     default = 450,
-                    fighters = 110,
                     subs = 5,
                 },
             },
@@ -292,9 +290,7 @@
                 weapontype = 'LaserCannon',
                 weaponvelocity = 2500,
                 damage = {
-                    bombers = 180,
                     default = 650,
-                    fighters = 110,
                     subs = 5,
                 },
             },
@@ -448,9 +444,7 @@
                 weapontype = 'LaserCannon',
                 weaponvelocity = 3000,
                 damage = {
-                    bombers = 180,
                     default = 1750,
-                    fighters = 110,
                     subs = 5,
                 },
             },
