@@ -19,6 +19,7 @@ import {
 } from '@/lib/command-generator/data/configuration';
 import {
     getWaveFile,
+    WAVE_IDS,
     WAVES,
     type WaveId,
 } from '@/lib/command-generator/data/waves';
@@ -312,6 +313,14 @@ describe('Wave timings', () => {
             .filter((filePath) => /^lua\/waves\/[^/]+\.lua$/.test(filePath));
         expect(waveFiles.sort()).toEqual(
             WAVES.map((wave) => getWaveFile(wave.id)).sort()
+        );
+    });
+
+    // Matrona copies BAR's electric matriarch, and Matriarchs removes its EMP
+    // goo; waves load in WAVE_IDS order
+    test('the Matrona wave loads before the Matriarchs wave', () => {
+        expect(WAVE_IDS.indexOf('matrona')).toBeLessThan(
+            WAVE_IDS.indexOf('matriarchs')
         );
     });
 
