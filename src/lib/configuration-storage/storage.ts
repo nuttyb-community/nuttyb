@@ -29,6 +29,32 @@ const ENUM_FIELDS: {
 };
 
 /**
+ * Rewrites a configuration saved before the extra waves and the T4 eco option
+ * into today's settings. Only old data has `challenges` or `isEcoT4`, so a
+ * sparse new configuration is never mistaken for one.
+ */
+function migrateLegacyConfiguration(
+    input: Record<string, unknown>
+): Record<string, unknown> {
+    const { challenges, isEcoT4, ...rest } = input;
+    if (challenges === undefined && isEcoT4 === undefined) return input;
+    return {
+        // T4 eco came with classic eco, and before that had its own setting
+        isT4Eco:
+            typeof isEcoT4 === 'boolean'
+                ? isEcoT4
+                : input.ecoStyle === 'Classic',
+        // The extra waves replaced the Challenges setting
+        ...(typeof challenges === 'string' &&
+            Object.hasOwn(CHALLENGE_WAVES, challenges) && {
+                waves: CHALLENGE_WAVES[challenges],
+            }),
+        // Settings saved alongside the old ones win
+        ...rest,
+    };
+}
+
+/**
  * Sanitizes an untrusted/unknown value into a complete, valid Configuration.
  * Unknown keys are dropped, enum fields fall back to defaults when the value
  * isn't in the allowed set, the extra waves keep only known waves, and
@@ -47,7 +73,9 @@ export function sanitizeConfiguration(partial: unknown): Configuration {
         return { ...DEFAULT_CONFIGURATION };
     }
 
-    const input = partial as Record<string, unknown>;
+    const input = migrateLegacyConfiguration(
+        partial as Record<string, unknown>
+    );
     const result = { ...DEFAULT_CONFIGURATION };
     const validKeys = Object.keys(
         DEFAULT_CONFIGURATION
@@ -82,27 +110,6 @@ export function sanitizeConfiguration(partial: unknown): Configuration {
         }
 
         (result as unknown as Record<string, unknown>)[key] = value;
-    }
-
-    // T4 eco used to come with classic eco, and before that had its own
-    // on/off setting; configurations saved then keep it
-    if (!('isT4Eco' in input)) {
-        if (typeof input.isEcoT4 === 'boolean') {
-            result.isT4Eco = input.isEcoT4;
-        } else if (input.ecoStyle === 'Classic') {
-            result.isT4Eco = true;
-        }
-    }
-
-    // The extra waves replaced the Challenges setting; keep the waves a saved
-    // challenge turned on
-    const { challenges } = input;
-    if (
-        !('waves' in input) &&
-        typeof challenges === 'string' &&
-        Object.hasOwn(CHALLENGE_WAVES, challenges)
-    ) {
-        result.waves = CHALLENGE_WAVES[challenges];
     }
 
     return result;
