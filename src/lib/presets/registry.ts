@@ -1,5 +1,7 @@
-import type { Configuration } from '@/lib/command-generator/data/configuration';
-import { sanitizeConfiguration } from '@/lib/configuration-storage/storage';
+import {
+    type Configuration,
+    DEFAULT_CONFIGURATION,
+} from '@/lib/command-generator/data/configuration';
 import type { LuaTweakType } from '@/types/types';
 
 import { parseJson, parsePreset } from './preset-file';
@@ -61,8 +63,9 @@ export function parseBuiltInPresets(
         presets.push({
             ...result.preset,
             id: folder,
-            configuration:
-                result.preset.configuration ?? sanitizeConfiguration({}),
+            configuration: result.preset.configuration ?? {
+                ...DEFAULT_CONFIGURATION,
+            },
             isBuiltIn: true,
         });
     }

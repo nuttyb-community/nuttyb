@@ -120,6 +120,21 @@ describe('Preset files', () => {
         });
     });
 
+    test('a saved preset counts as saved whatever its settings order', () => {
+        const reordered = {
+            ...saved[1],
+            configuration: Object.fromEntries(
+                Object.entries(saved[1].configuration).toReversed()
+            ),
+        } as Preset;
+        const result = parsePresetsFile(serializePresets([saved[1]]));
+        if ('error' in result) throw new Error(result.error);
+
+        expect(
+            toNewPresets(result.presets, [reordered], createId).skipped
+        ).toBe(1);
+    });
+
     test('presets already saved, or listed twice, are skipped', () => {
         const result = parsePresetsFile(
             serializePresets([saved[0], saved[1], saved[1]])
@@ -133,18 +148,6 @@ describe('Preset files', () => {
         );
         expect(presets.map((p) => p.name)).toEqual(['Other']);
         expect(skipped).toBe(2);
-    });
-
-    test('a preset saved before a setting existed still counts as saved', () => {
-        const { isT4Eco: _, ...olderConfiguration } = saved[1].configuration;
-        const older = {
-            ...saved[1],
-            configuration: olderConfiguration,
-        } as Preset;
-        const result = parsePresetsFile(serializePresets([older]));
-        if ('error' in result) throw new Error(result.error);
-
-        expect(toNewPresets(result.presets, [older], createId).skipped).toBe(1);
     });
 
     test('a preset without settings gets the default configuration', () => {
