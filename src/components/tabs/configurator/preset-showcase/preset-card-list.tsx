@@ -3,46 +3,32 @@
 import type React from 'react';
 import { useRef, useState } from 'react';
 
-import { Box, ScrollArea, SimpleGrid } from '@mantine/core';
+import { Box, Group, ScrollArea } from '@mantine/core';
 import { useElementSize } from '@mantine/hooks';
 
 import { usePresetsContext } from '@/components/contexts/presets-context';
 import type { Preset } from '@/lib/presets/registry';
 
-import { PRESET_CARD_WIDTH, PresetCard } from './preset-card';
-
-const CARD_GAP = 16;
+import { PresetCard } from './preset-card';
 
 export const PresetCardList: React.FC<{
     onEdit: (preset: Preset) => void;
 }> = ({ onEdit }) => {
     const { builtInPresets, localPresets } = usePresetsContext();
     const { ref: frameRef, width: frameWidth } = useElementSize();
-    const { ref: gridRef, width: gridWidth } = useElementSize();
+    const { ref: rowRef, width: rowWidth } = useElementSize();
     const viewportRef = useRef<HTMLDivElement>(null);
     const [isAtStart, setAtStart] = useState(true);
     const [isAtEnd, setAtEnd] = useState(false);
     // Fade each edge while more cards are hidden that way
-    const overflows = gridWidth > frameWidth + 1;
+    const overflows = rowWidth > frameWidth + 1;
     const hasMoreLeft = overflows && !isAtStart;
     const hasMoreRight = overflows && !isAtEnd;
     const presets = [...builtInPresets, ...localPresets];
-    // Each row holds as many cards as fit, up to two rows. Past that the
-    // rows lengthen, and scroll, so that the cards still take two rows.
-    const fittingColumns = Math.floor(
-        (frameWidth + CARD_GAP) / (PRESET_CARD_WIDTH + CARD_GAP)
-    );
-    const columns = Math.max(
-        1,
-        Math.min(
-            presets.length,
-            Math.max(fittingColumns, Math.ceil(presets.length / 2))
-        )
-    );
 
     return (
         <Box ref={frameRef} pos='relative'>
-            {/* Scrolls sideways once two rows of cards outgrow the column */}
+            {/* Scrolls sideways once the cards outgrow the column */}
             <ScrollArea
                 scrollbars='x'
                 type='auto'
@@ -56,18 +42,16 @@ export const PresetCardList: React.FC<{
                     );
                 }}
             >
-                <SimpleGrid
-                    ref={gridRef}
+                <Group
+                    ref={rowRef}
                     role='radiogroup'
                     aria-label='Preset'
-                    cols={columns}
-                    spacing={CARD_GAP}
-                    verticalSpacing={CARD_GAP}
+                    gap='md'
+                    wrap='nowrap'
+                    align='stretch'
                     w='max-content'
                     // Clears the overlaid 12px scrollbar with a 16px gap
                     pb={28}
-                    // Both rows as tall as the tallest card
-                    style={{ gridAutoRows: '1fr' }}
                 >
                     {presets.map((preset) => (
                         <PresetCard
@@ -76,7 +60,7 @@ export const PresetCardList: React.FC<{
                             onEdit={onEdit}
                         />
                     ))}
-                </SimpleGrid>
+                </Group>
             </ScrollArea>
             <Box
                 pos='absolute'
