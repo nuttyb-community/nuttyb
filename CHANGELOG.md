@@ -10,7 +10,6 @@ visitors. To scaffold a draft from recent commits, run `bun run changelog-draft`
 - Challenges are now Extra Waves: pick each wave and see when it spawns.
 - Classic economy is now T3. T4 eco is an option.
 - Cortex and Legion commander XP sharing is now optional.
-- Classic unit launchers are back as T3 unit launcher v1.
 - Import and Export your saved presets.
 - Fixed Mega Nuke, acid spawnlings, the Buzzsaw and raptor changes a BAR update had switched off.
 

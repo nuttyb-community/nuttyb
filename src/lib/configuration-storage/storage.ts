@@ -7,7 +7,6 @@ import {
     ENABLED_MILITARY_TIERS,
     MAPS,
     START_OPTIONS,
-    T3_UNIT_LAUNCHERS,
 } from '@/lib/command-generator/data/configuration';
 import { CHALLENGE_WAVES, WAVE_IDS } from '@/lib/command-generator/data/waves';
 
@@ -19,8 +18,7 @@ const ENUM_FIELDS: {
         | 'enabledMilitaryTiers'
         | 'ecoStyle'
         | 'effectsReduction'
-        | 'ecoMaxTier'
-        | 't3UnitLauncher']: readonly Configuration[K][];
+        | 'ecoMaxTier']: readonly Configuration[K][];
 } = {
     gameMap: MAPS,
     start: START_OPTIONS,
@@ -28,7 +26,6 @@ const ENUM_FIELDS: {
     ecoStyle: ECO_STYLES,
     effectsReduction: EFFECTS_REDUCTION_LEVELS,
     ecoMaxTier: ECO_MAX_TIERS,
-    t3UnitLauncher: T3_UNIT_LAUNCHERS,
 };
 
 /**
@@ -85,15 +82,6 @@ export function sanitizeConfiguration(partial: unknown): Configuration {
         }
 
         (result as unknown as Record<string, unknown>)[key] = value;
-    }
-
-    // The T3 unit launcher used to be an on/off setting. On loaded the launcher
-    // that is now v2, so configurations saved with it keep the same one.
-    if (
-        !('t3UnitLauncher' in input) &&
-        typeof input.isT3UnitLauncher === 'boolean'
-    ) {
-        result.t3UnitLauncher = input.isT3UnitLauncher ? 'v2' : 'Off';
     }
 
     // T4 eco used to come with classic eco, and before that had its own
