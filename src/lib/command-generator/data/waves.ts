@@ -15,6 +15,7 @@ export const WAVE_IDS = [
     'hive-assault-superheavy',
     'consort',
     'air-kamikaze-t2',
+    'matriarchs',
     'doombringer',
 ] as const;
 
@@ -142,6 +143,13 @@ export const WAVES: readonly Wave[] = [
         ],
     },
     {
+        id: 'matriarchs',
+        name: 'Matriarch squads',
+        description:
+            'Special 30-strong squads of each of the four matriarchs. The paralyzing one loses its EMP goo.',
+        windows: [{ from: 105, to: 135 }],
+    },
+    {
         id: 'doombringer',
         name: 'Doombringer',
         description:
@@ -185,5 +193,6 @@ export const CHALLENGE_WAVES: Readonly<Record<string, readonly WaveId[]>> = {
         'hive-assault-heavy',
         'hive-assault-superheavy',
         'air-kamikaze-t2',
+        'matriarchs',
     ]),
 };
