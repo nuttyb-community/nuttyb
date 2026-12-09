@@ -12,6 +12,11 @@ import { getWaveFile, WAVE_IDS, type WaveId } from './waves';
  */
 const WAVES_PRIORITY = 100;
 
+/** Tweaks a wave loads besides its own file, at their own priority */
+const WAVE_EXTRA_TWEAKDEFS: Partial<Record<WaveId, string[]>> = {
+    'queen-degenerative': ['lua/commanders/commander-disintegrator-cor.lua'],
+};
+
 /**
  * Default priority for Lua files not explicitly listed, such as preset tweaks
  * that replace nothing: after the extra waves, so they can change the units
@@ -59,6 +64,7 @@ export const LUA_PRIORITIES: Record<string, number> = {
     'lua/commanders/commander-xp-arm.lua': 2,
     'lua/commanders/commander-xp-cor.lua': 2,
     'lua/commanders/commander-xp-leg.lua': 2,
+    'lua/commanders/commander-disintegrator-cor.lua': 2,
     'lua/eco-t3.lua': 3,
     'lua/builders-t3.template.lua': 4,
     'lua/defences-t3.lua': 4,
@@ -180,7 +186,15 @@ export const CONFIGURATION_MAPPING: ValueMapping = {
     waves: {
         description: 'Extra waves',
         values: Object.fromEntries(
-            WAVE_IDS.map((id) => [id, { tweakdefs: [getWaveFile(id)] }])
+            WAVE_IDS.map((id) => [
+                id,
+                {
+                    tweakdefs: [
+                        getWaveFile(id),
+                        ...(WAVE_EXTRA_TWEAKDEFS[id] ?? []),
+                    ],
+                },
+            ])
         ) as Record<WaveId, TweakValue>,
     },
     gameMap: {
