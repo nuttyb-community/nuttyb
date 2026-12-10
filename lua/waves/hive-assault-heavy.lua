@@ -28,8 +28,7 @@ do
         }
     end
 
-    -- Skipped if BAR renames or removes a unit this wave builds on, instead
-    -- of failing or adding an incomplete unit
+    -- Skipped if main-defs.lua, which creates this unit, is not loaded
     if unitDefs.raptor_hive_assault_heavy then
         table.mergeInPlace(unitDefs, {
             raptor_hive_assault_heavy = {
