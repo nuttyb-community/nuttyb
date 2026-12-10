@@ -297,7 +297,8 @@ export function PresetsProvider({ children }: { children: React.ReactNode }) {
 
     const exportLocalPresets = useCallback(() => {
         if (localPresets.length === 0) return;
-        const date = new Date().toISOString().slice(0, 10);
+        // The user's own date, as YYYY-MM-DD (toISOString would give UTC's)
+        const date = new Date().toLocaleDateString('en-CA');
         downloadJson(
             `nuttyb_presets_${date}.json`,
             serializePresets(localPresets)
