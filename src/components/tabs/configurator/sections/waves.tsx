@@ -42,8 +42,18 @@ function percent(anger: number, max: number): number {
     return (Math.min(Math.max(anger, 0), max) / max) * 100;
 }
 
-const describeWindow = (window: ResolvedWindow) =>
-    `${window.label ? `${window.label} ` : ''}${formatWindow(window)}`;
+/** "Acid 60+", or "100–105, 112–117" for unlabelled windows sharing a lane */
+const describeLane = (label: string, windows: ResolvedWindow[]) =>
+    `${label ? `${label} ` : ''}${windows.map(formatWindow).join(', ')}`;
+
+/** Windows grouped by label, in order: one lane per unit type */
+function toLanes(windows: ResolvedWindow[]): Map<string, ResolvedWindow[]> {
+    const lanes = new Map<string, ResolvedWindow[]>();
+    for (const window of windows) {
+        lanes.set(window.label, [...(lanes.get(window.label) ?? []), window]);
+    }
+    return lanes;
+}
 
 interface WaveTrackProps {
     windows: ResolvedWindow[];
@@ -52,7 +62,11 @@ interface WaveTrackProps {
     timelineMax: number;
 }
 
-/** A wave's anger windows as bars; open-ended ones fade out */
+/**
+ * A wave's anger windows, one lane per label so overlapping windows stay
+ * visible, with the ranges under it. Bars are solid if open-ended, hatched if
+ * they end.
+ */
 const WaveTrack: React.FC<WaveTrackProps> = ({
     windows,
     isOn,
@@ -61,46 +75,54 @@ const WaveTrack: React.FC<WaveTrackProps> = ({
 }) => {
     const color = isOn ? ON_COLOR : OFF_COLOR;
     return (
-        <Box
-            pos='relative'
-            h={10}
-            bdrs='xl'
-            bg='var(--mantine-color-default-border)'
-            aria-hidden
-        >
-            {windows.map((window) => {
-                const isOpen = window.to === null || window.to > timelineMax;
-                const from = Math.min(window.from, timelineMax - 4);
-                const to =
-                    isOpen || window.to === null ? timelineMax : window.to;
-                return (
+        <Stack gap={4}>
+            {[...toLanes(windows)].map(([label, laneWindows]) => (
+                <Stack key={label} gap={4}>
                     <Box
-                        key={`${window.label}${window.from}`}
-                        pos='absolute'
-                        top={0}
-                        bottom={0}
-                        left={`${percent(from, timelineMax)}%`}
-                        w={`${percent(to, timelineMax) - percent(from, timelineMax)}%`}
-                        miw={4}
+                        pos='relative'
+                        h={10}
                         bdrs='xl'
-                        bg={
-                            isOpen
-                                ? `linear-gradient(90deg, ${color} 70%, transparent)`
-                                : color
-                        }
-                        title={describeWindow(window)}
-                    />
-                );
-            })}
-            <Box
-                pos='absolute'
-                top={-3}
-                bottom={-3}
-                w={2}
-                left={`${percent(queenAt, timelineMax)}%`}
-                bg='orange.7'
-            />
-        </Box>
+                        bg='var(--mantine-color-default-border)'
+                        aria-hidden
+                    >
+                        {laneWindows.map((window) => {
+                            const from = Math.min(window.from, timelineMax - 4);
+                            // percent() cuts a window that ends past the edge at the edge
+                            const to = window.to ?? timelineMax;
+                            return (
+                                <Box
+                                    key={window.from}
+                                    pos='absolute'
+                                    top={0}
+                                    bottom={0}
+                                    left={`${percent(from, timelineMax)}%`}
+                                    w={`${percent(to, timelineMax) - percent(from, timelineMax)}%`}
+                                    miw={4}
+                                    bdrs='xl'
+                                    bg={
+                                        window.to === null
+                                            ? color
+                                            : // A whole-pixel tile keeps the stripes evenly spaced
+                                              `linear-gradient(-45deg, ${color} 25%, transparent 25% 50%, ${color} 50% 75%, transparent 75%) 0 0 / 8px 8px`
+                                    }
+                                />
+                            );
+                        })}
+                        <Box
+                            pos='absolute'
+                            top={-3}
+                            bottom={-3}
+                            w={2}
+                            left={`${percent(queenAt, timelineMax)}%`}
+                            bg='orange.7'
+                        />
+                    </Box>
+                    <Text size='xs' c='dimmed'>
+                        {describeLane(label, laneWindows)}
+                    </Text>
+                </Stack>
+            ))}
+        </Stack>
     );
 };
 
@@ -133,17 +155,12 @@ const WaveRow: React.FC<WaveRowProps> = ({
             />
         </Grid.Col>
         <Grid.Col span={{ base: 12, sm: 7 }}>
-            <Stack gap={4}>
-                <WaveTrack
-                    windows={windows}
-                    isOn={isOn}
-                    queenAt={queenAt}
-                    timelineMax={timelineMax}
-                />
-                <Text size='xs' c='dimmed'>
-                    {windows.map(describeWindow).join(' · ')}
-                </Text>
-            </Stack>
+            <WaveTrack
+                windows={windows}
+                isOn={isOn}
+                queenAt={queenAt}
+                timelineMax={timelineMax}
+            />
         </Grid.Col>
     </Grid>
 );
@@ -211,10 +228,11 @@ export const WavesSection: React.FC = () => {
             </Group>
             <Text size='sm' c='dimmed'>
                 A wave spawns only while raptor anger is in its range. Some
-                ranges move with your Start, income and queen settings. A fading
-                bar lasts to the end of the game. The orange line marks when the
-                queens hatch. A higher income raises anger faster, so they hatch
-                at a higher anger. Destroying hives makes them hatch sooner.
+                ranges move with your Start, income and queen settings. A solid
+                bar lasts to the end of the game; a striped bar ends, at the
+                anger shown below it. The orange line marks when the queens
+                hatch. A higher income raises anger faster, so they hatch at a
+                higher anger. Destroying hives makes them hatch sooner.
             </Text>
             <Stack gap={0}>
                 <Grid rowGap={4} columnGap='md' align='flex-end'>
