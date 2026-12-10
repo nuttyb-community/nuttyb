@@ -242,12 +242,10 @@ async function getLuaWindows(configuration: Configuration): Promise<string[]> {
 
 /** Every wave's windows as the Extra Waves section shows them */
 function getConfiguratorWindows(configuration: Configuration): string[] {
-    const { start, incomeMult, queenCount, queenHpMult } = configuration;
-    const settings = { start, incomeMult, queenCount, queenHpMult };
     return WAVES.filter((wave) => setsAnger(wave.id)).flatMap((wave) =>
         toWindowList(
             wave.id,
-            wave.windows.map((window) => resolveWindow(window, settings))
+            wave.windows.map((window) => resolveWindow(window, configuration))
         ).sort()
     );
 }

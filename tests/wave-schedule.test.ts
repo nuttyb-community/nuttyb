@@ -3,6 +3,7 @@ import { describe, expect, test } from 'bun:test';
 import { BASE_COMMANDS } from '@/lib/command-generator/data/configuration-mapping';
 import { WAVES, type WaveId } from '@/lib/command-generator/data/waves';
 import {
+    buildWaveTimeline,
     formatWindow,
     getQueenArrivalAnger,
     getQueenTimeMult,
@@ -102,15 +103,75 @@ describe('Wave schedule', () => {
         // The queen marker assumes Epic difficulty
         expect(BASE_COMMANDS).toContain('!raptor_difficulty epic');
 
-        expect(getQueenArrivalAnger('No rush', 1)).toBe(137);
-        expect(getQueenArrivalAnger('No rush solo', 1)).toBe(137);
-        expect(getQueenArrivalAnger('Zero grace', 1)).toBe(144);
+        expect(getQueenArrivalAnger({ start: 'No rush', incomeMult: 1 })).toBe(
+            137
+        );
+        expect(
+            getQueenArrivalAnger({ start: 'No rush solo', incomeMult: 1 })
+        ).toBe(137);
+        expect(
+            getQueenArrivalAnger({ start: 'Zero grace', incomeMult: 1 })
+        ).toBe(144);
     });
 
     test('moves the queens to a higher anger with more income', () => {
-        expect(getQueenArrivalAnger('No rush', 2)).toBe(164);
-        expect(getQueenArrivalAnger('No rush', 5)).toBe(243);
-        expect(getQueenArrivalAnger('No rush', 10)).toBe(375);
-        expect(getQueenArrivalAnger('Zero grace', 10)).toBe(395);
+        expect(getQueenArrivalAnger({ start: 'No rush', incomeMult: 2 })).toBe(
+            164
+        );
+        expect(getQueenArrivalAnger({ start: 'No rush', incomeMult: 5 })).toBe(
+            243
+        );
+        expect(getQueenArrivalAnger({ start: 'No rush', incomeMult: 10 })).toBe(
+            375
+        );
+        expect(
+            getQueenArrivalAnger({ start: 'Zero grace', incomeMult: 10 })
+        ).toBe(395);
+    });
+});
+
+describe('Wave timeline', () => {
+    const lanes = (settings: ScheduleSettings, id: WaveId) =>
+        buildWaveTimeline(settings).waves.find(({ wave }) => wave.id === id)
+            ?.lanes;
+
+    test('spans to 200 with ticks, and marks the queens', () => {
+        const timeline = buildWaveTimeline(NO_RUSH);
+        expect(timeline.ticks).toEqual([0, 50, 100, 150, 200]);
+        expect(timeline.queenAt).toBe(137);
+        expect(timeline.queenLeft).toBe(68.5);
+    });
+
+    test('widens past 200 when the queens arrive later', () => {
+        const timeline = buildWaveTimeline({ ...NO_RUSH, incomeMult: 10 });
+        expect(timeline.ticks.at(-1)).toBe(400);
+    });
+
+    test('gives each label a lane and shares one between unlabelled windows', () => {
+        expect(lanes(NO_RUSH, 'matrona')?.map((lane) => lane.text)).toEqual([
+            'Matrona, Pyro 55–89',
+            'Acid 60+',
+            'Paralyzing 65+',
+        ]);
+        const kamikaze = lanes(NO_RUSH, 'air-kamikaze-t2');
+        expect(kamikaze?.map((lane) => lane.text)).toEqual([
+            '100–105, 112–117, 124–129',
+        ]);
+        expect(kamikaze?.[0].bars).toHaveLength(3);
+    });
+
+    test('cuts a window that ends past the edge, and keeps it ending', () => {
+        expect(lanes(NO_RUSH, 'evolved-motort4')?.[0].bars).toEqual([
+            { left: 25, width: 75, ends: true },
+        ]);
+        expect(lanes(NO_RUSH, 'arm-com-boss')?.[0].bars).toEqual([
+            { left: 35, width: 65, ends: false },
+        ]);
+    });
+
+    test('draws no bar for a window that starts past the edge', () => {
+        const doombringer = lanes({ ...NO_RUSH, incomeMult: 3 }, 'doombringer');
+        expect(doombringer?.[0].text).toMatch(/^\d+\+$/);
+        expect(doombringer?.[0].bars).toEqual([]);
     });
 });
