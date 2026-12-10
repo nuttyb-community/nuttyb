@@ -186,20 +186,6 @@ export function parsePresetsFile(
     return { presets };
 }
 
-/** Parses one exported preset's file, or says why it can't be imported. */
-export function parsePresetFile(
-    text: string
-): { preset: ParsedPreset } | { error: string } {
-    const result = parsePresetsFile(text);
-    if ('error' in result) return result;
-    if (result.presets.length > 1) {
-        return {
-            error: 'This file has several presets. To add them all, use Import next to New preset.',
-        };
-    }
-    return { preset: result.presets[0] };
-}
-
 /** What makes two saved presets the same, whatever their ids */
 function presetKey(preset: Omit<Preset, 'id'>): string {
     return JSON.stringify([
