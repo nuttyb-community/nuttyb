@@ -15,6 +15,7 @@ import {
 
 import { LabelWithTooltip } from '@/components/common/label-with-tooltip';
 import { useConfiguratorContext } from '@/components/contexts/configurator-context';
+import { useCheckboxSetting } from '@/hooks/use-checkbox-setting';
 import { useNumberSetting } from '@/hooks/use-number-setting';
 import {
     ECO_MAX_TIERS,
@@ -23,6 +24,8 @@ import {
 
 export const EconomySection: React.FC = () => {
     const { configuration, setProperty } = useConfiguratorContext();
+    const isT4Eco = useCheckboxSetting('isT4Eco');
+    const isCrossFactionT2 = useCheckboxSetting('isCrossFactionT2');
 
     const incomeMult = useNumberSetting('incomeMult', 0.1, 10);
     const buildPowerMult = useNumberSetting('buildPowerMult', 0.1, 10);
@@ -53,13 +56,7 @@ export const EconomySection: React.FC = () => {
                         <Checkbox
                             label='T4 eco'
                             description="Adds T4 fusion reactors and energy converters, built by T2 constructors and T3 aides. They don't explode when destroyed."
-                            checked={configuration.isT4Eco}
-                            onChange={(event) =>
-                                setProperty(
-                                    'isT4Eco',
-                                    event.currentTarget.checked
-                                )
-                            }
+                            {...isT4Eco}
                         />
                     </Stack>
                 )}
@@ -142,13 +139,7 @@ export const EconomySection: React.FC = () => {
                 <Checkbox
                     label='Cross-faction T2 labs'
                     description="Build other factions' T2 labs at 70% extra cost"
-                    checked={configuration.isCrossFactionT2}
-                    onChange={(event) =>
-                        setProperty(
-                            'isCrossFactionT2',
-                            event.currentTarget.checked
-                        )
-                    }
+                    {...isCrossFactionT2}
                 />
             </Stack>
         </Stack>

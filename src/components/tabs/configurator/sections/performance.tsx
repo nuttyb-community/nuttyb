@@ -12,10 +12,12 @@ import {
 } from '@mantine/core';
 
 import { useConfiguratorContext } from '@/components/contexts/configurator-context';
+import { useCheckboxSetting } from '@/hooks/use-checkbox-setting';
 import { EFFECTS_REDUCTION_LEVELS } from '@/lib/command-generator/data/configuration';
 
 export const PerformanceSection: React.FC = () => {
     const { configuration, setProperty } = useConfiguratorContext();
+    const isReducedDeathEffects = useCheckboxSetting('isReducedDeathEffects');
 
     return (
         <Stack gap='md'>
@@ -37,13 +39,7 @@ export const PerformanceSection: React.FC = () => {
                 <Checkbox
                     label='Reduced death effects'
                     description='Hides death and crash particles; explosion damage and wrecks stay the same'
-                    checked={configuration.isReducedDeathEffects}
-                    onChange={(event) =>
-                        setProperty(
-                            'isReducedDeathEffects',
-                            event.currentTarget.checked
-                        )
-                    }
+                    {...isReducedDeathEffects}
                 />
             </SimpleGrid>
         </Stack>
