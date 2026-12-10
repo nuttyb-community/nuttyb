@@ -4,7 +4,6 @@ import { DEFAULT_CONFIGURATION } from '@/lib/command-generator/data/configuratio
 import { sanitizeConfiguration } from '@/lib/configuration-storage/storage';
 import {
     importPresetFiles,
-    parsePresetFile,
     parsePresetsFile,
     parseSavedPreset,
     serializePreset,
@@ -13,9 +12,9 @@ import {
 } from '@/lib/presets/preset-file';
 import { type Preset, parseBuiltInPresets } from '@/lib/presets/registry';
 
-describe('parsePresetFile', () => {
+describe('parsePresetsFile', () => {
     test('reads a valid preset and sanitizes its settings', () => {
-        const result = parsePresetFile(
+        const result = parsePresetsFile(
             JSON.stringify({
                 name: 'Mine',
                 configuration: { queenCount: 6, unknownKey: true },
@@ -30,37 +29,20 @@ describe('parsePresetFile', () => {
         );
 
         expect(result).toEqual({
-            preset: {
-                name: 'Mine',
-                description: '',
-                configuration: { ...DEFAULT_CONFIGURATION, queenCount: 6 },
-                presetTweaks: [
-                    {
-                        description: 'T3 eco',
-                        type: 'tweakdefs',
-                        path: 'lua/eco-t3.lua',
-                    },
-                ],
-            },
-        });
-    });
-
-    test('rejects broken JSON, nameless files and untrusted hosts', () => {
-        expect(parsePresetFile('{')).toEqual({
-            error: 'The file is damaged or not a preset file.',
-        });
-        expect(parsePresetFile('{}')).toEqual({
-            error: 'The file has no preset name, so it is not a preset.',
-        });
-        expect(
-            parsePresetFile(
-                JSON.stringify({
-                    name: 'Evil',
-                    presetTweaks: [{ path: 'https://evil.example.com/x.lua' }],
-                })
-            )
-        ).toEqual({
-            error: '"Evil" loads a custom tweak from a host that is not allowed. Use a raw GitHub or Gist link (https).',
+            presets: [
+                {
+                    name: 'Mine',
+                    description: '',
+                    configuration: { ...DEFAULT_CONFIGURATION, queenCount: 6 },
+                    presetTweaks: [
+                        {
+                            description: 'T3 eco',
+                            type: 'tweakdefs',
+                            path: 'lua/eco-t3.lua',
+                        },
+                    ],
+                },
+            ],
         });
     });
 });
@@ -243,17 +225,6 @@ describe('Preset files', () => {
                 JSON.stringify({ name: 'Pathless', presetTweaks: [{}] })
             )
         ).toEqual({ error: '"Pathless" has a custom tweak with no path.' });
-    });
-
-    test('the preset form points a file of several presets to Import', () => {
-        const error = {
-            error: 'This file has several presets. To add them all, use Import next to New preset.',
-        };
-        expect(parsePresetFile(serializePresets(saved))).toEqual(error);
-        // A list of one is just that preset
-        expect(parsePresetFile(serializePresets([saved[0]]))).toEqual(
-            parsePresetFile(serializePreset(saved[0]))
-        );
     });
 });
 

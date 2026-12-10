@@ -19,7 +19,7 @@ import { IconFileImport } from '@tabler/icons-react';
 import { useConfiguratorContext } from '@/components/contexts/configurator-context';
 import { usePresetsContext } from '@/components/contexts/presets-context';
 import { computeConfigDiff } from '@/lib/presets/config-diff';
-import { parsePresetFile } from '@/lib/presets/preset-file';
+import { parsePresetsFile } from '@/lib/presets/preset-file';
 import type { Preset } from '@/lib/presets/registry';
 
 import { ConfigDiffTable } from './preset-details';
@@ -98,13 +98,19 @@ const PresetForm: React.FC<PresetFormProps> = ({ preset, onClose }) => {
         resetRef.current?.();
         if (!file) return;
 
-        const result = parsePresetFile(await file.text());
+        const result = parsePresetsFile(await file.text());
         if ('error' in result) {
             setImportError(result.error);
             return;
         }
+        if (result.presets.length > 1) {
+            setImportError(
+                'This file has several presets. To add them all, use Import next to New preset.'
+            );
+            return;
+        }
 
-        const imported = result.preset;
+        const [imported] = result.presets;
         setPresetName(imported.name);
         setPresetDescription(imported.description);
         if (imported.configuration) {
