@@ -85,29 +85,36 @@ const WaveTrack: React.FC<WaveTrackProps> = ({
                         bg='var(--mantine-color-default-border)'
                         aria-hidden
                     >
-                        {laneWindows.map((window) => {
-                            const from = Math.min(window.from, timelineMax - 4);
-                            // percent() cuts a window that ends past the edge at the edge
-                            const to = window.to ?? timelineMax;
-                            return (
-                                <Box
-                                    key={window.from}
-                                    pos='absolute'
-                                    top={0}
-                                    bottom={0}
-                                    left={`${percent(from, timelineMax)}%`}
-                                    w={`${percent(to, timelineMax) - percent(from, timelineMax)}%`}
-                                    miw={4}
-                                    bdrs='xl'
-                                    bg={
-                                        window.to === null
-                                            ? color
-                                            : // A whole-pixel tile keeps the stripes evenly spaced
-                                              `linear-gradient(-45deg, ${color} 25%, transparent 25% 50%, ${color} 50% 75%, transparent 75%) 0 0 / 8px 8px`
-                                    }
-                                />
-                            );
-                        })}
+                        {laneWindows
+                            // A window that starts past the edge gets no bar;
+                            // the range text under the lane says when it starts
+                            .filter((window) => window.from < timelineMax)
+                            .map((window) => {
+                                const from = Math.min(
+                                    window.from,
+                                    timelineMax - 4
+                                );
+                                // percent() cuts a window that ends past the edge at the edge
+                                const to = window.to ?? timelineMax;
+                                return (
+                                    <Box
+                                        key={window.from}
+                                        pos='absolute'
+                                        top={0}
+                                        bottom={0}
+                                        left={`${percent(from, timelineMax)}%`}
+                                        w={`${percent(to, timelineMax) - percent(from, timelineMax)}%`}
+                                        miw={4}
+                                        bdrs='xl'
+                                        bg={
+                                            window.to === null
+                                                ? color
+                                                : // A whole-pixel tile keeps the stripes evenly spaced
+                                                  `linear-gradient(-45deg, ${color} 25%, transparent 25% 50%, ${color} 50% 75%, transparent 75%) 0 0 / 8px 8px`
+                                        }
+                                    />
+                                );
+                            })}
                         <Box
                             pos='absolute'
                             top={-3}
