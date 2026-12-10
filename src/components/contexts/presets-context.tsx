@@ -24,13 +24,7 @@ import {
     ACTIVE_PRESET_ID_STORAGE_KEY,
     LOCAL_PRESETS_STORAGE_KEY,
 } from '@/lib/configuration-storage/keys';
-import {
-    type ImportSummary,
-    importPresetFiles,
-    parseSavedPreset,
-    serializePreset,
-    serializePresets,
-} from '@/lib/presets/preset-file';
+import { parseSavedPreset } from '@/lib/presets/preset-file';
 import { type Preset, parseBuiltInPresets } from '@/lib/presets/registry';
 import { resolvePresetTweaks } from '@/lib/presets/resolver';
 import { isAllowedRemoteTweakUrl } from '@/lib/presets/tweak-url';
@@ -52,26 +46,8 @@ interface PresetsContextValue {
         id?: string
     ) => void;
     deleteLocalPreset: (id: string) => void;
-    exportPreset: (id: string) => void;
-    /** Downloads every saved preset as one file */
-    exportLocalPresets: () => void;
-    /** Saves the presets in exported files, skipping ones already saved */
-    importPresets: (
-        files: readonly { name: string; text: string }[]
-    ) => ImportSummary;
-}
-
-/** Makes the browser download a JSON file */
-function downloadJson(fileName: string, json: string) {
-    const downloadAnchor = document.createElement('a');
-    downloadAnchor.setAttribute(
-        'href',
-        `data:text/json;charset=utf-8,${encodeURIComponent(json)}`
-    );
-    downloadAnchor.setAttribute('download', fileName);
-    document.body.append(downloadAnchor);
-    downloadAnchor.click();
-    downloadAnchor.remove();
+    /** Saves new presets after the user's own */
+    addLocalPresets: (presets: Preset[]) => void;
 }
 
 const PresetsContext = createContext<PresetsContextValue | undefined>(
@@ -282,43 +258,9 @@ export function PresetsProvider({ children }: { children: React.ReactNode }) {
         [activePresetId, setLocalPresets, selectPreset]
     );
 
-    const exportPreset = useCallback(
-        (id: string) => {
-            const preset = findPresetById(id);
-            if (!preset) return;
-
-            downloadJson(
-                `${preset.name.toLowerCase().replaceAll(/[^a-z0-9]/g, '_')}_preset.json`,
-                serializePreset(preset)
-            );
-        },
-        [findPresetById]
-    );
-
-    const exportLocalPresets = useCallback(() => {
-        if (localPresets.length === 0) return;
-        // The user's own date, as YYYY-MM-DD (toISOString would give UTC's)
-        const date = new Date().toLocaleDateString('en-CA');
-        downloadJson(
-            `nuttyb_presets_${date}.json`,
-            serializePresets(localPresets)
-        );
-    }, [localPresets]);
-
-    const importPresets = useCallback(
-        (files: readonly { name: string; text: string }[]) => {
-            const { presets, summary } = importPresetFiles(
-                files,
-                localPresets,
-                () => crypto.randomUUID()
-            );
-            // Added to the same presets the duplicates were checked against
-            if (presets.length > 0) {
-                setLocalPresets([...localPresets, ...presets]);
-            }
-            return summary;
-        },
-        [localPresets, setLocalPresets]
+    const addLocalPresets = useCallback(
+        (presets: Preset[]) => setLocalPresets((prev) => [...prev, ...presets]),
+        [setLocalPresets]
     );
 
     const value = useMemo(
@@ -331,9 +273,7 @@ export function PresetsProvider({ children }: { children: React.ReactNode }) {
             isModified,
             selectPreset,
             deleteLocalPreset,
-            exportPreset,
-            exportLocalPresets,
-            importPresets,
+            addLocalPresets,
             savePreset,
         }),
         [
@@ -345,9 +285,7 @@ export function PresetsProvider({ children }: { children: React.ReactNode }) {
             isModified,
             selectPreset,
             deleteLocalPreset,
-            exportPreset,
-            exportLocalPresets,
-            importPresets,
+            addLocalPresets,
             savePreset,
         ]
     );

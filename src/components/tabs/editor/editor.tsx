@@ -14,6 +14,7 @@ import { useEditorContent } from '@/components/tabs/editor/hooks/use-editor-cont
 import { useEditorStorage } from '@/components/tabs/editor/hooks/use-editor-storage';
 import { useSlotContent } from '@/hooks/use-slot-content';
 import type { Configuration } from '@/lib/command-generator/data/configuration';
+import { downloadTextFile } from '@/lib/download';
 import type { LuaFile } from '@/types/types';
 
 import type { ViewMode } from './types';
@@ -103,16 +104,10 @@ export const LuaEditor: React.FC<LuaEditorProps> = ({
     // Download handler
     const downloadFile = useCallback(() => {
         if (!selectedFile) return;
-        const content = getCurrentContent(selectedFile);
-        const blob = new Blob([content], { type: 'text/plain' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = selectedFile.split('/').pop() ?? 'file.lua';
-        document.body.append(a);
-        a.click();
-        a.remove();
-        URL.revokeObjectURL(url);
+        downloadTextFile(
+            selectedFile.split('/').pop() ?? 'file.lua',
+            getCurrentContent(selectedFile)
+        );
     }, [selectedFile, getCurrentContent]);
 
     // Current state
