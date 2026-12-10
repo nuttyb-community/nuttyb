@@ -76,6 +76,9 @@ export const MilitarySection: React.FC = () => {
                     }
                 />
                 <Input.Wrapper
+                    id='commander-xp'
+                    // Names the group below; there is no single input to label
+                    labelElement='div'
                     label='Commander XP sharing'
                     description='Turrets and combat units a commander builds start with its XP. The commander gains half of the XP they earn.'
                     size='md'
@@ -84,7 +87,9 @@ export const MilitarySection: React.FC = () => {
                         gap='sm'
                         mt='xs'
                         role='group'
-                        aria-label='Commander XP sharing'
+                        // Mantine's ids for the wrapper's label and description
+                        aria-labelledby='commander-xp-label'
+                        aria-describedby='commander-xp-description'
                     >
                         <Checkbox
                             label='Armada'
