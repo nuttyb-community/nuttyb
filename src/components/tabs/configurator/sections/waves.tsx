@@ -13,6 +13,7 @@ import {
     Stack,
     Text,
     Title,
+    Tooltip,
 } from '@mantine/core';
 
 import { useConfiguratorContext } from '@/components/contexts/configurator-context';
@@ -214,14 +215,15 @@ export const WavesSection: React.FC = () => {
                     </Text>
                 </Stack>
                 <Group gap='xs'>
-                    <Button
-                        size='xs'
-                        variant='subtle'
-                        title='Selects only the five waves of the former Mini Bosses challenge'
-                        onClick={() => setWaves(MINI_BOSSES_WAVES)}
-                    >
-                        Mini Bosses
-                    </Button>
+                    <Tooltip label='Selects only the five waves of the former Mini Bosses challenge'>
+                        <Button
+                            size='xs'
+                            variant='subtle'
+                            onClick={() => setWaves(MINI_BOSSES_WAVES)}
+                        >
+                            Mini Bosses
+                        </Button>
+                    </Tooltip>
                     <Button
                         size='xs'
                         variant='subtle'
