@@ -7,6 +7,7 @@ import {
     Button,
     Checkbox,
     Divider,
+    Flex,
     Grid,
     Group,
     Stack,
@@ -192,25 +193,22 @@ export const WavesSection: React.FC = () => {
                             {/* Zero-width labels land exactly on their values;
                                 the text overflows centred on that point */}
                             {timeline.ticks.map((tick, index) => (
-                                <Text
+                                <Flex
                                     key={tick}
-                                    size='xs'
-                                    c='dimmed'
                                     w={0}
-                                    display='flex'
-                                    style={{
-                                        whiteSpace: 'nowrap',
-                                        justifyContent:
-                                            index === 0
-                                                ? 'flex-start'
-                                                : index ===
-                                                    timeline.ticks.length - 1
-                                                  ? 'flex-end'
-                                                  : 'center',
-                                    }}
+                                    justify={
+                                        index === 0
+                                            ? 'flex-start'
+                                            : index ===
+                                                timeline.ticks.length - 1
+                                              ? 'flex-end'
+                                              : 'center'
+                                    }
                                 >
-                                    {tick}
-                                </Text>
+                                    <Text size='xs' c='dimmed'>
+                                        {tick}
+                                    </Text>
+                                </Flex>
                             ))}
                         </Group>
                     </Grid.Col>

@@ -50,7 +50,7 @@ export const EconomySection: React.FC = () => {
                 </Input.Wrapper>
                 {configuration.ecoStyle === 'Classic' && (
                     <Stack gap='sm'>
-                        <Text size='sm' color='dimmed'>
+                        <Text size='sm' c='dimmed'>
                             Adds T3 fusion reactors and energy converters.
                         </Text>
                         <Checkbox
@@ -62,7 +62,7 @@ export const EconomySection: React.FC = () => {
                 )}
                 {configuration.ecoStyle === 'Evolving' && (
                     <Stack gap='sm'>
-                        <Text size='sm' color='dimmed'>
+                        <Text size='sm' c='dimmed'>
                             T1+ fusion reactors and T2+ converters are
                             upgradeable by building the next tier on top, up to
                             the chosen max. T4+ buildings are non-explosive.
