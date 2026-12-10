@@ -9,7 +9,12 @@ import {
     BASE_COMMANDS,
     CONFIGURATION_MAPPING,
 } from '@/lib/command-generator/data/configuration-mapping';
-import type { WaveBound, WaveWindow } from '@/lib/command-generator/data/waves';
+import {
+    WAVES,
+    type Wave,
+    type WaveBound,
+    type WaveWindow,
+} from '@/lib/command-generator/data/waves';
 
 export interface ScheduleSettings {
     /** Sets the queen time and grace period the wave files time windows by */
@@ -91,10 +96,10 @@ function getAngerEconomyFactor(incomeMult: number): number {
  * it out for Epic difficulty, which the base commands set. Players who destroy
  * hives and raptor structures make the queens hatch sooner, at a lower anger.
  */
-export function getQueenArrivalAnger(
-    start: StartOption,
-    incomeMult: number
-): number {
+export function getQueenArrivalAnger({
+    start,
+    incomeMult,
+}: Pick<ScheduleSettings, 'start' | 'incomeMult'>): number {
     const queenTimeMult = getQueenTimeMult(start);
     const graceMult = getStartNumber(start, 'raptor_graceperiodmult') ?? 1;
     const grace = EPIC_GRACE_SECONDS * graceMult;
@@ -138,7 +143,7 @@ function doombringerAnger({
     const delay = 40;
     // After the queens hatch, with the extra anger raised at the same rate
     const anger =
-        getQueenArrivalAnger(start, incomeMult) +
+        getQueenArrivalAnger({ start, incomeMult }) +
         Math.ceil((extraAnger + delay) * getAngerEconomyFactor(incomeMult));
     return Math.min(anger, MAX_ANGER);
 }
@@ -174,4 +179,86 @@ export function resolveWindow(
 /** "70–85", "85+" */
 export function formatWindow({ from, to }: ResolvedWindow): string {
     return to === null ? `${from}+` : `${from}–${to}`;
+}
+
+/** Right edge of the wave timeline, in anger, unless the queens arrive later */
+const TIMELINE_MIN_MAX = 200;
+const TIMELINE_TICK_COUNT = 4;
+
+/** A window's bar on the timeline, in percent of its width */
+export interface WaveBar {
+    left: number;
+    width: number;
+    /** false when the wave lasts for the rest of the game */
+    ends: boolean;
+}
+
+/** One unit type's windows: bars on one line, ranges under it */
+export interface WaveLane {
+    /** e.g. "Acid 60+", or "100–105, 112–117" for unlabelled windows */
+    text: string;
+    bars: WaveBar[];
+}
+
+export interface WaveTimeline {
+    /** Anger at which the queens hatch */
+    queenAt: number;
+    /** Where the queen line sits, in percent of the timeline's width */
+    queenLeft: number;
+    ticks: number[];
+    waves: { wave: Wave; lanes: WaveLane[] }[];
+}
+
+/** Where an anger value sits on a timeline ending at max, in percent */
+function percent(anger: number, max: number): number {
+    return (Math.min(Math.max(anger, 0), max) / max) * 100;
+}
+
+/** A window's bar; none when it starts past the timeline's edge */
+function toBar(window: ResolvedWindow, max: number): WaveBar | null {
+    if (window.from >= max) return null;
+    // Keeps a bar that starts near the edge wide enough to see
+    const left = percent(Math.min(window.from, max - 4), max);
+    // percent() cuts a window that ends past the edge at the edge
+    const right = percent(window.to ?? max, max);
+    return { left, width: right - left, ends: window.to !== null };
+}
+
+/** Windows grouped by label, in order: one lane per unit type */
+function toLanes(windows: ResolvedWindow[], max: number): WaveLane[] {
+    const byLabel = new Map<string, ResolvedWindow[]>();
+    for (const window of windows) {
+        byLabel.set(window.label, [
+            ...(byLabel.get(window.label) ?? []),
+            window,
+        ]);
+    }
+    return [...byLabel].map(([label, laneWindows]) => ({
+        text: `${label ? `${label} ` : ''}${laneWindows.map(formatWindow).join(', ')}`,
+        bars: laneWindows
+            .map((window) => toBar(window, max))
+            .filter((bar) => bar !== null),
+    }));
+}
+
+/** Every wave's windows laid out on one anger timeline, as the configurator shows them */
+export function buildWaveTimeline(settings: ScheduleSettings): WaveTimeline {
+    const queenAt = getQueenArrivalAnger(settings);
+    // Room for the queen line when a rich economy makes anger climb faster
+    const max = Math.max(TIMELINE_MIN_MAX, Math.ceil(queenAt / 100) * 100);
+    return {
+        queenAt,
+        queenLeft: percent(queenAt, max),
+        ticks: Array.from(
+            { length: TIMELINE_TICK_COUNT + 1 },
+            (_, index) => (max / TIMELINE_TICK_COUNT) * index
+        ),
+        waves: WAVES.map((wave) => ({
+            wave,
+            lanes: toLanes(
+                wave.windows.map((window) => resolveWindow(window, settings)),
+                max
+            ),
+        })),
+    };
 }

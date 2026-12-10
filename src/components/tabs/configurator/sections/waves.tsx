@@ -1,7 +1,6 @@
 'use client';
 
 import type React from 'react';
-import { useMemo } from 'react';
 
 import {
     Box,
@@ -24,61 +23,27 @@ import {
     type Wave,
     type WaveId,
 } from '@/lib/command-generator/data/waves';
-import {
-    formatWindow,
-    getQueenArrivalAnger,
-    type ResolvedWindow,
-    resolveWindow,
-} from '@/lib/waves/schedule';
-
-/** Right edge of the wave timeline, in anger, unless the queens arrive later */
-const TIMELINE_MIN_MAX = 200;
-const TIMELINE_TICK_COUNT = 4;
+import { buildWaveTimeline, type WaveLane } from '@/lib/waves/schedule';
 
 const ON_COLOR = 'var(--mantine-color-teal-6)';
 const OFF_COLOR = 'var(--mantine-color-dimmed)';
 
-/** Where an anger value sits on a timeline ending at max, in percent */
-function percent(anger: number, max: number): number {
-    return (Math.min(Math.max(anger, 0), max) / max) * 100;
-}
-
-/** "Acid 60+", or "100–105, 112–117" for unlabelled windows sharing a lane */
-const describeLane = (label: string, windows: ResolvedWindow[]) =>
-    `${label ? `${label} ` : ''}${windows.map(formatWindow).join(', ')}`;
-
-/** Windows grouped by label, in order: one lane per unit type */
-function toLanes(windows: ResolvedWindow[]): Map<string, ResolvedWindow[]> {
-    const lanes = new Map<string, ResolvedWindow[]>();
-    for (const window of windows) {
-        lanes.set(window.label, [...(lanes.get(window.label) ?? []), window]);
-    }
-    return lanes;
-}
-
 interface WaveTrackProps {
-    windows: ResolvedWindow[];
+    lanes: WaveLane[];
     isOn: boolean;
-    queenAt: number;
-    timelineMax: number;
+    queenLeft: number;
 }
 
 /**
- * A wave's anger windows, one lane per label so overlapping windows stay
- * visible, with the ranges under it. Bars are solid if open-ended, hatched if
- * they end.
+ * A wave's lanes, with the ranges under each. Bars are solid if open-ended,
+ * hatched if they end.
  */
-const WaveTrack: React.FC<WaveTrackProps> = ({
-    windows,
-    isOn,
-    queenAt,
-    timelineMax,
-}) => {
+const WaveTrack: React.FC<WaveTrackProps> = ({ lanes, isOn, queenLeft }) => {
     const color = isOn ? ON_COLOR : OFF_COLOR;
     return (
         <Stack gap={4}>
-            {[...toLanes(windows)].map(([label, laneWindows]) => (
-                <Stack key={label} gap={4}>
+            {lanes.map((lane) => (
+                <Stack key={lane.text} gap={4}>
                     <Box
                         pos='relative'
                         h={10}
@@ -86,42 +51,30 @@ const WaveTrack: React.FC<WaveTrackProps> = ({
                         bg='var(--mantine-color-default-border)'
                         aria-hidden
                     >
-                        {laneWindows
-                            // A window that starts past the edge gets no bar;
-                            // the range text under the lane says when it starts
-                            .filter((window) => window.from < timelineMax)
-                            .map((window) => {
-                                const from = Math.min(
-                                    window.from,
-                                    timelineMax - 4
-                                );
-                                // percent() cuts a window that ends past the edge at the edge
-                                const to = window.to ?? timelineMax;
-                                return (
-                                    <Box
-                                        key={window.from}
-                                        pos='absolute'
-                                        top={0}
-                                        bottom={0}
-                                        left={`${percent(from, timelineMax)}%`}
-                                        w={`${percent(to, timelineMax) - percent(from, timelineMax)}%`}
-                                        miw={4}
-                                        bdrs='xl'
-                                        bg={
-                                            window.to === null
-                                                ? color
-                                                : // A whole-pixel tile keeps the stripes evenly spaced
-                                                  `linear-gradient(-45deg, ${color} 25%, transparent 25% 50%, ${color} 50% 75%, transparent 75%) 0 0 / 8px 8px`
-                                        }
-                                    />
-                                );
-                            })}
+                        {lane.bars.map((bar) => (
+                            <Box
+                                key={bar.left}
+                                pos='absolute'
+                                top={0}
+                                bottom={0}
+                                left={`${bar.left}%`}
+                                w={`${bar.width}%`}
+                                miw={4}
+                                bdrs='xl'
+                                bg={
+                                    bar.ends
+                                        ? // A whole-pixel tile keeps the stripes evenly spaced
+                                          `linear-gradient(-45deg, ${color} 25%, transparent 25% 50%, ${color} 50% 75%, transparent 75%) 0 0 / 8px 8px`
+                                        : color
+                                }
+                            />
+                        ))}
                         <Box
                             pos='absolute'
                             top={-3}
                             bottom={-3}
                             w={2}
-                            left={`${percent(queenAt, timelineMax)}%`}
+                            left={`${queenLeft}%`}
                             bg='blue.4'
                             // A ring of page colour keeps it apart from the bars
                             style={{
@@ -131,7 +84,7 @@ const WaveTrack: React.FC<WaveTrackProps> = ({
                         />
                     </Box>
                     <Text size='xs' c='dimmed'>
-                        {describeLane(label, laneWindows)}
+                        {lane.text}
                     </Text>
                 </Stack>
             ))}
@@ -141,19 +94,17 @@ const WaveTrack: React.FC<WaveTrackProps> = ({
 
 interface WaveRowProps {
     wave: Wave;
-    windows: ResolvedWindow[];
+    lanes: WaveLane[];
     isOn: boolean;
-    queenAt: number;
-    timelineMax: number;
+    queenLeft: number;
     onToggle: (id: WaveId, isOn: boolean) => void;
 }
 
 const WaveRow: React.FC<WaveRowProps> = ({
     wave,
-    windows,
+    lanes,
     isOn,
-    queenAt,
-    timelineMax,
+    queenLeft,
     onToggle,
 }) => (
     <Grid rowGap={4} columnGap='md' align='center' py='xs'>
@@ -168,34 +119,15 @@ const WaveRow: React.FC<WaveRowProps> = ({
             />
         </Grid.Col>
         <Grid.Col span={{ base: 12, sm: 7 }}>
-            <WaveTrack
-                windows={windows}
-                isOn={isOn}
-                queenAt={queenAt}
-                timelineMax={timelineMax}
-            />
+            <WaveTrack lanes={lanes} isOn={isOn} queenLeft={queenLeft} />
         </Grid.Col>
     </Grid>
 );
 
 export const WavesSection: React.FC = () => {
     const { configuration, setProperty } = useConfiguratorContext();
-    const { waves, start, queenCount, queenHpMult, incomeMult } = configuration;
-
-    const settings = useMemo(
-        () => ({ start, incomeMult, queenCount, queenHpMult }),
-        [start, incomeMult, queenCount, queenHpMult]
-    );
-    const queenAt = getQueenArrivalAnger(start, incomeMult);
-    // Room for the queen marker when a rich economy makes anger climb faster
-    const timelineMax = Math.max(
-        TIMELINE_MIN_MAX,
-        Math.ceil(queenAt / 100) * 100
-    );
-    const timelineTicks = Array.from(
-        { length: TIMELINE_TICK_COUNT + 1 },
-        (_, index) => (timelineMax / TIMELINE_TICK_COUNT) * index
-    );
+    const { waves } = configuration;
+    const timeline = buildWaveTimeline(configuration);
 
     const setWaves = (ids: readonly WaveId[]) =>
         setProperty(
@@ -252,14 +184,14 @@ export const WavesSection: React.FC = () => {
                 <Grid rowGap={4} columnGap='md' align='flex-end'>
                     <Grid.Col span={{ base: 12, sm: 5 }}>
                         <Text size='xs' c='dimmed'>
-                            Raptor anger (queens at {queenAt})
+                            Raptor anger (queens at {timeline.queenAt})
                         </Text>
                     </Grid.Col>
                     <Grid.Col span={{ base: 12, sm: 7 }}>
                         <Group justify='space-between' aria-hidden>
                             {/* Zero-width labels land exactly on their values;
                                 the text overflows centred on that point */}
-                            {timelineTicks.map((tick, index) => (
+                            {timeline.ticks.map((tick, index) => (
                                 <Text
                                     key={tick}
                                     size='xs'
@@ -271,7 +203,8 @@ export const WavesSection: React.FC = () => {
                                         justifyContent:
                                             index === 0
                                                 ? 'flex-start'
-                                                : index === TIMELINE_TICK_COUNT
+                                                : index ===
+                                                    timeline.ticks.length - 1
                                                   ? 'flex-end'
                                                   : 'center',
                                     }}
@@ -283,17 +216,14 @@ export const WavesSection: React.FC = () => {
                     </Grid.Col>
                 </Grid>
                 <Divider mt={4} />
-                {WAVES.map((wave, index) => (
+                {timeline.waves.map(({ wave, lanes }, index) => (
                     <Box key={wave.id}>
                         {index > 0 && <Divider />}
                         <WaveRow
                             wave={wave}
-                            windows={wave.windows.map((window) =>
-                                resolveWindow(window, settings)
-                            )}
+                            lanes={lanes}
                             isOn={waves.includes(wave.id)}
-                            queenAt={queenAt}
-                            timelineMax={timelineMax}
+                            queenLeft={timeline.queenLeft}
                             onToggle={toggleWave}
                         />
                     </Box>
