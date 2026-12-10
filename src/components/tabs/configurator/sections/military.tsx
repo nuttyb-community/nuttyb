@@ -3,10 +3,19 @@
 import { Checkbox, Input, SegmentedControl, Stack, Title } from '@mantine/core';
 
 import { useConfiguratorContext } from '@/components/contexts/configurator-context';
+import { useCheckboxSetting } from '@/hooks/use-checkbox-setting';
 import { ENABLED_MILITARY_TIERS } from '@/lib/command-generator/data/configuration';
 
 export const MilitarySection: React.FC = () => {
     const { configuration, setProperty } = useConfiguratorContext();
+    const isDefencesT4 = useCheckboxSetting('isDefencesT4');
+    const isRFLRPCRebalance = useCheckboxSetting('isRFLRPCRebalance');
+    const isRFLRPCT4 = useCheckboxSetting('isRFLRPCT4');
+    const isT3UnitLauncher = useCheckboxSetting('isT3UnitLauncher');
+    const isTumbleweedLauncher = useCheckboxSetting('isTumbleweedLauncher');
+    const isArmComXp = useCheckboxSetting('isArmComXp');
+    const isCorComXp = useCheckboxSetting('isCorComXp');
+    const isLegComXp = useCheckboxSetting('isLegComXp');
 
     return (
         <Stack gap='md'>
@@ -29,51 +38,27 @@ export const MilitarySection: React.FC = () => {
                 <Checkbox
                     label='T4 defences'
                     description='Tier 4 defensive structures'
-                    checked={configuration.isDefencesT4}
-                    onChange={(event) =>
-                        setProperty('isDefencesT4', event.currentTarget.checked)
-                    }
+                    {...isDefencesT4}
                 />
                 <Checkbox
                     label='RFLRPC Rebalance'
                     description='Rebalance for Ragnarok, Calamity and Starfall'
-                    checked={configuration.isRFLRPCRebalance}
-                    onChange={(event) =>
-                        setProperty(
-                            'isRFLRPCRebalance',
-                            event.currentTarget.checked
-                        )
-                    }
+                    {...isRFLRPCRebalance}
                 />
                 <Checkbox
                     label='T4 RFLRPC'
                     description='More powerful, T4 versions of Ragnarok, Calamity and Starfall'
-                    checked={configuration.isRFLRPCT4}
-                    onChange={(event) =>
-                        setProperty('isRFLRPCT4', event.currentTarget.checked)
-                    }
+                    {...isRFLRPCT4}
                 />
                 <Checkbox
                     label='T3 unit launcher'
                     description='Launches a random Titan, Behemoth, Juggernaut or Sol Invictus'
-                    checked={configuration.isT3UnitLauncher}
-                    onChange={(event) =>
-                        setProperty(
-                            'isT3UnitLauncher',
-                            event.currentTarget.checked
-                        )
-                    }
+                    {...isT3UnitLauncher}
                 />
                 <Checkbox
                     label='Epic Tumbleweed launcher'
                     description='Launches Epic Tumbleweeds: huge damage, with friendly fire'
-                    checked={configuration.isTumbleweedLauncher}
-                    onChange={(event) =>
-                        setProperty(
-                            'isTumbleweedLauncher',
-                            event.currentTarget.checked
-                        )
-                    }
+                    {...isTumbleweedLauncher}
                 />
                 <Input.Wrapper
                     id='commander-xp'
@@ -91,36 +76,12 @@ export const MilitarySection: React.FC = () => {
                         aria-labelledby='commander-xp-label'
                         aria-describedby='commander-xp-description'
                     >
-                        <Checkbox
-                            label='Armada'
-                            checked={configuration.isArmComXp}
-                            onChange={(event) =>
-                                setProperty(
-                                    'isArmComXp',
-                                    event.currentTarget.checked
-                                )
-                            }
-                        />
-                        <Checkbox
-                            label='Cortex'
-                            checked={configuration.isCorComXp}
-                            onChange={(event) =>
-                                setProperty(
-                                    'isCorComXp',
-                                    event.currentTarget.checked
-                                )
-                            }
-                        />
+                        <Checkbox label='Armada' {...isArmComXp} />
+                        <Checkbox label='Cortex' {...isCorComXp} />
                         <Checkbox
                             label='Legion'
                             description='From level 4, its drones and bot cannons share at the same rate.'
-                            checked={configuration.isLegComXp}
-                            onChange={(event) =>
-                                setProperty(
-                                    'isLegComXp',
-                                    event.currentTarget.checked
-                                )
-                            }
+                            {...isLegComXp}
                         />
                     </Stack>
                 </Input.Wrapper>
