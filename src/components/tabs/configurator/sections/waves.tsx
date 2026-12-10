@@ -257,8 +257,25 @@ export const WavesSection: React.FC = () => {
                     </Grid.Col>
                     <Grid.Col span={{ base: 12, sm: 7 }}>
                         <Group justify='space-between' aria-hidden>
-                            {timelineTicks.map((tick) => (
-                                <Text key={tick} size='xs' c='dimmed'>
+                            {/* Zero-width labels land exactly on their values;
+                                the text overflows centred on that point */}
+                            {timelineTicks.map((tick, index) => (
+                                <Text
+                                    key={tick}
+                                    size='xs'
+                                    c='dimmed'
+                                    w={0}
+                                    display='flex'
+                                    style={{
+                                        whiteSpace: 'nowrap',
+                                        justifyContent:
+                                            index === 0
+                                                ? 'flex-start'
+                                                : index === TIMELINE_TICK_COUNT
+                                                  ? 'flex-end'
+                                                  : 'center',
+                                    }}
+                                >
                                     {tick}
                                 </Text>
                             ))}
