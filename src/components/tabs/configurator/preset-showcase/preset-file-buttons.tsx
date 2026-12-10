@@ -3,11 +3,16 @@
 import type React from 'react';
 import { useRef } from 'react';
 
-import { Alert, Button, List, Text, Tooltip } from '@mantine/core';
+import { Alert, Button, FileButton, List, Text, Tooltip } from '@mantine/core';
 import { IconFileExport, IconFileImport } from '@tabler/icons-react';
 
 import { usePresetsContext } from '@/components/contexts/presets-context';
-import type { ImportSummary } from '@/lib/presets/preset-file';
+import { downloadTextFile } from '@/lib/download';
+import {
+    type ImportSummary,
+    importPresetFiles,
+    serializePresets,
+} from '@/lib/presets/preset-file';
 
 const presetCount = (count: number) =>
     `${count} preset${count === 1 ? '' : 's'}`;
@@ -16,17 +21,12 @@ const presetCount = (count: number) =>
 export const PresetFileButtons: React.FC<{
     onImport: (summary: ImportSummary) => void;
 }> = ({ onImport }) => {
-    const { localPresets, exportLocalPresets, importPresets } =
-        usePresetsContext();
-    const fileInputRef = useRef<HTMLInputElement>(null);
+    const { localPresets, addLocalPresets } = usePresetsContext();
+    const resetRef = useRef<() => void>(null);
 
-    const handleFileChange = async (
-        event: React.ChangeEvent<HTMLInputElement>
-    ) => {
-        const input = event.currentTarget;
-        const files = [...(input.files ?? [])];
+    const importFiles = async (files: File[]) => {
         // Cleared so picking the same files again still fires a change
-        input.value = '';
+        resetRef.current?.();
         if (files.length === 0) return;
 
         const texts = await Promise.all(
@@ -35,28 +35,44 @@ export const PresetFileButtons: React.FC<{
                 text: await file.text(),
             }))
         );
-        onImport(importPresets(texts));
+        const { presets, summary } = importPresetFiles(
+            texts,
+            localPresets,
+            () => crypto.randomUUID()
+        );
+        if (presets.length > 0) addLocalPresets(presets);
+        onImport(summary);
+    };
+
+    const exportAll = () => {
+        // The user's own date, as YYYY-MM-DD (toISOString would give UTC's)
+        const date = new Date().toLocaleDateString('en-CA');
+        downloadTextFile(
+            `nuttyb_presets_${date}.json`,
+            serializePresets(localPresets)
+        );
     };
 
     return (
         <>
-            <input
-                type='file'
-                ref={fileInputRef}
-                hidden
+            <FileButton
                 multiple
                 accept='.json,application/json'
-                onChange={(event) => void handleFileChange(event)}
-            />
-            <Tooltip label='Add presets from exported files'>
-                <Button
-                    variant='default'
-                    leftSection={<IconFileImport size={16} />}
-                    onClick={() => fileInputRef.current?.click()}
-                >
-                    Import
-                </Button>
-            </Tooltip>
+                resetRef={resetRef}
+                onChange={(files) => void importFiles(files)}
+            >
+                {(props) => (
+                    <Tooltip label='Add presets from exported files'>
+                        <Button
+                            {...props}
+                            variant='default'
+                            leftSection={<IconFileImport size={16} />}
+                        >
+                            Import
+                        </Button>
+                    </Tooltip>
+                )}
+            </FileButton>
             <Tooltip
                 label={
                     localPresets.length > 0
@@ -70,7 +86,7 @@ export const PresetFileButtons: React.FC<{
                         variant='default'
                         leftSection={<IconFileExport size={16} />}
                         disabled={localPresets.length === 0}
-                        onClick={exportLocalPresets}
+                        onClick={exportAll}
                     >
                         Export
                     </Button>

@@ -25,6 +25,8 @@ import {
 import { ConfirmDeleteMenuItem } from '@/components/common/confirm-delete-menu-item';
 import { ICON_SIZE_MD } from '@/components/common/icon-style';
 import { usePresetsContext } from '@/components/contexts/presets-context';
+import { downloadTextFile } from '@/lib/download';
+import { serializePreset } from '@/lib/presets/preset-file';
 import type { Preset } from '@/lib/presets/registry';
 
 import { PresetDetails } from './preset-details';
@@ -36,7 +38,7 @@ interface EditablePresetProps {
 
 /** Actions for the user's own presets. */
 const PresetMenu: React.FC<EditablePresetProps> = ({ preset, onEdit }) => {
-    const { exportPreset, deleteLocalPreset } = usePresetsContext();
+    const { deleteLocalPreset } = usePresetsContext();
 
     return (
         <Menu position='bottom-end'>
@@ -58,7 +60,12 @@ const PresetMenu: React.FC<EditablePresetProps> = ({ preset, onEdit }) => {
                 </Menu.Item>
                 <Menu.Item
                     leftSection={<IconFileExport {...ICON_SIZE_MD} />}
-                    onClick={() => exportPreset(preset.id)}
+                    onClick={() =>
+                        downloadTextFile(
+                            `${preset.name.toLowerCase().replaceAll(/[^a-z0-9]/g, '_')}_preset.json`,
+                            serializePreset(preset)
+                        )
+                    }
                 >
                     Export JSON
                 </Menu.Item>

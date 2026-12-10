@@ -6,6 +6,7 @@ import { useRef, useState } from 'react';
 import {
     Alert,
     Button,
+    FileButton,
     Group,
     Modal,
     Stack,
@@ -65,7 +66,7 @@ const PresetForm: React.FC<PresetFormProps> = ({ preset, onClose }) => {
     // Empty tweak paths are only flagged after a save attempt
     const [hasTriedSave, setTriedSave] = useState(false);
 
-    const fileInputRef = useRef<HTMLInputElement>(null);
+    const resetRef = useRef<() => void>(null);
 
     const configDiff = computeConfigDiff(presetConfiguration);
 
@@ -92,13 +93,9 @@ const PresetForm: React.FC<PresetFormProps> = ({ preset, onClose }) => {
         onClose();
     };
 
-    const handleFileChange = async (
-        event: React.ChangeEvent<HTMLInputElement>
-    ) => {
-        const input = event.currentTarget;
-        const file = input.files?.[0];
+    const importFile = async (file: File | null) => {
         // Cleared so picking the same file again still fires a change
-        input.value = '';
+        resetRef.current?.();
         if (!file) return;
 
         const result = parsePresetFile(await file.text());
@@ -181,21 +178,22 @@ const PresetForm: React.FC<PresetFormProps> = ({ preset, onClose }) => {
                 />
 
                 <Group justify='space-between'>
-                    <input
-                        type='file'
-                        ref={fileInputRef}
-                        hidden
+                    <FileButton
                         accept='.json'
-                        onChange={(event) => void handleFileChange(event)}
-                    />
-                    <Button
-                        variant='subtle'
-                        color='gray'
-                        leftSection={<IconFileImport size={16} />}
-                        onClick={() => fileInputRef.current?.click()}
+                        resetRef={resetRef}
+                        onChange={(file) => void importFile(file)}
                     >
-                        Import JSON…
-                    </Button>
+                        {(props) => (
+                            <Button
+                                {...props}
+                                variant='subtle'
+                                color='gray'
+                                leftSection={<IconFileImport size={16} />}
+                            >
+                                Import JSON…
+                            </Button>
+                        )}
+                    </FileButton>
                     <Group gap='sm'>
                         <Button variant='default' onClick={onClose}>
                             Cancel
