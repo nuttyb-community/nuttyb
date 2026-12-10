@@ -114,7 +114,12 @@ const WaveTrack: React.FC<WaveTrackProps> = ({
                             bottom={-3}
                             w={2}
                             left={`${percent(queenAt, timelineMax)}%`}
-                            bg='orange.7'
+                            bg='blue.4'
+                            // A ring of page colour keeps it apart from the bars
+                            style={{
+                                boxShadow:
+                                    '0 0 0 3px var(--mantine-color-body)',
+                            }}
                         />
                     </Box>
                     <Text size='xs' c='dimmed'>
@@ -230,9 +235,9 @@ export const WavesSection: React.FC = () => {
                 A wave spawns only while raptor anger is in its range. Some
                 ranges move with your Start, income and queen settings. A solid
                 bar lasts to the end of the game; a striped bar ends, at the
-                anger shown below it. The orange line marks when the queens
-                hatch. A higher income raises anger faster, so they hatch at a
-                higher anger. Destroying hives makes them hatch sooner.
+                anger shown below it. The blue line marks when the queens hatch.
+                A higher income raises anger faster, so they hatch at a higher
+                anger. Destroying hives makes them hatch sooner.
             </Text>
             <Stack gap={0}>
                 <Grid rowGap={4} columnGap='md' align='flex-end'>
