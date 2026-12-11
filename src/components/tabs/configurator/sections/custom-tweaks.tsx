@@ -188,7 +188,7 @@ export const CustomTweaksSection: React.FC = () => {
             <Group>
                 <Button
                     variant='default'
-                    leftSection={<IconPlus {...ICON_SIZE_MD} />}
+                    leftSection={<IconPlus size={16} />}
                     onClick={() => openEditor(null)}
                 >
                     Add custom tweak
