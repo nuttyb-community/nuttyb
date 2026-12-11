@@ -128,9 +128,9 @@ Adding a *new* tweak to your preset (modifying the `presetTweaks` array in `conf
 | `isMegaNuke` | boolean | Enable mega nuke |
 | `isT3GeoWalls` | boolean | Enable T3 geo and walls |
 | `isT3UnitLauncher` | boolean | Enable the T3 unit launcher (launches a random Titan, Behemoth, Juggernaut or Sol Invictus) |
-| `isArmComXp` | boolean | Armada commanders share XP with the turrets and combat units they build |
-| `isCorComXp` | boolean | Cortex commanders share XP with the turrets and combat units they build |
-| `isLegComXp` | boolean | Legion commanders share XP with the turrets and combat units they build |
+| `isArmComXp` | boolean | Armada commanders share XP with the turrets and mobile units they start building. From level 2, BAR shares even when this is `false` |
+| `isCorComXp` | boolean | Cortex commanders share XP with the turrets and mobile units they start building |
+| `isLegComXp` | boolean | Legion commanders share XP with the turrets and mobile units they start building. From level 3, BAR always shares with their drones and bot cannons |
 | `incomeMult` | number | Income multiplier (0.1 – 10) |
 | `buildDistMult` | number | Build distance multiplier (0.5 – 10) |
 | `buildPowerMult` | number | Build power multiplier (0.1 – 10) |
