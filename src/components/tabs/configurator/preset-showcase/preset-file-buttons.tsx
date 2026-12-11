@@ -65,7 +65,8 @@ export const PresetFileButtons: React.FC<{
                     <Tooltip label='Add presets from exported files'>
                         <Button
                             {...props}
-                            variant='default'
+                            variant='subtle'
+                            color='gray'
                             leftSection={<IconFileImport size={16} />}
                         >
                             Import
@@ -83,7 +84,8 @@ export const PresetFileButtons: React.FC<{
                 {/* Disabled buttons fire no events, so the wrapper shows the tooltip */}
                 <span>
                     <Button
-                        variant='default'
+                        variant='subtle'
+                        color='gray'
                         leftSection={<IconFileExport size={16} />}
                         disabled={localPresets.length === 0}
                         onClick={exportAll}
