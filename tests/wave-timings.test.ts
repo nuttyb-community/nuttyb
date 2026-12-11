@@ -1,7 +1,7 @@
 /**
  * Runs each wave file from the bundle in a Lua VM, with the lobby settings the
  * configurator generates, and checks that the anger windows it gives its
- * units are the ones the Extra Waves section shows.
+ * units are the ones the Waves section shows.
  */
 
 import { describe, expect, test } from 'bun:test';
@@ -241,7 +241,7 @@ async function getLuaWindows(configuration: Configuration): Promise<string[]> {
     }
 }
 
-/** Every wave's windows as the Extra Waves section shows them */
+/** Every wave's windows as the Waves section shows them */
 function getConfiguratorWindows(configuration: Configuration): string[] {
     return WAVES.filter((wave) => setsAnger(wave.id)).flatMap((wave) =>
         toWindowList(
@@ -306,7 +306,7 @@ const rangeCases: [string, Configuration][] = START_OPTIONS.flatMap(
 );
 
 describe('Wave timings', () => {
-    test('every wave file is in the Extra Waves list', () => {
+    test('every wave file is in the Waves list', () => {
         const waveFiles = bundle.files
             .map((file) => file.path)
             .filter((filePath) => /^lua\/waves\/[^/]+\.lua$/.test(filePath));
