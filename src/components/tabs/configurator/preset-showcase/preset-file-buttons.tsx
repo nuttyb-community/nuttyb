@@ -74,26 +74,21 @@ export const PresetFileButtons: React.FC<{
                     </Tooltip>
                 )}
             </FileButton>
-            <Tooltip
-                label={
-                    localPresets.length > 0
-                        ? `Download your ${presetCount(localPresets.length)} as one file`
-                        : 'Save a preset first'
-                }
-            >
-                {/* Disabled buttons fire no events, so the wrapper shows the tooltip */}
-                <span>
+            {/* Shown only when usable, like Revert changes */}
+            {localPresets.length > 0 && (
+                <Tooltip
+                    label={`Download your ${presetCount(localPresets.length)} as one file`}
+                >
                     <Button
                         variant='subtle'
                         color='gray'
                         leftSection={<IconFileExport size={16} />}
-                        disabled={localPresets.length === 0}
                         onClick={exportAll}
                     >
                         Export
                     </Button>
-                </span>
-            </Tooltip>
+                </Tooltip>
+            )}
         </>
     );
 };
