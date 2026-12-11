@@ -108,22 +108,24 @@ function parseTweak(
 }
 
 /**
- * One preset from a file, or what is wrong with it. Every preset that comes
- * from outside the app's own code (bundled, imported) passes through here.
- * A preset without settings gets the default configuration.
+ * A preset's fields from untrusted data, or undefined when it has no name. A
+ * preset without settings gets the default configuration. Tweaks that could
+ * never load (no path, untrusted host) are left out, with why in tweakErrors.
  */
-export function parsePreset(
+function readPreset(
     value: unknown
-): { preset: ParsedPreset } | { error: string } {
-    if (!hasName(value)) return { error: 'has no name' };
+): { preset: ParsedPreset; tweakErrors: string[] } | undefined {
+    if (!hasName(value)) return undefined;
 
     const presetTweaks: PresetTweak[] = [];
+    const tweakErrors: string[] = [];
+    // Older versions could leave the tweaks out
     for (const tweakValue of Array.isArray(value.presetTweaks)
         ? value.presetTweaks
         : []) {
         const result = parseTweak(tweakValue);
-        if ('error' in result) return result;
-        presetTweaks.push(result.tweak);
+        if ('error' in result) tweakErrors.push(result.error);
+        else presetTweaks.push(result.tweak);
     }
 
     return {
@@ -134,41 +136,36 @@ export function parsePreset(
             configuration: sanitizeConfiguration(value.configuration),
             presetTweaks,
         },
+        tweakErrors,
     };
+}
+
+/**
+ * One preset from a file, or what is wrong with it. Every preset that comes
+ * from outside the app's own code (bundled, imported) passes through here.
+ */
+export function parsePreset(
+    value: unknown
+): { preset: ParsedPreset } | { error: string } {
+    const read = readPreset(value);
+    if (!read) return { error: 'has no name' };
+    const [tweakError] = read.tweakErrors;
+    return tweakError ? { error: tweakError } : { preset: read.preset };
 }
 
 /**
  * The presets saved in the browser, as this version reads them. Never throws:
  * an error here would leave the list empty, and the next save would erase it.
- * Entries without an id or name are dropped, settings saved by an older
- * version are converted, and scripts that could never load (no path,
- * untrusted host) are dropped, so the rest of the preset still works.
+ * Entries without an id or name are dropped. Unlike a file, a saved preset
+ * keeps working without the tweaks that can no longer load.
  */
 export function parseSavedPresets(stored: unknown): Preset[] {
     if (!Array.isArray(stored)) return [];
     return stored.flatMap((value): Preset[] => {
-        if (!hasName(value) || typeof value.id !== 'string') return [];
-        return [
-            {
-                id: value.id,
-                name: value.name,
-                description:
-                    typeof value.description === 'string'
-                        ? value.description
-                        : '',
-                configuration: sanitizeConfiguration(value.configuration),
-                // Older versions could leave the tweaks out
-                presetTweaks: (Array.isArray(value.presetTweaks)
-                    ? value.presetTweaks
-                    : []
-                ).flatMap((tweakValue) => {
-                    const result = parseTweak(tweakValue);
-                    return 'error' in result ? [] : [result.tweak];
-                }),
-                // Saved presets are never built-in, whatever the stored data says
-                isBuiltIn: false,
-            },
-        ];
+        if (!isRecord(value) || typeof value.id !== 'string') return [];
+        const read = readPreset(value);
+        // Saved presets are never built-in, whatever the stored data says
+        return read ? [{ ...read.preset, id: value.id, isBuiltIn: false }] : [];
     });
 }
 
