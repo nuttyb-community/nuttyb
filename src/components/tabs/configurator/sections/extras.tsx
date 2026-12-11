@@ -13,12 +13,11 @@ export const ExtrasSection: React.FC = () => {
     return (
         <Stack gap='md'>
             <Title order={2}>Extras</Title>
-            <Stack gap='sm'>
-                <SimpleGrid spacing='xl' cols={2}>
-                    <Checkbox label='Mega Nuke' {...isMegaNuke} />
-                    <Checkbox label='T3 Geo + Walls' {...isT3GeoWalls} />
-                </SimpleGrid>
-            </Stack>
+            {/* Same columns as Performance below, so the checkboxes line up */}
+            <SimpleGrid spacing='xl' cols={2}>
+                <Checkbox label='Mega Nuke' {...isMegaNuke} />
+                <Checkbox label='T3 Geo + Walls' {...isT3GeoWalls} />
+            </SimpleGrid>
         </Stack>
     );
 };

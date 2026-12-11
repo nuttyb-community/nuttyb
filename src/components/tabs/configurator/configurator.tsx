@@ -33,9 +33,7 @@ export const Configurator: React.FC = () => (
             </SimpleGrid>
             {/* Full width: the wave timelines need it */}
             <WavesSection />
-            <SimpleGrid spacing='xl' cols={{ base: 1, md: 2 }}>
-                <ExtrasSection />
-            </SimpleGrid>
+            <ExtrasSection />
             <PerformanceSection />
             <CustomTweaksSection />
         </Stack>
