@@ -41,7 +41,6 @@ import {
 } from '@/lib/lua-utils/comment-handler';
 import { type Preset, parseBuiltInPresets } from '@/lib/presets/registry';
 import { resolvePresetTweaks } from '@/lib/presets/resolver';
-import type { TweakValue } from '@/types/types';
 
 import { getBundle } from './utils/bundle';
 
@@ -51,51 +50,14 @@ if (!bundle) {
 }
 const luaFiles = bundle.files;
 
-/**
- * Helper function to map configuration settings to expected commands and Lua files.
- * @param configuration Target configuration
- * @returns The list of expected commands and Lua file paths
- */
-function mapSettingsToConfig(configuration: Configuration): string[] {
-    // Interpolate any command templates in BASE_COMMANDS
-    const interpolatedBaseCommands = interpolateCommands(
-        BASE_COMMANDS,
-        configuration
-    );
-
-    const mapped: string[] = [
-        ...interpolatedBaseCommands,
-        ...BASE_TWEAKS.tweakdefs,
-        ...BASE_TWEAKS.tweakunits,
+/** Every command and Lua file the settings map to, which the generator must emit */
+function expectedOutputs(configuration: Configuration): string[] {
+    const { commands, tweakdefs, tweakunits } = getMappedData(configuration);
+    return [
+        ...interpolateCommands(commands, configuration),
+        ...tweakdefs,
+        ...tweakunits,
     ];
-
-    // Include always-enabled base tweaks
-
-    for (const configKey in configuration) {
-        const configValue = configuration[configKey as keyof Configuration];
-        const mapping = CONFIGURATION_MAPPING[configKey as keyof Configuration];
-        if (mapping.appliesWhen?.(configuration) === false) continue;
-        const tweakValue = mapping.values[
-            `${configValue}` as keyof typeof mapping.values
-        ] as TweakValue | undefined;
-
-        if (!tweakValue) continue;
-
-        // Process commands
-        const commands = tweakValue.command;
-        if (commands && commands.length > 0) {
-            mapped.push(...commands);
-        }
-
-        // Process Lua files (tweakdefs and tweakunits)
-        for (const paths of [tweakValue.tweakdefs, tweakValue.tweakunits]) {
-            if (paths && paths.length > 0) {
-                mapped.push(...paths);
-            }
-        }
-    }
-
-    return mapped;
 }
 
 /**
@@ -262,7 +224,7 @@ describe('Command generation', () => {
         validatePriorityOrder(tweakdefsSources);
         validatePriorityOrder(tweakunitsSources);
 
-        const expectedTweaks = mapSettingsToConfig(config);
+        const expectedTweaks = expectedOutputs(config);
         for (const expectedTweak of expectedTweaks) {
             expect(tweaks).toContain(expectedTweak);
         }
@@ -855,7 +817,7 @@ describe('Command size validation', () => {
 describe('Preset replacement tweaks', () => {
     test('dynamically filters out replaced built-in files based on active configuration', () => {
         // 1. Get active paths for DEFAULT_CONFIGURATION
-        const activePaths = mapSettingsToConfig(DEFAULT_CONFIGURATION)
+        const activePaths = expectedOutputs(DEFAULT_CONFIGURATION)
             .map((p) => cleanLuaPath(p))
             .filter((p) => p.endsWith('.lua'));
 
