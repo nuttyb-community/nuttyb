@@ -18,11 +18,11 @@ import { IconFileImport } from '@tabler/icons-react';
 
 import { useConfiguratorContext } from '@/components/contexts/configurator-context';
 import { usePresetsContext } from '@/components/contexts/presets-context';
-import { computeConfigDiff } from '@/lib/presets/config-diff';
 import { parsePresetsFile } from '@/lib/presets/preset-file';
+import { listPresetSettings } from '@/lib/presets/preset-settings';
 import type { Preset } from '@/lib/presets/registry';
 
-import { ConfigDiffTable } from './preset-details';
+import { SettingsTable } from './preset-details';
 import {
     getPathError,
     PresetTweakList,
@@ -68,7 +68,7 @@ const PresetForm: React.FC<PresetFormProps> = ({ preset, onClose }) => {
 
     const resetRef = useRef<() => void>(null);
 
-    const configDiff = computeConfigDiff(presetConfiguration);
+    const settings = listPresetSettings(presetConfiguration);
 
     const handleSave = () => {
         setTriedSave(true);
@@ -172,7 +172,7 @@ const PresetForm: React.FC<PresetFormProps> = ({ preset, onClose }) => {
                     <Text size='sm'>
                         {SETTINGS_SOURCE_TEXT[settingsSource]}
                     </Text>
-                    <ConfigDiffTable overrides={configDiff} />
+                    <SettingsTable rows={settings} />
                 </Stack>
 
                 <PresetTweakList

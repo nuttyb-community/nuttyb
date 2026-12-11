@@ -19,7 +19,7 @@ function formatValue(config: Configuration, key: keyof Configuration): string {
     return String(value);
 }
 
-export interface ConfigDiff {
+export interface SettingRow {
     label: string;
     value: string;
 }
@@ -37,7 +37,7 @@ const MAIN_SETTINGS: readonly (keyof Configuration)[] = [
  * settings, then any other setting that differs from the defaults (the Normal
  * preset), labelled with the mapping descriptions.
  */
-export function computeConfigDiff(config: Configuration): ConfigDiff[] {
+export function listPresetSettings(config: Configuration): SettingRow[] {
     const changedKeys = changedSettings(config, DEFAULT_CONFIGURATION).filter(
         (key) => !MAIN_SETTINGS.includes(key)
     );

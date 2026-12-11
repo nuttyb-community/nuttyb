@@ -2,13 +2,14 @@ import type React from 'react';
 
 import { List, Stack, Table, Text } from '@mantine/core';
 
-import { type ConfigDiff, computeConfigDiff } from '@/lib/presets/config-diff';
+import {
+    listPresetSettings,
+    type SettingRow,
+} from '@/lib/presets/preset-settings';
 import type { Preset } from '@/lib/presets/registry';
 
-/** Two-column table of setting overrides: label left, value right. */
-export const ConfigDiffTable: React.FC<{ overrides: ConfigDiff[] }> = ({
-    overrides,
-}) => (
+/** Two-column table of a preset's settings: label left, value right. */
+export const SettingsTable: React.FC<{ rows: SettingRow[] }> = ({ rows }) => (
     <Table
         fz='sm'
         verticalSpacing={4}
@@ -16,13 +17,13 @@ export const ConfigDiffTable: React.FC<{ overrides: ConfigDiff[] }> = ({
         withRowBorders={false}
     >
         <Table.Tbody>
-            {overrides.map((o) => (
-                <Table.Tr key={o.label}>
+            {rows.map((row) => (
+                <Table.Tr key={row.label}>
                     {/* Labels stay on one line; long values, like the waves, wrap */}
                     <Table.Td
                         style={{ whiteSpace: 'nowrap', verticalAlign: 'top' }}
                     >
-                        {o.label}
+                        {row.label}
                     </Table.Td>
                     <Table.Td
                         ta='right'
@@ -30,7 +31,7 @@ export const ConfigDiffTable: React.FC<{ overrides: ConfigDiff[] }> = ({
                         pl='md'
                         style={{ verticalAlign: 'top' }}
                     >
-                        {o.value}
+                        {row.value}
                     </Table.Td>
                 </Table.Tr>
             ))}
@@ -40,7 +41,7 @@ export const ConfigDiffTable: React.FC<{ overrides: ConfigDiff[] }> = ({
 
 /** What a preset sets: name, description, main and changed settings, tweaks. */
 export const PresetDetails: React.FC<{ preset: Preset }> = ({ preset }) => {
-    const overrides = computeConfigDiff(preset.configuration);
+    const settings = listPresetSettings(preset.configuration);
 
     return (
         <Stack gap='md'>
@@ -54,7 +55,7 @@ export const PresetDetails: React.FC<{ preset: Preset }> = ({ preset }) => {
                 <Text size='sm' fw={700}>
                     Settings
                 </Text>
-                <ConfigDiffTable overrides={overrides} />
+                <SettingsTable rows={settings} />
             </Stack>
             {preset.presetTweaks.length > 0 && (
                 <Stack gap='xs'>

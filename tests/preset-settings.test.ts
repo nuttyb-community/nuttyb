@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 
 import { DEFAULT_CONFIGURATION } from '@/lib/command-generator/data/configuration';
-import { computeConfigDiff } from '@/lib/presets/config-diff';
+import { listPresetSettings } from '@/lib/presets/preset-settings';
 
 const MAIN_SETTINGS = [
     { label: 'Raptor queen count', value: '12' },
@@ -10,15 +10,15 @@ const MAIN_SETTINGS = [
     { label: 'Waves', value: 'Apex v2 tentacles' },
 ];
 
-test('computeConfigDiff always lists the main settings first', () => {
+test('listPresetSettings always lists the main settings first', () => {
     // The defaults are the Normal preset, which then shows the same rows as
     // any other preset
-    expect(computeConfigDiff(DEFAULT_CONFIGURATION)).toEqual(MAIN_SETTINGS);
+    expect(listPresetSettings(DEFAULT_CONFIGURATION)).toEqual(MAIN_SETTINGS);
 });
 
-test('computeConfigDiff then lists the other changed settings, labelled', () => {
+test('listPresetSettings then lists the other changed settings, labelled', () => {
     expect(
-        computeConfigDiff({
+        listPresetSettings({
             ...DEFAULT_CONFIGURATION,
             queenCount: 6,
             waves: [],
