@@ -32,3 +32,16 @@ test('listPresetSettings then lists the other changed settings, labelled', () =>
         { label: 'Mega Nuke', value: 'Enabled' },
     ]);
 });
+
+test('listPresetSettings leaves out the settings that do not apply', () => {
+    // T4 eco ticked on classic eco, then evolving eco chosen
+    const labels = listPresetSettings({
+        ...DEFAULT_CONFIGURATION,
+        isT4Eco: true,
+        ecoStyle: 'Evolving',
+        ecoMaxTier: 6,
+    }).map(({ label }) => label);
+
+    expect(labels).toContain('Evolving eco max tier');
+    expect(labels).not.toContain('T4 eco');
+});

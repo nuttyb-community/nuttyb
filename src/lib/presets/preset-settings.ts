@@ -35,11 +35,14 @@ const MAIN_SETTINGS: readonly (keyof Configuration)[] = [
 /**
  * A preset's settings as the preset popover and form list them: the main
  * settings, then any other setting that differs from the defaults (the Normal
- * preset), labelled with the mapping descriptions.
+ * preset), labelled with the mapping descriptions. A setting that doesn't
+ * apply, like T4 eco with evolving eco, is left out.
  */
 export function listPresetSettings(config: Configuration): SettingRow[] {
     const changedKeys = changedSettings(config, DEFAULT_CONFIGURATION).filter(
-        (key) => !MAIN_SETTINGS.includes(key)
+        (key) =>
+            !MAIN_SETTINGS.includes(key) &&
+            CONFIGURATION_MAPPING[key].appliesWhen?.(config) !== false
     );
     return [...MAIN_SETTINGS, ...changedKeys].map((key) => ({
         label: CONFIGURATION_MAPPING[key].description,
