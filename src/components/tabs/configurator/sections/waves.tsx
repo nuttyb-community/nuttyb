@@ -98,25 +98,15 @@ interface WaveRowProps {
     lanes: WaveLane[];
     isOn: boolean;
     queenLeft: number;
-    onToggle: (id: WaveId, isOn: boolean) => void;
 }
 
-const WaveRow: React.FC<WaveRowProps> = ({
-    wave,
-    lanes,
-    isOn,
-    queenLeft,
-    onToggle,
-}) => (
+const WaveRow: React.FC<WaveRowProps> = ({ wave, lanes, isOn, queenLeft }) => (
     <Grid rowGap={4} columnGap='md' align='center' py='xs'>
         <Grid.Col span={{ base: 12, sm: 5 }}>
             <Checkbox
+                value={wave.id}
                 label={wave.name}
                 description={wave.description}
-                checked={isOn}
-                onChange={(event) =>
-                    onToggle(wave.id, event.currentTarget.checked)
-                }
             />
         </Grid.Col>
         <Grid.Col span={{ base: 12, sm: 7 }}>
@@ -135,8 +125,6 @@ export const WavesSection: React.FC = () => {
             'waves',
             WAVE_IDS.filter((id) => ids.includes(id))
         );
-    const toggleWave = (id: WaveId, isOn: boolean) =>
-        setWaves(isOn ? [...waves, id] : waves.filter((wave) => wave !== id));
 
     return (
         <Stack gap='md'>
@@ -181,7 +169,11 @@ export const WavesSection: React.FC = () => {
                 A higher income raises anger faster, so they hatch at a higher
                 anger. Destroying hives makes them hatch sooner.
             </Text>
-            <Stack gap={0}>
+            {/* The group checks each row's Checkbox by its value */}
+            <Checkbox.Group
+                value={[...waves]}
+                onChange={(ids) => setWaves(ids as WaveId[])}
+            >
                 <Grid rowGap={4} columnGap='md' align='flex-end'>
                     <Grid.Col span={{ base: 12, sm: 5 }}>
                         <Text size='xs' c='dimmed'>
@@ -222,11 +214,10 @@ export const WavesSection: React.FC = () => {
                             lanes={lanes}
                             isOn={waves.includes(wave.id)}
                             queenLeft={timeline.queenLeft}
-                            onToggle={toggleWave}
                         />
                     </Box>
                 ))}
-            </Stack>
+            </Checkbox.Group>
         </Stack>
     );
 };
