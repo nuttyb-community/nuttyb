@@ -128,47 +128,50 @@ export const WavesSection: React.FC = () => {
 
     return (
         <Stack gap='md'>
-            <Group justify='space-between' align='flex-end'>
-                <Stack gap={0}>
-                    <Title order={2}>Waves</Title>
-                    <Text size='sm' c='dimmed'>
-                        {waves.length} of {WAVES.length} selected
-                    </Text>
-                </Stack>
-                <Group gap='xs'>
-                    <Tooltip label='Selects only the five waves of the former Mini Bosses challenge'>
+            <Stack gap='xs'>
+                <Group justify='space-between' align='flex-end'>
+                    <Stack gap={0}>
+                        <Title order={2}>Waves</Title>
+                        <Text size='sm' c='dimmed'>
+                            {waves.length} of {WAVES.length} selected
+                        </Text>
+                    </Stack>
+                    <Group gap='xs'>
+                        <Tooltip label='Selects only the five waves of the former Mini Bosses challenge'>
+                            <Button
+                                variant='subtle'
+                                color='gray'
+                                onClick={() => setWaves(MINI_BOSSES_WAVES)}
+                            >
+                                Mini Bosses
+                            </Button>
+                        </Tooltip>
                         <Button
                             variant='subtle'
                             color='gray'
-                            onClick={() => setWaves(MINI_BOSSES_WAVES)}
+                            onClick={() => setWaves(WAVE_IDS)}
                         >
-                            Mini Bosses
+                            All
                         </Button>
-                    </Tooltip>
-                    <Button
-                        variant='subtle'
-                        color='gray'
-                        onClick={() => setWaves(WAVE_IDS)}
-                    >
-                        All
-                    </Button>
-                    <Button
-                        variant='subtle'
-                        color='gray'
-                        onClick={() => setWaves([])}
-                    >
-                        None
-                    </Button>
+                        <Button
+                            variant='subtle'
+                            color='gray'
+                            onClick={() => setWaves([])}
+                        >
+                            None
+                        </Button>
+                    </Group>
                 </Group>
-            </Group>
-            <Text size='sm' c='dimmed'>
-                A wave spawns only while raptor anger is in its range. Some
-                ranges move with your Start, income and queen settings. A solid
-                bar lasts to the end of the game; a striped bar ends, at the
-                anger shown below it. The blue line marks when the queens hatch.
-                A higher income raises anger faster, so they hatch at a higher
-                anger. Destroying hives makes them hatch sooner.
-            </Text>
+                <Text size='sm' c='dimmed'>
+                    A wave spawns only while raptor anger is in its range. Some
+                    ranges move with your Start, income and queen settings. A
+                    solid bar lasts to the end of the game; a striped bar ends,
+                    at the anger shown below it. The blue line marks when the
+                    queens hatch. A higher income raises anger faster, so they
+                    hatch at a higher anger. Destroying hives makes them hatch
+                    sooner.
+                </Text>
+            </Stack>
             {/* The group checks each row's Checkbox by its value */}
             <Checkbox.Group
                 value={[...waves]}
