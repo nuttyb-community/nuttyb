@@ -1,28 +1,4 @@
 /**
- * Extra waves: one Lua file each in lua/waves/, listed by when they start.
- */
-export const WAVE_IDS = [
-    'hive-assault-basic',
-    'land-swarmer-t3',
-    'air-scout-t2',
-    'land-assault-raptor',
-    'evolved-motort4',
-    'hive-assault-heavy',
-    'matrona',
-    'apex-tentacles-v2',
-    'mini-queen',
-    'arm-com-boss',
-    'queen-degenerative',
-    'hive-assault-superheavy',
-    'consort',
-    'air-kamikaze-t2',
-    'matriarchs',
-    'doombringer',
-] as const;
-
-export type WaveId = (typeof WAVE_IDS)[number];
-
-/**
  * An anger value as a wave file sets it: a number is fixed; `{ q }` is
  * queen-timed and stretches with `raptor_queentimemult` (`minus` is taken off
  * after stretching); `'doom'` is the Doombringer's own formula.
@@ -36,14 +12,15 @@ export interface WaveWindow {
     to?: WaveBound;
 }
 
-export interface Wave {
-    id: WaveId;
+interface WaveDefinition {
+    id: string;
     name: string;
     description: string;
     windows: readonly WaveWindow[];
 }
 
-export const WAVES: readonly Wave[] = [
+/** Extra waves: one Lua file each in lua/waves/, listed by when they start */
+const WAVE_DEFINITIONS = [
     {
         id: 'hive-assault-basic',
         name: 'Hive assault',
@@ -162,44 +139,33 @@ export const WAVES: readonly Wave[] = [
             'Backs up the queens late in the game; comes sooner with fewer queens',
         windows: [{ from: 'doom' }],
     },
-];
+] as const satisfies readonly WaveDefinition[];
+
+export type WaveId = (typeof WAVE_DEFINITIONS)[number]['id'];
+
+export interface Wave extends WaveDefinition {
+    id: WaveId;
+}
+
+export const WAVES: readonly Wave[] = WAVE_DEFINITIONS;
+
+export const WAVE_IDS: readonly WaveId[] = WAVES.map((wave) => wave.id);
 
 /** The Lua file that adds a wave */
 export function getWaveFile(id: WaveId): string {
     return `lua/waves/${id}.lua`;
 }
 
-/** Puts waves in the order WAVE_IDS lists them, once each */
-function sortWaves(ids: readonly WaveId[]): WaveId[] {
-    return WAVE_IDS.filter((id) => ids.includes(id));
+/** The known waves among some values, once each, in the order WAVE_IDS lists them */
+export function toWaveIds(values: readonly unknown[]): WaveId[] {
+    return WAVE_IDS.filter((id) => values.includes(id));
 }
 
 /** The five waves of the original Mini Bosses challenge */
-export const MINI_BOSSES_WAVES: readonly WaveId[] = sortWaves([
+export const MINI_BOSSES_WAVES: readonly WaveId[] = toWaveIds([
     'land-assault-raptor',
     'matrona',
     'mini-queen',
     'consort',
     'doombringer',
 ]);
-
-/**
- * The waves each option of the former Challenges setting turned on, so
- * configurations saved with it keep their waves.
- */
-export const CHALLENGE_WAVES: Readonly<Record<string, readonly WaveId[]>> = {
-    None: [],
-    'Mini Bosses': MINI_BOSSES_WAVES,
-    'Mini Bosses Extended': sortWaves([...MINI_BOSSES_WAVES, 'arm-com-boss']),
-    'Experimental Wave Challenge': sortWaves([
-        'hive-assault-basic',
-        'land-swarmer-t3',
-        'air-scout-t2',
-        'evolved-motort4',
-        'hive-assault-heavy',
-        'hive-assault-superheavy',
-        'air-kamikaze-t2',
-        'matriarchs',
-        'queen-degenerative',
-    ]),
-};

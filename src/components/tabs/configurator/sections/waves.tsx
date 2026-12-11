@@ -20,10 +20,10 @@ import {
 import { useConfiguratorContext } from '@/components/contexts/configurator-context';
 import {
     MINI_BOSSES_WAVES,
+    toWaveIds,
     WAVE_IDS,
     WAVES,
     type Wave,
-    type WaveId,
 } from '@/lib/command-generator/data/waves';
 import { buildWaveTimeline, type WaveLane } from '@/lib/waves/schedule';
 
@@ -121,11 +121,8 @@ export const WavesSection: React.FC = () => {
     const { waves } = configuration;
     const timeline = buildWaveTimeline(configuration);
 
-    const setWaves = (ids: readonly WaveId[]) =>
-        setProperty(
-            'waves',
-            WAVE_IDS.filter((id) => ids.includes(id))
-        );
+    const setWaves = (ids: readonly string[]) =>
+        setProperty('waves', toWaveIds(ids));
 
     return (
         <Stack gap='md'>
@@ -180,7 +177,7 @@ export const WavesSection: React.FC = () => {
                 // Inline, the empty label would still take a line of height
                 labelProps={{ style: { display: 'block' } }}
                 value={[...waves]}
-                onChange={(ids) => setWaves(ids as WaveId[])}
+                onChange={setWaves}
             >
                 <Grid rowGap={4} columnGap='md' align='flex-end'>
                     <Grid.Col span={{ base: 12, sm: 5 }}>

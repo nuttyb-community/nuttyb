@@ -31,7 +31,6 @@ import {
 import {
     getWaveFile,
     WAVE_IDS,
-    WAVES,
     type WaveId,
 } from '@/lib/command-generator/data/waves';
 import { type LuaSource, packLuaSources } from '@/lib/command-generator/packer';
@@ -410,7 +409,6 @@ describe('Extra waves', () => {
 
     test('each have a file in the bundle', () => {
         const paths = new Set(luaFiles.map((file) => file.path));
-        expect(WAVES.map((wave) => wave.id)).toEqual([...WAVE_IDS]);
         for (const id of WAVE_IDS) {
             expect(paths.has(getWaveFile(id))).toBe(true);
         }

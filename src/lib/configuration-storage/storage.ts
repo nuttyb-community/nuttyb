@@ -8,7 +8,11 @@ import {
     MAPS,
     START_OPTIONS,
 } from '@/lib/command-generator/data/configuration';
-import { CHALLENGE_WAVES, WAVE_IDS } from '@/lib/command-generator/data/waves';
+import {
+    MINI_BOSSES_WAVES,
+    toWaveIds,
+    type WaveId,
+} from '@/lib/command-generator/data/waves';
 
 /** Enum fields mapped to their allowed value sets, for sanitization. */
 const ENUM_FIELDS: {
@@ -26,6 +30,27 @@ const ENUM_FIELDS: {
     ecoStyle: ECO_STYLES,
     effectsReduction: EFFECTS_REDUCTION_LEVELS,
     ecoMaxTier: ECO_MAX_TIERS,
+};
+
+/**
+ * The waves each option of the former Challenges setting turned on, so
+ * configurations saved with it keep their waves.
+ */
+const CHALLENGE_WAVES: Readonly<Record<string, readonly WaveId[]>> = {
+    None: [],
+    'Mini Bosses': MINI_BOSSES_WAVES,
+    'Mini Bosses Extended': toWaveIds([...MINI_BOSSES_WAVES, 'arm-com-boss']),
+    'Experimental Wave Challenge': toWaveIds([
+        'hive-assault-basic',
+        'land-swarmer-t3',
+        'air-scout-t2',
+        'evolved-motort4',
+        'hive-assault-heavy',
+        'hive-assault-superheavy',
+        'air-kamikaze-t2',
+        'matriarchs',
+        'queen-degenerative',
+    ]),
 };
 
 /**
@@ -88,7 +113,7 @@ export function sanitizeConfiguration(partial: unknown): Configuration {
 
         if (key === 'waves') {
             if (Array.isArray(value)) {
-                result.waves = WAVE_IDS.filter((id) => value.includes(id));
+                result.waves = toWaveIds(value);
             }
             continue;
         }
