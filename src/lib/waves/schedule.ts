@@ -36,20 +36,21 @@ function queenAnger(anger: number, queenTimeMult: number): number {
     return Math.floor(70 + (anger - 70) * queenStretch(queenTimeMult));
 }
 
-/** A number a list of lobby commands sets, e.g. `!startmetal 10000` */
+/**
+ * A number a list of lobby commands sets, e.g. `!startmetal 10000`. Throws
+ * when none does: the timeline must not guess when a command changes.
+ */
 function getCommandNumber(
     commands: readonly string[] | undefined,
     option: string
-): number | undefined {
+): number {
     for (const line of commands ?? []) {
         const words = line.replace(/^!/, '').split(' ');
         if (words[0]?.toLowerCase() === 'bset') words.shift();
-        if (words[0] === option) {
-            const value = Number(words[1]);
-            return Number.isFinite(value) ? value : undefined;
-        }
+        const value = Number(words[1]);
+        if (words[0] === option && Number.isFinite(value)) return value;
     }
-    return undefined;
+    throw new Error(`No lobby command sets a number for ${option}`);
 }
 
 const getStartNumber = (start: StartOption, option: string) =>
@@ -60,7 +61,7 @@ const getStartNumber = (start: StartOption, option: string) =>
 
 /** The queen time multiplier a start option sets in the lobby */
 export function getQueenTimeMult(start: StartOption): number {
-    return getStartNumber(start, 'raptor_queentimemult') ?? 1.3;
+    return getStartNumber(start, 'raptor_queentimemult');
 }
 
 /** Epic difficulty's grace period and queen time, in seconds (raptor_spawn_defs.lua) */
@@ -76,15 +77,14 @@ const MAX_ANGER = 999;
  * settings and the income multiplier, as raptor_spawner_defense.lua applies it.
  */
 function getAngerEconomyFactor(incomeMult: number): number {
-    const base = (option: string, fallback: number) =>
-        getCommandNumber(BASE_COMMANDS, option) ?? fallback;
+    const base = (option: string) => getCommandNumber(BASE_COMMANDS, option);
     const startResource = (option: string) =>
-        ((base(option, 1000) - 1000) / 9000 + 1) * 0.1 + 0.9;
+        ((base(option) - 1000) / 9000 + 1) * 0.1 + 0.9;
     const economy =
         incomeMult *
-        (0.67 + base('multiplier_metalextraction', 1) * 0.33) *
-        (0.67 + base('multiplier_energyconversion', 1) * 0.33) *
-        (0.67 + base('multiplier_energyproduction', 1) * 0.33) *
+        (0.67 + base('multiplier_metalextraction') * 0.33) *
+        (0.67 + base('multiplier_energyconversion') * 0.33) *
+        (0.67 + base('multiplier_energyproduction') * 0.33) *
         startResource('startmetal') *
         startResource('startenergy');
     const economyScale = Math.min(5, economy * 0.33 + 0.67);
@@ -101,7 +101,7 @@ export function getQueenArrivalAnger({
     incomeMult,
 }: Pick<ScheduleSettings, 'start' | 'incomeMult'>): number {
     const queenTimeMult = getQueenTimeMult(start);
-    const graceMult = getStartNumber(start, 'raptor_graceperiodmult') ?? 1;
+    const graceMult = getStartNumber(start, 'raptor_graceperiodmult');
     const grace = EPIC_GRACE_SECONDS * graceMult;
     const queenTime = EPIC_QUEEN_SECONDS * queenTimeMult + grace;
     // Queen hatch rounds up, so it reaches 100% once 99% of the time has

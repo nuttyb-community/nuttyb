@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 
+import { START_OPTIONS } from '@/lib/command-generator/data/configuration';
 import { BASE_COMMANDS } from '@/lib/command-generator/data/configuration-mapping';
 import { WAVES, type WaveId } from '@/lib/command-generator/data/waves';
 import {
@@ -28,6 +29,14 @@ const NO_RUSH: ScheduleSettings = {
 };
 
 describe('Wave schedule', () => {
+    test('every start option sets the numbers the timeline reads', () => {
+        for (const start of START_OPTIONS) {
+            expect(() =>
+                buildWaveTimeline({ ...NO_RUSH, start })
+            ).not.toThrow();
+        }
+    });
+
     test('reads the queen time from the start option', () => {
         expect(getQueenTimeMult('No rush')).toBe(1.3);
         expect(getQueenTimeMult('Zero grace')).toBe(1.4);
