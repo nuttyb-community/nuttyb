@@ -33,7 +33,8 @@ export const PresetFileButtons: React.FC<{
         const texts = await Promise.all(
             files.map(async (file) => ({
                 name: file.name,
-                text: await file.text(),
+                // A file that cannot be read is reported as damaged
+                text: await file.text().catch(() => ''),
             }))
         );
         const { presets, summary } = importPresetFiles(

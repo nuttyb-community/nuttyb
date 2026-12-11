@@ -98,7 +98,8 @@ const PresetForm: React.FC<PresetFormProps> = ({ preset, onClose }) => {
         resetRef.current?.();
         if (!file) return;
 
-        const result = parsePresetsFile(await file.text());
+        // A file that cannot be read is reported as damaged
+        const result = parsePresetsFile(await file.text().catch(() => ''));
         if ('error' in result) {
             setImportError(result.error);
             return;

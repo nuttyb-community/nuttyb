@@ -205,6 +205,10 @@ describe('Preset files', () => {
         expect(parsePresetsFile('{')).toEqual({
             error: 'The file is damaged or not a preset file.',
         });
+        // What the import buttons pass for a file they cannot read
+        expect(parsePresetsFile('')).toEqual({
+            error: 'The file is damaged or not a preset file.',
+        });
         expect(parsePresetsFile('{"presets": []}')).toEqual({
             error: 'The file has no presets.',
         });
