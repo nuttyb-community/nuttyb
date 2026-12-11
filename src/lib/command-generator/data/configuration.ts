@@ -104,7 +104,25 @@ export const DEFAULT_CONFIGURATION: Configuration = {
     ecoMaxTier: 4,
 };
 
-interface NumberRange {
+/** The values each choice setting allows */
+export const ENUM_SETTINGS: {
+    [K in
+        | 'gameMap'
+        | 'start'
+        | 'enabledMilitaryTiers'
+        | 'ecoStyle'
+        | 'effectsReduction'
+        | 'ecoMaxTier']: readonly Configuration[K][];
+} = {
+    gameMap: MAPS,
+    start: START_OPTIONS,
+    enabledMilitaryTiers: ENABLED_MILITARY_TIERS,
+    ecoStyle: ECO_STYLES,
+    effectsReduction: EFFECTS_REDUCTION_LEVELS,
+    ecoMaxTier: ECO_MAX_TIERS,
+};
+
+export interface NumberRange {
     min: number;
     max: number;
     /** Whole numbers only */

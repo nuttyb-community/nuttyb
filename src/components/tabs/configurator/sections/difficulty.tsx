@@ -20,7 +20,7 @@ export const DifficultySection: React.FC = () => {
                     label={
                         <LabelWithTooltip
                             label='Queen count'
-                            tooltip='Number of raptor queens (1 - 100)'
+                            tooltip={`Number of raptor queens (${queenCount.min} - ${queenCount.max})`}
                         />
                     }
                     {...queenCount}
@@ -33,7 +33,7 @@ export const DifficultySection: React.FC = () => {
                         label={
                             <LabelWithTooltip
                                 label='Queen HP multiplier'
-                                tooltip='Health of raptor queens (0.1 - 10)'
+                                tooltip={`Health of raptor queens (${queenHpMult.min} - ${queenHpMult.max})`}
                             />
                         }
                         {...queenHpMult}
@@ -46,7 +46,7 @@ export const DifficultySection: React.FC = () => {
                         label={
                             <LabelWithTooltip
                                 label='Raptor HP multiplier'
-                                tooltip='Health of regular raptors (0.1 - 10)'
+                                tooltip={`Health of regular raptors (${raptorHpMult.min} - ${raptorHpMult.max})`}
                             />
                         }
                         {...raptorHpMult}

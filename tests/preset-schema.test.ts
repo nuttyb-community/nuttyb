@@ -6,13 +6,9 @@ import Ajv from 'ajv';
 
 import {
     DEFAULT_CONFIGURATION,
-    ECO_MAX_TIERS,
-    ECO_STYLES,
-    EFFECTS_REDUCTION_LEVELS,
-    ENABLED_MILITARY_TIERS,
-    MAPS,
+    ENUM_SETTINGS,
     NUMBER_RANGES,
-    START_OPTIONS,
+    type NumberRange,
 } from '@/lib/command-generator/data/configuration';
 import { LUA_PRIORITIES } from '@/lib/command-generator/data/configuration-mapping';
 import { WAVE_IDS } from '@/lib/command-generator/data/waves';
@@ -49,21 +45,19 @@ test('preset schema matches Configuration and tweak types', () => {
         Object.keys(DEFAULT_CONFIGURATION).toSorted()
     );
     expect(config.waves.items.enum).toEqual([...WAVE_IDS]);
-    expect(config.gameMap.enum).toEqual([...MAPS]);
-    expect(config.start.enum).toEqual([...START_OPTIONS]);
-    expect(config.enabledMilitaryTiers.enum).toEqual([
-        ...ENABLED_MILITARY_TIERS,
-    ]);
-    expect(config.ecoStyle.enum).toEqual([...ECO_STYLES]);
-    expect(config.ecoMaxTier.enum).toEqual([...ECO_MAX_TIERS]);
-    expect(config.effectsReduction.enum).toEqual([...EFFECTS_REDUCTION_LEVELS]);
+    const schemaEnum = (key: string) =>
+        (config as Record<string, { enum?: unknown }>)[key].enum;
+    for (const [key, values] of Object.entries(ENUM_SETTINGS)) {
+        expect([key, schemaEnum(key)]).toEqual([key, [...values]]);
+    }
     expect(schema.properties.presetTweaks.items.properties.type.enum).toEqual([
         ...LUA_TWEAK_TYPES,
     ]);
     for (const [key, range] of Object.entries(NUMBER_RANGES)) {
+        const { integer }: NumberRange = range;
         expect({ key, ...config[key as keyof typeof config] }).toEqual({
             key,
-            type: 'integer' in range ? 'integer' : 'number',
+            type: integer ? 'integer' : 'number',
             minimum: range.min,
             maximum: range.max,
         });

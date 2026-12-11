@@ -3,13 +3,14 @@ import {
     clampSetting,
     DEFAULT_CONFIGURATION,
     NUMBER_RANGES,
+    type NumberRange,
     type NumberSetting,
 } from '@/lib/command-generator/data/configuration';
 
 /** Value, clamping onChange and range for a number setting's NumberInput. */
 export function useNumberSetting(field: NumberSetting) {
     const { configuration, setProperty } = useConfiguratorContext();
-    const { min, max } = NUMBER_RANGES[field];
+    const { min, max, integer }: NumberRange = NUMBER_RANGES[field];
 
     return {
         value: configuration[field],
@@ -25,6 +26,6 @@ export function useNumberSetting(field: NumberSetting) {
         },
         min,
         max,
-        allowDecimal: !('integer' in NUMBER_RANGES[field]),
+        allowDecimal: !integer,
     };
 }

@@ -2,38 +2,15 @@ import {
     type Configuration,
     clampSetting,
     DEFAULT_CONFIGURATION,
-    ECO_MAX_TIERS,
-    ECO_STYLES,
-    EFFECTS_REDUCTION_LEVELS,
-    ENABLED_MILITARY_TIERS,
-    MAPS,
+    ENUM_SETTINGS,
     NUMBER_RANGES,
     type NumberSetting,
-    START_OPTIONS,
 } from '@/lib/command-generator/data/configuration';
 import {
     MINI_BOSSES_WAVES,
     toWaveIds,
     type WaveId,
 } from '@/lib/command-generator/data/waves';
-
-/** Enum fields mapped to their allowed value sets, for sanitization. */
-const ENUM_FIELDS: {
-    [K in
-        | 'gameMap'
-        | 'start'
-        | 'enabledMilitaryTiers'
-        | 'ecoStyle'
-        | 'effectsReduction'
-        | 'ecoMaxTier']: readonly Configuration[K][];
-} = {
-    gameMap: MAPS,
-    start: START_OPTIONS,
-    enabledMilitaryTiers: ENABLED_MILITARY_TIERS,
-    ecoStyle: ECO_STYLES,
-    effectsReduction: EFFECTS_REDUCTION_LEVELS,
-    ecoMaxTier: ECO_MAX_TIERS,
-};
 
 /**
  * The waves each option of the former Challenges setting turned on, so
@@ -121,8 +98,9 @@ export function sanitizeConfiguration(partial: unknown): Configuration {
             continue;
         }
 
-        if (key in ENUM_FIELDS) {
-            const allowedValues = ENUM_FIELDS[key as keyof typeof ENUM_FIELDS];
+        if (key in ENUM_SETTINGS) {
+            const allowedValues =
+                ENUM_SETTINGS[key as keyof typeof ENUM_SETTINGS];
             if ((allowedValues as readonly unknown[]).includes(value)) {
                 (result as unknown as Record<string, unknown>)[key] = value;
             }

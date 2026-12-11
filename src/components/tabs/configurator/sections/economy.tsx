@@ -89,7 +89,7 @@ export const EconomySection: React.FC = () => {
                         label={
                             <LabelWithTooltip
                                 label='Resource income multiplier'
-                                tooltip='Affects both energy and metal production (0.1 - 10)'
+                                tooltip={`Affects both energy and metal production (${incomeMult.min} - ${incomeMult.max})`}
                             />
                         }
                         {...incomeMult}
@@ -101,7 +101,7 @@ export const EconomySection: React.FC = () => {
                         label={
                             <LabelWithTooltip
                                 label='Build power multiplier'
-                                tooltip='Affects build power (0.1 - 10). Suggest matching the resource income multiplier for balance.'
+                                tooltip={`Affects build power (${buildPowerMult.min} - ${buildPowerMult.max}). Suggest matching the resource income multiplier for balance.`}
                             />
                         }
                         {...buildPowerMult}
@@ -115,7 +115,7 @@ export const EconomySection: React.FC = () => {
                         label={
                             <LabelWithTooltip
                                 label='Build distance multiplier'
-                                tooltip='Defines how far you can build compared to vanilla BAR (0.5 - 10)'
+                                tooltip={`Defines how far you can build compared to vanilla BAR (${buildDistMult.min} - ${buildDistMult.max})`}
                             />
                         }
                         {...buildDistMult}
@@ -127,7 +127,7 @@ export const EconomySection: React.FC = () => {
                         label={
                             <LabelWithTooltip
                                 label='T3 aide cap'
-                                tooltip='How many ground and air T3 aides each player can have (1 - 100)'
+                                tooltip={`How many ground and air T3 aides each player can have (${t3AideCap.min} - ${t3AideCap.max})`}
                             />
                         }
                         {...t3AideCap}

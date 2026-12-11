@@ -15,6 +15,7 @@ import { getMappedData } from '@/lib/command-generator/configuration/mapper';
 import {
     type Configuration,
     DEFAULT_CONFIGURATION,
+    NUMBER_RANGES,
     START_OPTIONS,
 } from '@/lib/command-generator/data/configuration';
 import {
@@ -276,9 +277,9 @@ const rangeCases: [string, Configuration][] = START_OPTIONS.flatMap(
             {
                 ...DEFAULT_CONFIGURATION,
                 start,
-                incomeMult: 0.1,
-                queenCount: 1,
-                queenHpMult: 0.1,
+                incomeMult: NUMBER_RANGES.incomeMult.min,
+                queenCount: NUMBER_RANGES.queenCount.min,
+                queenHpMult: NUMBER_RANGES.queenHpMult.min,
             },
         ],
         [
@@ -296,9 +297,9 @@ const rangeCases: [string, Configuration][] = START_OPTIONS.flatMap(
             {
                 ...DEFAULT_CONFIGURATION,
                 start,
-                incomeMult: 10,
-                queenCount: 100,
-                queenHpMult: 10,
+                incomeMult: NUMBER_RANGES.incomeMult.max,
+                queenCount: NUMBER_RANGES.queenCount.max,
+                queenHpMult: NUMBER_RANGES.queenHpMult.max,
             },
         ],
     ]
