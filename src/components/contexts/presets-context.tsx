@@ -24,7 +24,7 @@ import {
     ACTIVE_PRESET_ID_STORAGE_KEY,
     LOCAL_PRESETS_STORAGE_KEY,
 } from '@/lib/configuration-storage/keys';
-import { parseSavedPreset } from '@/lib/presets/preset-file';
+import { parseSavedPresets } from '@/lib/presets/preset-file';
 import { type Preset, parseBuiltInPresets } from '@/lib/presets/registry';
 import { resolvePresetTweaks } from '@/lib/presets/resolver';
 import { isAllowedRemoteTweakUrl } from '@/lib/presets/tweak-url';
@@ -75,7 +75,7 @@ export function PresetsProvider({ children }: { children: React.ReactNode }) {
     const [localPresets, setLocalPresets] = useLocalStorage<Preset[]>(
         LOCAL_PRESETS_STORAGE_KEY,
         [],
-        { onLoad: (stored) => stored.map(parseSavedPreset) }
+        { onLoad: parseSavedPresets }
     );
 
     const builtInPresets = useMemo(

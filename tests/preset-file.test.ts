@@ -5,7 +5,7 @@ import { sanitizeConfiguration } from '@/lib/configuration-storage/storage';
 import {
     importPresetFiles,
     parsePresetsFile,
-    parseSavedPreset,
+    parseSavedPresets,
     serializePreset,
     serializePresets,
     toNewPresets,
@@ -253,7 +253,7 @@ describe('importPresetFiles', () => {
     });
 });
 
-describe('parseSavedPreset', () => {
+describe('parseSavedPresets', () => {
     test('updates old settings, drops scripts that cannot load, never built in', () => {
         const stored = {
             id: 'old',
@@ -271,9 +271,9 @@ describe('parseSavedPreset', () => {
                 { path: 'https://evil.example.com/x.lua' },
             ],
             isBuiltIn: true,
-        } as unknown as Preset;
+        };
 
-        const preset = parseSavedPreset(stored);
+        const [preset] = parseSavedPresets([stored]);
 
         expect(preset.configuration).toEqual(
             sanitizeConfiguration({ challenges: 'Mini Bosses' })
@@ -288,6 +288,25 @@ describe('parseSavedPreset', () => {
             },
         ]);
         expect(preset.isBuiltIn).toBe(false);
+    });
+
+    // Throwing would leave the list empty, and the next save would erase it
+    test('skips what it cannot read instead of throwing', () => {
+        const kept = { id: 'a', name: 'A', presetTweaks: 'not a list' };
+
+        expect(parseSavedPresets({ not: 'a list' })).toEqual([]);
+        expect(
+            parseSavedPresets([null, 'text', { name: 'No id' }, kept])
+        ).toEqual([
+            {
+                id: 'a',
+                name: 'A',
+                description: '',
+                configuration: DEFAULT_CONFIGURATION,
+                presetTweaks: [],
+                isBuiltIn: false,
+            },
+        ]);
     });
 });
 

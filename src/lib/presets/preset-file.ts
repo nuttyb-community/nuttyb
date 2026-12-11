@@ -127,22 +127,38 @@ export function parsePreset(
 }
 
 /**
- * A preset saved in the browser, as this version reads it. Settings saved by
- * an older version are converted, and scripts that could never load (no path,
+ * The presets saved in the browser, as this version reads them. Never throws:
+ * an error here would leave the list empty, and the next save would erase it.
+ * Entries without an id or name are dropped, settings saved by an older
+ * version are converted, and scripts that could never load (no path,
  * untrusted host) are dropped, so the rest of the preset still works.
  */
-export function parseSavedPreset(stored: Preset): Preset {
-    return {
-        ...stored,
-        configuration: sanitizeConfiguration(stored.configuration),
-        // Older versions could leave the tweaks out
-        presetTweaks: (stored.presetTweaks ?? []).flatMap((value) => {
-            const result = parseTweak(value);
-            return 'error' in result ? [] : [result.tweak];
-        }),
-        // Saved presets are never built-in, whatever the stored data says
-        isBuiltIn: false,
-    };
+export function parseSavedPresets(stored: unknown): Preset[] {
+    if (!Array.isArray(stored)) return [];
+    return stored.flatMap((value): Preset[] => {
+        if (!hasName(value) || typeof value.id !== 'string') return [];
+        return [
+            {
+                id: value.id,
+                name: value.name,
+                description:
+                    typeof value.description === 'string'
+                        ? value.description
+                        : '',
+                configuration: sanitizeConfiguration(value.configuration),
+                // Older versions could leave the tweaks out
+                presetTweaks: (Array.isArray(value.presetTweaks)
+                    ? value.presetTweaks
+                    : []
+                ).flatMap((tweakValue) => {
+                    const result = parseTweak(tweakValue);
+                    return 'error' in result ? [] : [result.tweak];
+                }),
+                // Saved presets are never built-in, whatever the stored data says
+                isBuiltIn: false,
+            },
+        ];
+    });
 }
 
 /**
