@@ -105,22 +105,14 @@ export const DEFAULT_CONFIGURATION: Configuration = {
 };
 
 /** The values each choice setting allows */
-export const ENUM_SETTINGS: {
-    [K in
-        | 'gameMap'
-        | 'start'
-        | 'enabledMilitaryTiers'
-        | 'ecoStyle'
-        | 'effectsReduction'
-        | 'ecoMaxTier']: readonly Configuration[K][];
-} = {
+export const ENUM_SETTINGS = {
     gameMap: MAPS,
     start: START_OPTIONS,
     enabledMilitaryTiers: ENABLED_MILITARY_TIERS,
     ecoStyle: ECO_STYLES,
     effectsReduction: EFFECTS_REDUCTION_LEVELS,
     ecoMaxTier: ECO_MAX_TIERS,
-};
+} satisfies { [K in keyof Configuration]?: readonly Configuration[K][] };
 
 export interface NumberRange {
     min: number;
