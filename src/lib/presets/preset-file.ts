@@ -41,6 +41,17 @@ export function serializePresets(presets: Preset[]): string {
     );
 }
 
+/** The name of the file a single preset exports to. */
+export function presetFileName(preset: Preset): string {
+    return `${preset.name.toLowerCase().replaceAll(/[^a-z0-9]/g, '_')}_preset.json`;
+}
+
+/** The name of the file all saved presets export to, dated by the user's day. */
+export function presetsFileName(date: Date): string {
+    // YYYY-MM-DD in local time; toISOString would give UTC's date
+    return `nuttyb_presets_${date.toLocaleDateString('en-CA')}.json`;
+}
+
 function isRecord(value: unknown): value is Record<string, unknown> {
     return typeof value === 'object' && value !== null && !Array.isArray(value);
 }

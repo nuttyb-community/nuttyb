@@ -11,6 +11,7 @@ import { downloadTextFile } from '@/lib/download';
 import {
     type ImportSummary,
     importPresetFiles,
+    presetsFileName,
     serializePresets,
 } from '@/lib/presets/preset-file';
 
@@ -44,14 +45,11 @@ export const PresetFileButtons: React.FC<{
         onImport(summary);
     };
 
-    const exportAll = () => {
-        // The user's own date, as YYYY-MM-DD (toISOString would give UTC's)
-        const date = new Date().toLocaleDateString('en-CA');
+    const exportAll = () =>
         downloadTextFile(
-            `nuttyb_presets_${date}.json`,
+            presetsFileName(new Date()),
             serializePresets(localPresets)
         );
-    };
 
     return (
         <>

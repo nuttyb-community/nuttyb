@@ -6,6 +6,8 @@ import {
     importPresetFiles,
     parsePresetsFile,
     parseSavedPresets,
+    presetFileName,
+    presetsFileName,
     serializePreset,
     serializePresets,
     toNewPresets,
@@ -73,6 +75,16 @@ const saved: Preset[] = [
 
 let nextId = 0;
 const createId = () => `new-${++nextId}`;
+
+test('export files are named after the preset, or dated by the local day', () => {
+    expect(presetFileName({ ...saved[0], name: 'My Preset #2' })).toBe(
+        'my_preset__2_preset.json'
+    );
+    // Late on 31 December stays that day, wherever UTC already is
+    expect(presetsFileName(new Date(2026, 11, 31, 23, 30))).toBe(
+        'nuttyb_presets_2026-12-31.json'
+    );
+});
 
 describe('Preset files', () => {
     test('all saved presets round-trip through one file', () => {
