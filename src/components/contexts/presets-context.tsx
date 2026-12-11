@@ -23,7 +23,10 @@ import {
     ACTIVE_PRESET_ID_STORAGE_KEY,
     LOCAL_PRESETS_STORAGE_KEY,
 } from '@/lib/configuration-storage/keys';
-import { parseSavedPresets } from '@/lib/presets/preset-file';
+import {
+    type ParsedPreset,
+    parseSavedPresets,
+} from '@/lib/presets/preset-file';
 import { type Preset, parseBuiltInPresets } from '@/lib/presets/registry';
 import { resolvePresetTweaks } from '@/lib/presets/resolver';
 import { isAllowedRemoteTweakUrl } from '@/lib/presets/tweak-url';
@@ -40,10 +43,7 @@ interface PresetsContextValue {
     localPresets: Preset[];
     isModified: boolean;
     selectPreset: (id: string) => void;
-    savePreset: (
-        presetData: Omit<Preset, 'id' | 'isBuiltIn'>,
-        id?: string
-    ) => void;
+    savePreset: (presetData: ParsedPreset, id?: string) => void;
     deleteLocalPreset: (id: string) => void;
     /** Saves new presets after the user's own */
     addLocalPresets: (presets: Preset[]) => void;
@@ -210,7 +210,7 @@ export function PresetsProvider({ children }: { children: React.ReactNode }) {
     }, [builtInPresets, activePresetId, findPresetById, selectPreset]);
 
     const savePreset = useCallback(
-        (presetData: Omit<Preset, 'id' | 'isBuiltIn'>, id?: string) => {
+        (presetData: ParsedPreset, id?: string) => {
             const presetFields = {
                 name: presetData.name.trim(),
                 description: presetData.description || '',
