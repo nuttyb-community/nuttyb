@@ -16,7 +16,6 @@ import { useLuaBundleContext } from '@/components/contexts/lua-bundle-context';
 import { useLocalStorage } from '@/hooks/use-local-storage';
 import type { EnabledCustomTweak } from '@/lib/command-generator/command-generator';
 import {
-    type Configuration,
     changedSettings,
     isSameDifficulty,
 } from '@/lib/command-generator/data/configuration';
@@ -95,14 +94,6 @@ export function PresetsProvider({ children }: { children: React.ReactNode }) {
     const activePreset = useMemo<Preset | null>(
         () => (activePresetId ? findPresetById(activePresetId) : null),
         [activePresetId, findPresetById]
-    );
-
-    /** Applies all properties from a Configuration object to the current context. */
-    const applyConfiguration = useCallback(
-        (config: Configuration) => {
-            setConfiguration(config);
-        },
-        [setConfiguration]
     );
 
     const [remoteFiles, setRemoteFiles] = useState<Record<string, string>>({});
@@ -204,10 +195,10 @@ export function PresetsProvider({ children }: { children: React.ReactNode }) {
             const preset = findPresetById(id);
             if (!preset) return;
 
-            applyConfiguration(preset.configuration);
+            setConfiguration(preset.configuration);
             setActivePresetId(id);
         },
-        [findPresetById, applyConfiguration, setActivePresetId]
+        [findPresetById, setConfiguration, setActivePresetId]
     );
 
     // If the stored active preset no longer exists (disabled, renamed or
@@ -243,9 +234,9 @@ export function PresetsProvider({ children }: { children: React.ReactNode }) {
                 setActivePresetId(newPreset.id);
             }
 
-            applyConfiguration(presetData.configuration);
+            setConfiguration(presetData.configuration);
         },
-        [applyConfiguration, setLocalPresets, setActivePresetId]
+        [setConfiguration, setLocalPresets, setActivePresetId]
     );
 
     const deleteLocalPreset = useCallback(
