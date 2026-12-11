@@ -110,6 +110,8 @@ Adding a *new* tweak to your preset (modifying the `presetTweaks` array in `conf
 
 ### `configuration` keys
 
+A number outside its range is set to the nearest end of the range. Whole-number keys are rounded.
+
 | Key | Type | Values |
 |---|---|---|
 | `raptorHpMult` | number | Raptor HP multiplier (0.1 – 10) |
@@ -127,14 +129,19 @@ Adding a *new* tweak to your preset (modifying the `presetTweaks` array in `conf
 | `isRFLRPCT4` | boolean | Enable T4 LRPC |
 | `isMegaNuke` | boolean | Enable mega nuke |
 | `isT3GeoWalls` | boolean | Enable T3 geo and walls |
+| `enabledMilitaryTiers` | string | Military unit tiers factories and commanders offer: `"None"`, `"T3"`, `"T2-T3"` or `"T1-T3"` |
 | `isT3UnitLauncher` | boolean | Enable the T3 unit launcher (launches a random Titan, Behemoth, Juggernaut or Sol Invictus) |
+| `isTumbleweedLauncher` | boolean | Enable the Epic Tumbleweed launcher |
 | `isArmComXp` | boolean | Armada commanders share XP with the turrets and mobile units they start building. From level 2, BAR shares even when this is `false` |
 | `isCorComXp` | boolean | Cortex commanders share XP with the turrets and mobile units they start building |
 | `isLegComXp` | boolean | Legion commanders share XP with the turrets and mobile units they start building. From level 3, BAR always shares with their drones and bot cannons |
 | `incomeMult` | number | Income multiplier (0.1 – 10) |
 | `buildDistMult` | number | Build distance multiplier (0.5 – 10) |
 | `buildPowerMult` | number | Build power multiplier (0.1 – 10) |
-| `queenCount` | number | Queen count (1 – 100) |
+| `queenCount` | number | Queen count, a whole number (1 – 100) |
+| `t3AideCap` | number | T3 aides each player can have, a whole number (1 – 100) |
+| `effectsReduction` | string | `"Off"`, `"Light"`, `"Medium"` or `"Heavy"` |
+| `isReducedDeathEffects` | boolean | Hide death and crash particles |
 
 ### `presetTweaks` item fields
 
