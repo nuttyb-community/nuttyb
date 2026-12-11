@@ -61,9 +61,10 @@ export const MilitarySection: React.FC = () => {
                     {...isTumbleweedLauncher}
                 />
                 <Input.Wrapper
-                    id='commander-xp'
                     // Names the group below; there is no single input to label
                     labelElement='div'
+                    labelProps={{ id: 'commander-xp-label' }}
+                    descriptionProps={{ id: 'commander-xp-description' }}
                     label='Commander XP sharing'
                     description="Ticked: units that the faction's commanders build start with the commander's XP, and give the commander part of the XP they earn. Unticked: no XP is shared."
                     size='md'
@@ -72,7 +73,6 @@ export const MilitarySection: React.FC = () => {
                         gap='sm'
                         mt='xs'
                         role='group'
-                        // Mantine's ids for the wrapper's label and description
                         aria-labelledby='commander-xp-label'
                         aria-describedby='commander-xp-description'
                     >
