@@ -63,6 +63,23 @@ describe('sanitizeConfiguration', () => {
         expect(result.queenCount).toBe(DEFAULT_CONFIGURATION.queenCount);
     });
 
+    test('brings numbers into their range, whole where they must be', () => {
+        expect(
+            sanitizeConfiguration({
+                queenCount: 1000,
+                raptorHpMult: -5,
+                incomeMult: 0,
+                t3AideCap: 2.4,
+            })
+        ).toEqual({
+            ...DEFAULT_CONFIGURATION,
+            queenCount: 100,
+            raptorHpMult: 0.1,
+            incomeMult: 0.1,
+            t3AideCap: 2,
+        });
+    });
+
     test('passes a fully valid config through unchanged', () => {
         const validConfig: Configuration = {
             ...DEFAULT_CONFIGURATION,

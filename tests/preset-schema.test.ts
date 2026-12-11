@@ -11,6 +11,7 @@ import {
     EFFECTS_REDUCTION_LEVELS,
     ENABLED_MILITARY_TIERS,
     MAPS,
+    NUMBER_RANGES,
     START_OPTIONS,
 } from '@/lib/command-generator/data/configuration';
 import { LUA_PRIORITIES } from '@/lib/command-generator/data/configuration-mapping';
@@ -59,6 +60,14 @@ test('preset schema matches Configuration and tweak types', () => {
     expect(schema.properties.presetTweaks.items.properties.type.enum).toEqual([
         ...LUA_TWEAK_TYPES,
     ]);
+    for (const [key, range] of Object.entries(NUMBER_RANGES)) {
+        expect({ key, ...config[key as keyof typeof config] }).toEqual({
+            key,
+            type: 'integer' in range ? 'integer' : 'number',
+            minimum: range.min,
+            maximum: range.max,
+        });
+    }
 });
 
 describe('Bundled presets', () => {

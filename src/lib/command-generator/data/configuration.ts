@@ -104,6 +104,33 @@ export const DEFAULT_CONFIGURATION: Configuration = {
     ecoMaxTier: 4,
 };
 
+interface NumberRange {
+    min: number;
+    max: number;
+    /** Whole numbers only */
+    integer?: boolean;
+}
+
+/** The range of each number setting, as the inputs and preset files allow */
+export const NUMBER_RANGES = {
+    queenCount: { min: 1, max: 100, integer: true },
+    raptorHpMult: { min: 0.1, max: 10 },
+    queenHpMult: { min: 0.1, max: 10 },
+    incomeMult: { min: 0.1, max: 10 },
+    buildDistMult: { min: 0.5, max: 10 },
+    buildPowerMult: { min: 0.1, max: 10 },
+    t3AideCap: { min: 1, max: 100, integer: true },
+} satisfies Partial<Record<keyof Configuration, NumberRange>>;
+
+export type NumberSetting = keyof typeof NUMBER_RANGES;
+
+/** A number brought into a setting's range, rounded if it takes whole numbers */
+export function clampSetting(key: NumberSetting, value: number): number {
+    const { min, max, integer }: NumberRange = NUMBER_RANGES[key];
+    const clamped = Math.min(max, Math.max(min, value));
+    return integer ? Math.round(clamped) : clamped;
+}
+
 /**
  * Whether two values of a setting match. Lists match when they hold the same
  * items in the same order.

@@ -27,10 +27,10 @@ export const EconomySection: React.FC = () => {
     const isT4Eco = useCheckboxSetting('isT4Eco');
     const isCrossFactionT2 = useCheckboxSetting('isCrossFactionT2');
 
-    const incomeMult = useNumberSetting('incomeMult', 0.1, 10);
-    const buildPowerMult = useNumberSetting('buildPowerMult', 0.1, 10);
-    const buildDistMult = useNumberSetting('buildDistMult', 0.5, 10);
-    const t3AideCap = useNumberSetting('t3AideCap', 1, 100);
+    const incomeMult = useNumberSetting('incomeMult');
+    const buildPowerMult = useNumberSetting('buildPowerMult');
+    const buildDistMult = useNumberSetting('buildDistMult');
+    const t3AideCap = useNumberSetting('t3AideCap');
 
     return (
         <Stack gap='md'>
@@ -133,7 +133,6 @@ export const EconomySection: React.FC = () => {
                         {...t3AideCap}
                         step={1}
                         allowNegative={false}
-                        allowDecimal={false}
                     />
                 </SimpleGrid>
                 <Checkbox

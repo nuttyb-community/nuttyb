@@ -8,9 +8,9 @@ import { LabelWithTooltip } from '@/components/common/label-with-tooltip';
 import { useNumberSetting } from '@/hooks/use-number-setting';
 
 export const DifficultySection: React.FC = () => {
-    const queenCount = useNumberSetting('queenCount', 1, 100);
-    const raptorHpMult = useNumberSetting('raptorHpMult', 0.1, 10);
-    const queenHpMult = useNumberSetting('queenHpMult', 0.1, 10);
+    const queenCount = useNumberSetting('queenCount');
+    const raptorHpMult = useNumberSetting('raptorHpMult');
+    const queenHpMult = useNumberSetting('queenHpMult');
 
     return (
         <Stack gap='md'>

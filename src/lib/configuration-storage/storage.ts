@@ -1,11 +1,14 @@
 import {
     type Configuration,
+    clampSetting,
     DEFAULT_CONFIGURATION,
     ECO_MAX_TIERS,
     ECO_STYLES,
     EFFECTS_REDUCTION_LEVELS,
     ENABLED_MILITARY_TIERS,
     MAPS,
+    NUMBER_RANGES,
+    type NumberSetting,
     START_OPTIONS,
 } from '@/lib/command-generator/data/configuration';
 import {
@@ -134,7 +137,10 @@ export function sanitizeConfiguration(partial: unknown): Configuration {
             continue;
         }
 
-        (result as unknown as Record<string, unknown>)[key] = value;
+        (result as unknown as Record<string, unknown>)[key] =
+            key in NUMBER_RANGES
+                ? clampSetting(key as NumberSetting, value as number)
+                : value;
     }
 
     return result;
