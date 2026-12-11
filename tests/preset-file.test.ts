@@ -164,7 +164,7 @@ describe('Preset files', () => {
                 {
                     name: 'Messy',
                     description: '',
-                    configuration: undefined,
+                    configuration: DEFAULT_CONFIGURATION,
                     presetTweaks: [
                         {
                             description: '',

@@ -113,10 +113,8 @@ const PresetForm: React.FC<PresetFormProps> = ({ preset, onClose }) => {
         const [imported] = result.presets;
         setPresetName(imported.name);
         setPresetDescription(imported.description);
-        if (imported.configuration) {
-            setPresetConfiguration(imported.configuration);
-            setSettingsSource('import');
-        }
+        setPresetConfiguration(imported.configuration);
+        setSettingsSource('import');
         setPresetTweaks(toFormRows(imported.presetTweaks));
         setImportError(null);
     };

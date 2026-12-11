@@ -11,13 +11,7 @@ import { isValidTweakUrl } from './tweak-url';
 const PRESET_FILE_VERSION = 1;
 
 /** A preset read from a file: a shipped one, or one being imported. */
-export interface ParsedPreset {
-    name: string;
-    description: string;
-    /** Missing when the file has no settings; the form keeps its own then */
-    configuration?: Configuration;
-    presetTweaks: PresetTweak[];
-}
+export type ParsedPreset = Omit<Preset, 'id' | 'isBuiltIn'>;
 
 /** A preset as a file stores it. Without its id: importing gives it a new one. */
 function toFileData(preset: Preset) {
@@ -105,6 +99,7 @@ function parseTweak(
 /**
  * One preset from a file, or what is wrong with it. Every preset that comes
  * from outside the app's own code (bundled, imported) passes through here.
+ * A preset without settings gets the default configuration.
  */
 export function parsePreset(
     value: unknown
@@ -125,9 +120,7 @@ export function parsePreset(
             name: value.name,
             description:
                 typeof value.description === 'string' ? value.description : '',
-            configuration: isRecord(value.configuration)
-                ? sanitizeConfiguration(value.configuration)
-                : undefined,
+            configuration: sanitizeConfiguration(value.configuration),
             presetTweaks,
         },
     };
@@ -206,8 +199,7 @@ function presetKey(preset: Omit<Preset, 'id'>): string {
 
 /**
  * Turns imported presets into saved ones, with new ids. Presets the user has
- * saved already, or that the import holds twice, are skipped. A preset without
- * settings gets the default configuration.
+ * saved already, or that the import holds twice, are skipped.
  */
 export function toNewPresets(
     imported: ParsedPreset[],
@@ -221,7 +213,7 @@ export function toNewPresets(
             id: createId(),
             name: preset.name.trim(),
             description: preset.description,
-            configuration: preset.configuration ?? { ...DEFAULT_CONFIGURATION },
+            configuration: preset.configuration,
             presetTweaks: preset.presetTweaks,
         };
         const key = presetKey(newPreset);
