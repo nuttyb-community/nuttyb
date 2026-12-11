@@ -14,6 +14,7 @@ import {
     Text,
     Title,
     Tooltip,
+    VisuallyHidden,
 } from '@mantine/core';
 
 import { useConfiguratorContext } from '@/components/contexts/configurator-context';
@@ -174,6 +175,10 @@ export const WavesSection: React.FC = () => {
             </Stack>
             {/* The group checks each row's Checkbox by its value */}
             <Checkbox.Group
+                // Names the group for screen readers; the heading shows it
+                label={<VisuallyHidden>Waves</VisuallyHidden>}
+                // Inline, the empty label would still take a line of height
+                labelProps={{ style: { display: 'block' } }}
                 value={[...waves]}
                 onChange={(ids) => setWaves(ids as WaveId[])}
             >
