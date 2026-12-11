@@ -105,7 +105,7 @@ const PresetForm: React.FC<PresetFormProps> = ({ preset, onClose }) => {
         }
         if (result.presets.length > 1) {
             setImportError(
-                'This file has several presets. To add them all, use Import next to New preset.'
+                'This file has several presets. To add them all, use Import… next to New preset.'
             );
             return;
         }
@@ -185,7 +185,7 @@ const PresetForm: React.FC<PresetFormProps> = ({ preset, onClose }) => {
 
                 <Group justify='space-between'>
                     <FileButton
-                        accept='.json'
+                        accept='.json,application/json'
                         resetRef={resetRef}
                         onChange={(file) => void importFile(file)}
                     >
@@ -196,7 +196,7 @@ const PresetForm: React.FC<PresetFormProps> = ({ preset, onClose }) => {
                                 color='gray'
                                 leftSection={<IconFileImport size={16} />}
                             >
-                                Import JSON…
+                                Import…
                             </Button>
                         )}
                     </FileButton>

@@ -67,7 +67,7 @@ const PresetMenu: React.FC<EditablePresetProps> = ({ preset, onEdit }) => {
                         )
                     }
                 >
-                    Export JSON
+                    Export
                 </Menu.Item>
                 <ConfirmDeleteMenuItem
                     onDelete={() => deleteLocalPreset(preset.id)}

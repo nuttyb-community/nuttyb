@@ -69,7 +69,7 @@ export const PresetFileButtons: React.FC<{
                             color='gray'
                             leftSection={<IconFileImport size={16} />}
                         >
-                            Import
+                            Import…
                         </Button>
                     </Tooltip>
                 )}

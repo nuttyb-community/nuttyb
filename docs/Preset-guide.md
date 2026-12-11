@@ -35,11 +35,11 @@ When you select a preset:
 
 ### Option 1: Export as JSON
 
-Open the **⋯** menu on your preset card and click **Export JSON**. Share the downloaded `.json` file.
+Open the **⋯** menu on your preset card and click **Export**. Share the downloaded `.json` file.
 
-Recipients click **Import** (next to **New preset**) and pick the file. To check or change the preset before saving it, click **New preset**, then **Import JSON…** at the bottom of the form.
+Recipients click **Import…** (next to **New preset**) and pick the file. To check or change the preset before saving it, click **New preset**, then **Import…** at the bottom of the form.
 
-To back up or move all your presets at once, click **Export** (next to **New preset**). It downloads every preset you saved as one file. **Import** reads that file too, and several files at a time. Presets you have already saved are skipped, so importing the same file twice doesn't add copies.
+To back up or move all your presets at once, click **Export** (next to **New preset**). It downloads every preset you saved as one file. **Import…** reads that file too, and several files at a time. Presets you have already saved are skipped, so importing the same file twice doesn't add copies.
 
 ### Option 2: Host on the Configurator
 
