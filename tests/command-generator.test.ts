@@ -75,6 +75,7 @@ function mapSettingsToConfig(configuration: Configuration): string[] {
     for (const configKey in configuration) {
         const configValue = configuration[configKey as keyof Configuration];
         const mapping = CONFIGURATION_MAPPING[configKey as keyof Configuration];
+        if (mapping.appliesWhen?.(configuration) === false) continue;
         const tweakValue = mapping.values[
             `${configValue}` as keyof typeof mapping.values
         ] as TweakValue | undefined;

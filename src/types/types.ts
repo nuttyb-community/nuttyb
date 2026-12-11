@@ -35,6 +35,8 @@ export type ValueMapping = {
     [K in keyof Configuration]: {
         /** The setting's label, as the preset details show it */
         description: string;
+        /** When the setting counts; otherwise its value maps to nothing */
+        appliesWhen?: (configuration: Configuration) => boolean;
         values: Record<
             StringifyBooleans<ExtractValues<Configuration[K]>>,
             TweakValue | undefined

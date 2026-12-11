@@ -25,13 +25,13 @@ export function getMappedData(configuration: Configuration): {
         `lua/raptor-hp.template.lua{HP_MULTIPLIER=${configuration.raptorHpMult}}`,
         `lua/queen-hp.template.lua{HP_MULTIPLIER=${configuration.queenHpMult}}`,
         `lua/builders-t3.template.lua{T3_AIDE_CAP=${configuration.t3AideCap}}`,
-        ...getEcoTweakdefs(configuration),
     ];
 
     for (const configKey in configuration) {
         const configValue = configuration[configKey as keyof Configuration];
         const mapping = CONFIGURATION_MAPPING[configKey as keyof Configuration];
         if (!mapping) continue;
+        if (mapping.appliesWhen?.(configuration) === false) continue;
         // A list setting (the extra waves) maps each of its items
         const values: readonly unknown[] = Array.isArray(configValue)
             ? configValue
@@ -48,14 +48,4 @@ export function getMappedData(configuration: Configuration): {
     }
 
     return { commands, tweakunits, tweakdefs };
-}
-
-/** Eco files that can't be value-mapped, as they depend on the eco style */
-function getEcoTweakdefs(configuration: Configuration): string[] {
-    if (configuration.ecoStyle === 'Evolving') {
-        return [
-            `lua/eco-evo.template.lua{MAX_TIER=${configuration.ecoMaxTier}}`,
-        ];
-    }
-    return configuration.isT4Eco ? ['lua/eco-t4.lua'] : [];
 }

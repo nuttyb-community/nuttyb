@@ -1,5 +1,6 @@
 import type { TweakValue, ValueMapping } from '@/types/types';
 
+import { ECO_MAX_TIERS } from './configuration';
 import { getWaveFile, WAVE_IDS, type WaveId } from './waves';
 
 /**
@@ -374,15 +375,18 @@ export const CONFIGURATION_MAPPING: ValueMapping = {
         description: 'Economy style',
         values: {
             Classic: { tweakdefs: ['lua/eco-t3.lua'] },
-            // Evolving eco is added with its max tier in getMappedData()
+            // Evolving eco comes with its max tier (ecoMaxTier)
             Evolving: undefined,
         },
     },
-    // Added in getMappedData(), with classic eco only: evolving eco has a T4
-    // of its own
+    // Evolving eco has a T4 of its own
     isT4Eco: {
         description: 'T4 eco',
-        values: { true: undefined, false: undefined },
+        appliesWhen: (configuration) => configuration.ecoStyle === 'Classic',
+        values: {
+            true: { tweakdefs: ['lua/eco-t4.lua'] },
+            false: undefined,
+        },
     },
     isRFLRPCRebalance: {
         description: 'RFLRPC Rebalance',
@@ -513,9 +517,16 @@ export const CONFIGURATION_MAPPING: ValueMapping = {
         description: 'T3 aide cap',
         values: {},
     },
-    // Added as a template parameter in getMappedData()
     ecoMaxTier: {
         description: 'Evolving eco max tier',
-        values: {},
+        appliesWhen: (configuration) => configuration.ecoStyle === 'Evolving',
+        values: Object.fromEntries(
+            ECO_MAX_TIERS.map((tier) => [
+                tier,
+                {
+                    tweakdefs: [`lua/eco-evo.template.lua{MAX_TIER=${tier}}`],
+                },
+            ])
+        ),
     },
 } as const;
