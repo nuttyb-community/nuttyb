@@ -65,7 +65,7 @@ export const MilitarySection: React.FC = () => {
                     // Names the group below; there is no single input to label
                     labelElement='div'
                     label='Commander XP sharing'
-                    description='A turret or mobile unit that a commander starts building gets a copy of its XP. Later, the commander gets up to half of the XP the unit earns. The weaker the unit, the less it gives.'
+                    description="Ticked: units that the faction's commanders build start with the commander's XP, and give the commander part of the XP they earn. Unticked: no XP is shared."
                     size='md'
                 >
                     <Stack
@@ -78,13 +78,13 @@ export const MilitarySection: React.FC = () => {
                     >
                         <Checkbox
                             label='Armada'
-                            description='From level 2, the commander shares XP even when this is off.'
+                            description='Unticked: still shared from level 2.'
                             {...isArmComXp}
                         />
                         <Checkbox label='Cortex' {...isCorComXp} />
                         <Checkbox
                             label='Legion'
-                            description='From level 3, the commander always shares XP with its drones and bot cannons, up to a quarter. When this is on, up to half.'
+                            description='Unticked: from level 3, drones and bot cannons still share, but give a smaller part.'
                             {...isLegComXp}
                         />
                     </Stack>
