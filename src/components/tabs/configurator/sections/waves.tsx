@@ -150,23 +150,23 @@ export const WavesSection: React.FC = () => {
                 <Group gap='xs'>
                     <Tooltip label='Selects only the five waves of the former Mini Bosses challenge'>
                         <Button
-                            size='xs'
                             variant='subtle'
+                            color='gray'
                             onClick={() => setWaves(MINI_BOSSES_WAVES)}
                         >
                             Mini Bosses
                         </Button>
                     </Tooltip>
                     <Button
-                        size='xs'
                         variant='subtle'
+                        color='gray'
                         onClick={() => setWaves(WAVE_IDS)}
                     >
                         All
                     </Button>
                     <Button
-                        size='xs'
                         variant='subtle'
+                        color='gray'
                         onClick={() => setWaves([])}
                     >
                         None
