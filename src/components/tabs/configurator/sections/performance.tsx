@@ -26,6 +26,7 @@ export const PerformanceSection: React.FC = () => {
                 <Input.Wrapper
                     label='Effects reduction'
                     description='Light trims trails on the T4 units and shrinks harmless raptor death blasts, Medium also on raptors with smaller impacts, Heavy on every unit and drops tracks and building decals. Combat stays the same.'
+                    size='md'
                 >
                     <SegmentedControl
                         display='flex'
