@@ -486,8 +486,8 @@ describe('Extra waves', () => {
             priority,
         }));
         const slotSources = (slotBreaks?: number[]) =>
-            packLuaSources(sources, 'tweakdefs', slotBreaks).commands.map(
-                (command) => command.slot?.sources
+            packLuaSources(sources, 'tweakdefs', slotBreaks).map(
+                (slot) => slot.sources
             );
 
         expect(slotSources()).toEqual([sources.map((source) => source.path)]);
@@ -540,11 +540,10 @@ return {
             priority: 1,
         };
 
-        const result = packLuaSources([plainTable1, plainTable2], 'tweakunits');
+        const slots = packLuaSources([plainTable1, plainTable2], 'tweakunits');
 
         // Each plain table should get its own slot
-        expect(result.commands.length).toBe(2);
-        expect(result.slotUsage.used).toBe(2);
+        expect(slots.length).toBe(2);
     });
 
     test('Executable code tweakunits files can be merged', () => {
@@ -569,11 +568,10 @@ end`,
             priority: 7,
         };
 
-        const result = packLuaSources([execCode1, execCode2], 'tweakunits');
+        const slots = packLuaSources([execCode1, execCode2], 'tweakunits');
 
         // Executable code files can be merged into one slot
-        expect(result.commands.length).toBe(1);
-        expect(result.slotUsage.used).toBe(1);
+        expect(slots.length).toBe(1);
     });
 
     test('Mixed plain table and executable code get proper isolation', () => {
@@ -596,11 +594,10 @@ end`,
             priority: 6,
         };
 
-        const result = packLuaSources([plainTable, execCode], 'tweakunits');
+        const slots = packLuaSources([plainTable, execCode], 'tweakunits');
 
         // Plain table gets its own slot, exec code gets another
-        expect(result.commands.length).toBe(2);
-        expect(result.slotUsage.used).toBe(2);
+        expect(slots.length).toBe(2);
     });
 
     test('Tweakdefs files are not affected by plain table isolation', () => {
@@ -623,11 +620,10 @@ end`,
             priority: 1,
         };
 
-        const result = packLuaSources([defs1, defs2], 'tweakdefs');
+        const slots = packLuaSources([defs1, defs2], 'tweakdefs');
 
         // Tweakdefs should merge regardless of format
-        expect(result.commands.length).toBe(1);
-        expect(result.slotUsage.used).toBe(1);
+        expect(slots.length).toBe(1);
     });
 });
 
@@ -640,13 +636,10 @@ describe('Slot comment preservation', () => {
             priority: 1,
         };
 
-        const result = packLuaSources([source], 'tweakdefs');
-        expect(result.commands.length).toBe(1);
+        const slots = packLuaSources([source], 'tweakdefs');
+        expect(slots.length).toBe(1);
 
-        const base64 = result.commands[0].command.replace(
-            /^!bset tweakdefs\d* /,
-            ''
-        );
+        const base64 = slots[0].payload;
         const decoded = decode(base64);
 
         const lines = decoded.split('\n');
@@ -662,13 +655,10 @@ describe('Slot comment preservation', () => {
             priority: 1,
         };
 
-        const result = packLuaSources([source], 'tweakdefs');
-        expect(result.commands.length).toBe(1);
+        const slots = packLuaSources([source], 'tweakdefs');
+        expect(slots.length).toBe(1);
 
-        const base64 = result.commands[0].command.replace(
-            /^!bset tweakdefs\d* /,
-            ''
-        );
+        const base64 = slots[0].payload;
         const decoded = decode(base64);
 
         const lines = decoded.split('\n');
@@ -690,13 +680,10 @@ describe('Slot comment preservation', () => {
             priority: 2,
         };
 
-        const result = packLuaSources([source1, source2], 'tweakdefs');
-        expect(result.commands.length).toBe(1);
+        const slots = packLuaSources([source1, source2], 'tweakdefs');
+        expect(slots.length).toBe(1);
 
-        const base64 = result.commands[0].command.replace(
-            /^!bset tweakdefs\d* /,
-            ''
-        );
+        const base64 = slots[0].payload;
         const decoded = decode(base64);
 
         const lines = decoded.split('\n');

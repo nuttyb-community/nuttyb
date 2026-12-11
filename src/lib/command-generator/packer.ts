@@ -13,13 +13,7 @@ import type { LuaTweakType } from '@/types/types';
 
 import { encode } from '../encoders/base64';
 import { minify } from '../lua-utils/minificator';
-import type { Command } from './command-generator';
-import {
-    COMMAND_PREFIX_RESERVE,
-    MAX_SLOT_SIZE,
-    MAX_SLOTS_PER_TYPE,
-} from './constants';
-import { formatSlotName } from './slot';
+import { COMMAND_PREFIX_RESERVE, MAX_SLOT_SIZE } from './constants';
 
 /**
  * Detects if Lua content is a plain table format (starts with `{` after comments).
@@ -44,12 +38,17 @@ export interface LuaSource {
     priority: number;
 }
 
-/** Result of packing Lua sources into slots */
-export interface PackingResult {
-    /** Generated commands with slot metadata */
-    commands: Command[];
-    /** Slot usage statistics */
-    slotUsage: { used: number; total: number };
+/**
+ * A packed slot, not yet numbered: the generator numbers every slot once it
+ * knows their load order.
+ */
+export interface PackedSlot {
+    /** The Base64URL-encoded Lua the slot's command sets */
+    payload: string;
+    /** File paths in the slot */
+    sources: string[];
+    /** The slot's Lua before minifying, for the editor */
+    content: string;
 }
 
 /**
@@ -200,23 +199,13 @@ function minifyCached(content: string): string {
  * @param slotType Either 'tweakdefs' or 'tweakunits'
  * @param slotBreaks The first source at or past each of these priorities
  * starts a new slot, so it never shares one with the sources before it
- * @param firstSlot Index of the first slot to fill
- * @returns Packed commands and slot usage
- * @throws Error if slot limit exceeded
+ * @returns The slots, in load order
  */
 export function packLuaSources(
     sources: readonly LuaSource[],
     slotType: LuaTweakType,
-    slotBreaks: readonly number[] = [],
-    firstSlot = 0
-): PackingResult {
-    if (sources.length === 0) {
-        return {
-            commands: [],
-            slotUsage: { used: 0, total: MAX_SLOTS_PER_TYPE },
-        };
-    }
-
+    slotBreaks: readonly number[] = []
+): PackedSlot[] {
     const processedSources: ProcessedLuaSource[] = sources.map((source) => {
         const { firstComment, remaining } = extractFirstCommentAndRemaining(
             source.content
@@ -307,44 +296,19 @@ export function packLuaSources(
         slots.push(currentSlot);
     }
 
-    if (firstSlot + slots.length > MAX_SLOTS_PER_TYPE) {
-        throw new Error(
-            `Too many ${slotType} slots needed (${firstSlot + slots.length}). ` +
-                `Maximum is ${MAX_SLOTS_PER_TYPE}. Disable some settings to reduce usage.`
-        );
-    }
-
-    // Generate structured commands with slot metadata
-    const commands: Command[] = slots.map((slot, i) => {
-        const finalMinifiedContent = buildFinalContent(
-            slot.sources,
-            slot.firstComments,
-            slot.minifiedContent
-        );
-        const encoded = encode(finalMinifiedContent);
-        const index = firstSlot + i;
-        const slotName = formatSlotName(slotType, index);
-        const commandString = `!bset ${slotName} ${encoded}`;
-
-        const finalUnminifiedContent = buildFinalContent(
+    return slots.map((slot) => ({
+        payload: encode(
+            buildFinalContent(
+                slot.sources,
+                slot.firstComments,
+                slot.minifiedContent
+            )
+        ),
+        sources: slot.sources,
+        content: buildFinalContent(
             slot.sources,
             slot.firstComments,
             slot.remainingContent
-        );
-
-        return {
-            type: slotType, // 'tweakdefs' or 'tweakunits'
-            command: commandString,
-            slot: {
-                index,
-                sources: slot.sources,
-                content: finalUnminifiedContent,
-            },
-        };
-    });
-
-    return {
-        commands,
-        slotUsage: { used: slots.length, total: MAX_SLOTS_PER_TYPE },
-    };
+        ),
+    }));
 }

@@ -18,7 +18,7 @@ import {
     TWEAKDEFS_SLOT_BREAKS,
 } from './data/configuration-mapping';
 import { resolveLuaReference } from './interpolator';
-import type { LuaSource } from './packer';
+import type { LuaSource, PackedSlot } from './packer';
 import { extractFirstCommentAndRemaining, packLuaSources } from './packer';
 import { formatSlotName } from './slot';
 
@@ -147,85 +147,82 @@ function getPresetPriority(replaces: string[] = []): number {
         : getLuaPriority(firstTarget);
 }
 
-/** A single custom tweak allocation */
-interface CustomTweakAllocation {
-    tweak: EnabledCustomTweak;
-    slotIndex: number;
-    command: string;
-}
-
-/** Result of allocating custom tweaks to slots */
-interface CustomTweakAllocationResult {
-    dropped: EnabledCustomTweak[];
-    allocated: { tweakdefs: number; tweakunits: number };
-    allocations: CustomTweakAllocation[];
+/**
+ * A custom tweak as a slot of its own: its code as the user gave it, and the
+ * decoded code with a manifest line for the editor.
+ */
+function toCustomSlot(tweak: EnabledCustomTweak): PackedSlot {
+    const { firstComment, remaining } = extractFirstCommentAndRemaining(
+        decode(tweak.code)
+    );
+    const manifestComment = `-- Custom Tweak: ${tweak.description}`;
+    return {
+        payload: tweak.code,
+        sources: [`custom:${tweak.description}`],
+        content: firstComment
+            ? `-- ${firstComment}\n${manifestComment}\n${remaining}`
+            : `${manifestComment}\n${remaining}`,
+    };
 }
 
 /**
- * Allocates slots for custom tweaks and generates !bset commands.
+ * Picks the custom tweaks that get a slot, in priority order. They take the
+ * slots between the packed ones that load before them and those that load
+ * after them. A tweak is dropped when no slot is left, or when its command
+ * would be too long.
  *
- * @param usedSlots Slot indices already occupied by packed sources, per type
  * @param customTweaks Enabled custom tweaks sorted by priority
- * @param slotLimits Per type, the slot index custom tweaks must stay below
+ * @param packedSlots Per type, how many packed slots load before and after
  */
 function allocateCustomTweaks(
-    usedSlots: Record<LuaTweakType, Set<number>>,
-    customTweaks: EnabledCustomTweak[] | undefined,
-    slotLimits: Record<LuaTweakType, number>
-): CustomTweakAllocationResult {
-    if (!customTweaks || customTweaks.length === 0) {
-        return {
-            dropped: [],
-            allocated: { tweakdefs: 0, tweakunits: 0 },
-            allocations: [],
-        };
-    }
-
-    const allocations: CustomTweakAllocation[] = [];
+    customTweaks: EnabledCustomTweak[],
+    packedSlots: Record<LuaTweakType, { before: number; after: number }>
+): {
+    slots: Record<LuaTweakType, PackedSlot[]>;
+    dropped: EnabledCustomTweak[];
+} {
+    const slots: Record<LuaTweakType, PackedSlot[]> = {
+        tweakdefs: [],
+        tweakunits: [],
+    };
     const dropped: EnabledCustomTweak[] = [];
-    const allocated = { tweakdefs: 0, tweakunits: 0 };
 
     for (const tweak of customTweaks) {
-        // Find first available slot (slot 0 is reserved for packed sources)
-        let slot: number | null = null;
-        for (let i = 1; i < slotLimits[tweak.type]; i++) {
-            if (!usedSlots[tweak.type].has(i)) {
-                slot = i;
-                break;
-            }
-        }
-
-        if (slot === null) {
-            dropped.push(tweak);
-            continue;
-        }
-
-        usedSlots[tweak.type].add(slot);
-        allocated[tweak.type]++;
-        const slotName = formatSlotName(tweak.type, slot);
-        const command = `!bset ${slotName} ${tweak.code}`;
-
-        // Validate command size before allocation
+        const { before, after } = packedSlots[tweak.type];
+        const index = before + slots[tweak.type].length;
+        const command = `!bset ${formatSlotName(tweak.type, index)} ${tweak.code}`;
         // Oversized custom tweaks are dropped gracefully instead of failing
-        if (command.length > MAX_SLOT_SIZE) {
+        if (
+            index >= MAX_SLOTS_PER_TYPE - after ||
+            command.length > MAX_SLOT_SIZE
+        ) {
             dropped.push(tweak);
-            usedSlots[tweak.type].delete(slot); // Free the slot
-            allocated[tweak.type]--;
             continue;
         }
-
-        allocations.push({
-            tweak,
-            slotIndex: slot,
-            command,
-        });
+        slots[tweak.type].push(toCustomSlot(tweak));
     }
 
-    return {
-        dropped,
-        allocated,
-        allocations,
-    };
+    return { slots, dropped };
+}
+
+/**
+ * Numbers a type's slots in load order, as BAR loads them, and writes their
+ * commands.
+ *
+ * @throws Error if they need more slots than BAR has
+ */
+function toSlotCommands(type: LuaTweakType, slots: PackedSlot[]): Command[] {
+    if (slots.length > MAX_SLOTS_PER_TYPE) {
+        throw new Error(
+            `Too many ${type} slots needed (${slots.length}). ` +
+                `Maximum is ${MAX_SLOTS_PER_TYPE}. Disable some settings to reduce usage.`
+        );
+    }
+    return slots.map((slot, index) => ({
+        type,
+        command: `!bset ${formatSlotName(type, index)} ${slot.payload}`,
+        slot: { index, sources: slot.sources, content: slot.content },
+    }));
 }
 
 /**
@@ -367,95 +364,58 @@ export function generateCommands(
         presetName
     );
 
-    // 3. Resolve and pack tweakdefs (including preset tweaks merged into main pack).
-    // The performance options are packed apart, after the user's custom tweaks.
-    const tweakdefsSources = resolveLuaSources(luaFileMap, filteredDefsPaths);
+    // 3. Pack tweakdefs, preset tweaks merged in. The performance options are
+    // packed apart: they load after the user's custom tweaks.
     const sortedTweakdefs = sortLua([
-        ...tweakdefsSources,
+        ...resolveLuaSources(luaFileMap, filteredDefsPaths),
         ...resolvePresetSources(presetTweaks, 'tweakdefs'),
     ]);
     const isPerformance = (source: LuaSource) =>
         source.priority >= PERFORMANCE_PRIORITY;
-    const tweakdefsResult = packLuaSources(
+    const packedTweakdefs = packLuaSources(
         sortedTweakdefs.filter((source) => !isPerformance(source)),
         'tweakdefs',
         TWEAKDEFS_SLOT_BREAKS
     );
-    const performanceSources = sortedTweakdefs.filter(isPerformance);
-    // Counted first, so the custom tweaks leave enough slots free for them
-    const performanceSlotCount = packLuaSources(performanceSources, 'tweakdefs')
-        .commands.length;
-
-    // 4. Resolve and pack tweakunits (including preset tweaks merged into main pack)
-    const tweakunitsSources = resolveLuaSources(luaFileMap, filteredUnitsPaths);
-    const sortedTweakunits = sortLua([
-        ...tweakunitsSources,
-        ...resolvePresetSources(presetTweaks, 'tweakunits'),
-    ]);
-    const tweakunitsResult = packLuaSources(sortedTweakunits, 'tweakunits');
-
-    // 5. Allocate user custom tweaks to separate slots (sorted by priority first)
-    // Slot indices come straight from the packer's structured output.
-    const usedSlots: Record<LuaTweakType, Set<number>> = {
-        tweakdefs: new Set(
-            tweakdefsResult.commands.flatMap((cmd) =>
-                cmd.slot ? [cmd.slot.index] : []
-            )
-        ),
-        tweakunits: new Set(
-            tweakunitsResult.commands.flatMap((cmd) =>
-                cmd.slot ? [cmd.slot.index] : []
-            )
-        ),
-    };
-
-    // Sort custom tweaks by priority before allocation (lower priority loads first)
-    const sortedCustomTweaks = userCustomTweaks.toSorted(
-        (a, b) => a.priority - b.priority
+    const performanceSlots = packLuaSources(
+        sortedTweakdefs.filter(isPerformance),
+        'tweakdefs'
     );
 
-    const allocationResult = allocateCustomTweaks(
-        usedSlots,
-        sortedCustomTweaks,
+    // 4. Pack tweakunits, preset tweaks merged in
+    const packedTweakunits = packLuaSources(
+        sortLua([
+            ...resolveLuaSources(luaFileMap, filteredUnitsPaths),
+            ...resolvePresetSources(presetTweaks, 'tweakunits'),
+        ]),
+        'tweakunits'
+    );
+
+    // 5. The user's custom tweaks get the slots between, in priority order
+    // (lower loads first)
+    const custom = allocateCustomTweaks(
+        userCustomTweaks.toSorted((a, b) => a.priority - b.priority),
         {
-            tweakdefs: MAX_SLOTS_PER_TYPE - performanceSlotCount,
-            tweakunits: MAX_SLOTS_PER_TYPE,
+            tweakdefs: {
+                before: packedTweakdefs.length,
+                after: performanceSlots.length,
+            },
+            tweakunits: { before: packedTweakunits.length, after: 0 },
         }
     );
 
-    // 5a. The performance options take the slots after every other tweakdefs
-    const performanceResult = packLuaSources(
-        performanceSources,
-        'tweakdefs',
-        [],
-        Math.max(-1, ...usedSlots.tweakdefs) + 1
-    );
+    // 6. Every slot gets its number in load order
+    const tweakdefsCommands = toSlotCommands('tweakdefs', [
+        ...packedTweakdefs,
+        ...custom.slots.tweakdefs,
+        ...performanceSlots,
+    ]);
+    const tweakunitsCommands = toSlotCommands('tweakunits', [
+        ...packedTweakunits,
+        ...custom.slots.tweakunits,
+    ]);
 
-    // 5b. Convert custom tweak allocations to Command objects
-    const customCommands: Command[] = allocationResult.allocations.map(
-        (allocation) => {
-            const decoded = decode(allocation.tweak.code);
-            const { firstComment, remaining } =
-                extractFirstCommentAndRemaining(decoded);
-
-            const manifestComment = `-- Custom Tweak: ${allocation.tweak.description}`;
-            const finalContent = firstComment
-                ? `-- ${firstComment}\n${manifestComment}\n${remaining}`
-                : `${manifestComment}\n${remaining}`;
-
-            return {
-                type: allocation.tweak.type,
-                command: allocation.command,
-                slot: {
-                    index: allocation.slotIndex,
-                    sources: [`custom:${allocation.tweak.description}`],
-                    content: finalContent,
-                },
-            };
-        }
-    );
-
-    // 6. Build Command[] array
+    // 7. Build Command[] array
     const allCommands: Command[] = [
         // Plain commands (sorted: !preset first)
         ...interpolatedCommands
@@ -471,29 +431,19 @@ export function generateCommands(
                 command: cmd,
                 // No slot property for plain commands
             })),
-        // Tweakdefs commands in slot order: packed, custom, performance options
-        ...tweakdefsResult.commands,
-        ...customCommands.filter((cmd) => cmd.type === 'tweakdefs'),
-        ...performanceResult.commands,
-        // Tweakunits commands (already structured from packer), then custom ones
-        ...tweakunitsResult.commands,
-        ...customCommands.filter((cmd) => cmd.type === 'tweakunits'),
+        ...tweakdefsCommands,
+        ...tweakunitsCommands,
     ];
 
-    // 7. Validate command sizes before returning
+    // 8. Validate command sizes before returning
     assertCommandSizes(allCommands);
 
     return {
         commands: allCommands,
         slotUsage: {
-            tweakdefs:
-                tweakdefsResult.slotUsage.used +
-                allocationResult.allocated.tweakdefs +
-                performanceResult.slotUsage.used,
-            tweakunits:
-                tweakunitsResult.slotUsage.used +
-                allocationResult.allocated.tweakunits,
+            tweakdefs: tweakdefsCommands.length,
+            tweakunits: tweakunitsCommands.length,
         },
-        droppedCustomTweaks: allocationResult.dropped,
+        droppedCustomTweaks: custom.dropped,
     };
 }
