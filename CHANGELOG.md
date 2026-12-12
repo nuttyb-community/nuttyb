@@ -4,15 +4,28 @@ Notable changes to the NuttyB CE configurator and tweaks, grouped by date with
 the newest first. Entries are curated to highlight what's relevant to players and repo
 visitors. To scaffold a draft from recent commits, run `bun run changelog-draft`.
 
-## 2026-12-03
+## 2026-12-12
 
-- New presets from NuttyB: Easy, Normal, Hard and Insane.
+- Defaults now follow NuttyB's scaling. The new default preset, Normal, has 1.3× raptor and queen HP, T2–T3 units, T3 economy, T3 defences, 1 T3 aide per player, and Apex v2 tentacles as its only extra wave.
+- Classic economy is now T3. T4 economy is an option.
+- Commander XP sharing is now an option for each faction. It is on for Armada and off for Cortex and Legion.
+- A T3 unit launcher shot now costs 1.2× the average metal cost of the units it can launch, so launching no longer costs less than a T3 gantry.
+- Only raptors that can shoot aircraft now chase aircraft.
+- BAR's new long-range Apex tentacles appear only when the Apex v2 tentacles wave is on.
+- Challenges are now Waves. Turn each extra wave on or off, and see on a timeline when it starts and ends.
+- The Mini Bosses button picks the five waves of the former Mini Bosses challenge.
+- Matriarch squads and Queen Degenerative are back as waves.
+- Queen and Doombringer timing now follows the income multiplier, so the Doombringer still arrives as the final wave.
+- Updated presets based on NuttyB: Casual, Easy, Normal, Hard and Insane. Timuela is still there. Normal is the default on your first visit.
 - Casual keeps the settings of the previous default preset.
-- Challenges are now Waves: pick each wave and see when it spawns.
-- Classic economy is now T3. T4 eco is an option.
-- Commander XP sharing is now optional for each faction: on for Armada, off for Cortex and Legion by default.
-- Import and Export your saved presets.
-- Fixed Mega Nuke, acid spawnlings, the Buzzsaw and raptor changes a BAR update had switched off.
+- Preset cards show their main settings.
+- You can now import and export presets. Export one preset or all of them. Import several files at once. Presets you already have are skipped.
+- If you import a number that is out of range, it is set to the nearest allowed value. A file that cannot be read now shows an error.
+- Fixed Mega Nuke, acid spawnlings and the Buzzsaw.
+- Fixed raptor costs and other raptor changes that a BAR update had turned off.
+- The Cortex commander's disintegrator now deals its intended damage to raptors.
+- A saved preset that cannot be read no longer erases your other saved presets.
+- A custom tweakdefs tweak that replaces nothing now loads after the waves, so it can change wave units.
 
 ## 2026-10-20
 

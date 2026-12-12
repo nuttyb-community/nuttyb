@@ -121,7 +121,7 @@ A number outside its range is set to the nearest end of the range. Whole-number 
 | `waves` | string[] | Extra waves, each named after its file in `lua/waves/` (e.g. `"matrona"`, `"apex-tentacles-v2"`); `[]` for none. Presets saved with the former `challenges` setting keep its waves. |
 | `gameMap` | string | Map name (e.g. `"Full Metal Plate (12P)"`) |
 | `start` | string | `"No rush"`, `"No rush solo"`, `"Zero grace"`, `"Surrounded"` |
-| `lobbyName` | string | Name tag after `NuttyB CE`; empty for Raptors, the preset name and the HP multipliers |
+| `lobbyName` | string | Name tag that goes before the preset in the lobby name. Leave it empty for no tag. |
 | `ecoStyle` | string | `"Classic"` (T3 eco) or `"Evolving"` (upgradeable fusion reactors and energy converters) |
 | `isT4Eco` | boolean | Classic eco only: add T4 fusion reactors and energy converters |
 | `ecoMaxTier` | number | Highest evolving eco tier: `4` – `11` |
