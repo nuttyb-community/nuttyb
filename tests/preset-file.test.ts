@@ -220,6 +220,9 @@ describe('Preset files', () => {
                 JSON.stringify({ presets: [{ name: 'Fine' }, { name: '' }] })
             )
         ).toEqual({ error: 'Preset 2 has no name.' });
+        expect(parsePresetsFile('{"name": "   "}')).toEqual({
+            error: 'The file has no preset name, so it is not a preset.',
+        });
         expect(
             parsePresetsFile(
                 JSON.stringify({

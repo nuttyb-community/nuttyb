@@ -59,8 +59,11 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 function hasName(
     value: unknown
 ): value is Record<string, unknown> & { name: string } {
+    // Saving trims the name, so a blank one would be dropped on the next load
     return (
-        isRecord(value) && typeof value.name === 'string' && value.name !== ''
+        isRecord(value) &&
+        typeof value.name === 'string' &&
+        value.name.trim() !== ''
     );
 }
 
