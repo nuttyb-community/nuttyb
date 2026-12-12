@@ -23,7 +23,21 @@ do
         builder.buildoptions[#builder.buildoptions + 1] = optionName
     end
 
-    if UnitDefs[armbotrail] and not UnitDefs[launcherName] then
+    -- Each shot costs this many times the average metal of the units it can launch.
+    -- Above 1 so long-range delivery is a convenience, not cheaper than a T3 gantry.
+    local METAL_COST_FACTOR = 1.2
+    local pool = { 'armbanth', 'corjugg', 'corkorg', 'legeheatraymech' }
+
+    local spawns, totalMetal = {}, 0
+    for _, name in ipairs(pool) do
+        local def = UnitDefs[name]
+        if def and def.metalcost then
+            spawns[#spawns + 1] = name
+            totalMetal = totalMetal + def.metalcost
+        end
+    end
+
+    if UnitDefs[armbotrail] and #spawns > 0 and not UnitDefs[launcherName] then
         UnitDefs[launcherName] = table.merge(UnitDefs[armbotrail], {
             customparams = {
                 i18n_en_humanname = 'T3 Unit Launcher',
@@ -33,7 +47,7 @@ do
                 arm_botrail = {
                     stockpiletime = 2,
                     range = 7550,
-                    metalpershot = 15000,
+                    metalpershot = math.floor(totalMetal / #spawns * METAL_COST_FACTOR),
                     energypershot = 180000,
                     reloadtime = 0.5,
                     -- land on the ground: BAR detonates spawns from bursts >32 elmos up (e.g. on a raptor hitbox)
@@ -41,7 +55,7 @@ do
                     collidefeature = false,
                     customparams = {
                         stockpilelimit = 50,
-                        spawns_name = 'armbanth corjugg corkorg legeheatraymech',
+                        spawns_name = table.concat(spawns, ' '),
                         spawns_mode = 'random',
                     },
                 },
