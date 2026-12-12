@@ -16,6 +16,8 @@ Style and authoring conventions live in `lua/CONTRIBUTING.md` — read it first 
 
 `lua/misc/` contains standalone optional widgets/tweaks that are NOT wired into the configurator — editing them needs no registration.
 
+Wired tweaks are grouped by topic in `lua/waves/`, `lua/launchers/` and `lua/commanders/`; put a new file in the folder it belongs to. Read `lua/waves/README.md` or `lua/launchers/README.md` before changing those tweaks: they explain the design choices.
+
 ## Wiring a new file into the configurator
 
 A new `lua/foo.lua` does nothing until referenced. In `src/lib/command-generator/data/configuration-mapping.ts`:
