@@ -16,6 +16,8 @@ Style and authoring conventions live in `lua/CONTRIBUTING.md` — read it first 
 
 `lua/misc/` contains standalone optional widgets/tweaks that are NOT wired into the configurator — editing them needs no registration.
 
+Wired tweaks are grouped by topic in `lua/waves/`, `lua/launchers/` and `lua/commanders/`; put a new file in the folder it belongs to. Read `lua/waves/README.md` or `lua/launchers/README.md` before changing those tweaks: they explain the design choices.
+
 ## Wiring a new file into the configurator
 
 A new `lua/foo.lua` does nothing until referenced. In `src/lib/command-generator/data/configuration-mapping.ts`:
@@ -26,7 +28,7 @@ A new `lua/foo.lua` does nothing until referenced. In `src/lib/command-generator
 
 ## Engine gotchas (load-bearing, easy to break)
 
-- **Load order matters.** Files are concatenated into slots in `LUA_PRIORITIES` order. BAR applies **all tweakunits before all tweakdefs** (since BAR #6597, 2026-09-04 — `gamedata/unitdefs_post.lua`), each type in slot-number order. So a tweakdefs file sees, and can patch, everything tweakunits set (including the evocom buildoptions lists), while a tweakunits entry for a unit that a tweakdefs file creates is silently skipped (tweakunits only touch units that already exist). A tweakdefs file that clones a unit must load before anything referencing the clone.
+- **Load order matters.** Files are concatenated into slots in `LUA_PRIORITIES` order. BAR applies **all tweakunits before all tweakdefs** (since BAR #6597, 2026-09-04 — `gamedata/unitdefs_post.lua`), each type in slot-number order. So a tweakdefs file sees, and can patch, everything tweakunits set (including the evocom buildoptions lists), while a tweakunits entry for a unit that a tweakdefs file creates is silently skipped (tweakunits only touch units that already exist). A tweakdefs file that clones a unit must load before anything referencing the clone. Extra waves (`lua/waves/`) load after every other built-in tweak, in tweakdefs slots of their own (`TWEAKDEFS_SLOT_BREAKS`). Preset tweaks that replace nothing and the user's custom tweakdefs come next, and the performance options (`PERFORMANCE_PRIORITY`) always get the last slots. The waves load after the game-wide rules too, so a wave must not add what those rules look for (beam weapons, shields, build options).
 - **Each tweakdefs slot runs in its own `pcall`.** A runtime error aborts the rest of that slot — including the other files the packer merged into it — but not the other slots. The infolog shows `Error executing tweakdef`.
 - **`table.merge` deep-merges; second argument wins** on scalar conflicts. But **array parts (like `buildoptions`) merge by index**, not by value — in tweakunits lists, length and positions are load-bearing (a shorter list lets the base unit's later entries show through). Never "clean up" duplicate buildoptions entries or reorder them; to retire a stale entry, replace it in place. Duplicates and unknown unit names are harmless in the end result: after all tweaks, `alldefs_post` drops buildoptions naming unknown units and de-duplicates every list.
 - **Tweakunits plain tables can't share a slot.** The packer gives each plain-table file its own tweakunits slot (engine expects one table per slot). Many small plain-table files burn slots fast (30 max per type); `do...end`-style files can be merged together.

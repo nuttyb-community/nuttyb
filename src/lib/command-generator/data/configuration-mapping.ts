@@ -1,4 +1,45 @@
-import type { ValueMapping } from '@/types/types';
+import type { TweakValue, ValueMapping } from '@/types/types';
+
+import { ECO_MAX_TIERS } from './configuration';
+import { getWaveFile, WAVE_IDS, type WaveId } from './waves';
+
+/**
+ * Extra waves load after every other built-in tweak except the performance
+ * options, in tweakdefs slots of their own. apex-tentacles-v2 must load after
+ * main-defs, which sets the build limit it lifts. They also load after the
+ * game-wide rules, which still cover them because each wave only copies units
+ * the rules have already changed. So a wave must not add what those rules look
+ * for: beam weapons, shields or build options.
+ */
+const WAVES_PRIORITY = 100;
+
+/** Tweaks a wave loads besides its own file, at their own priority */
+const WAVE_EXTRA_TWEAKDEFS: Partial<Record<WaveId, string[]>> = {
+    'queen-degenerative': ['lua/commanders/commander-disintegrator-cor.lua'],
+};
+
+/**
+ * Default priority for Lua files not explicitly listed, such as preset tweaks
+ * that replace nothing: after the extra waves, so they can change the units
+ * the waves add, and before the performance options, so those cover the units
+ * they add.
+ */
+export const DEFAULT_LUA_PRIORITY = 105;
+
+/**
+ * The performance options load last: they are packed apart, into the last
+ * tweakdefs slots, after the user's custom tweakdefs too.
+ */
+export const PERFORMANCE_PRIORITY = 110;
+
+/**
+ * Priorities that start a new tweakdefs slot: the waves and the preset tweaks
+ * that replace nothing get slots of their own.
+ */
+export const TWEAKDEFS_SLOT_BREAKS: readonly number[] = [
+    WAVES_PRIORITY,
+    DEFAULT_LUA_PRIORITY,
+];
 
 /**
  * Priority levels for Lua files (0 = highest priority, loads first).
@@ -7,23 +48,31 @@ import type { ValueMapping } from '@/types/types';
 export const LUA_PRIORITIES: Record<string, number> = {
     // Priority 0: Core framework files
     'lua/main-units.lua': 0,
+    // Sets raptor metal costs from health by wrapping Spring.GetModOptions,
+    // which BAR calls again after setting its own raptor costs (modOptions_Post
+    // in gamedata/alldefs_post.lua). main-defs and some waves wrap it too, to
+    // set fixed costs; the wrapper that loads last has the final say, so this
+    // loads before them. If BAR drops that call, these costs silently revert.
     'lua/raptor-hp.template.lua': 0,
     'lua/queen-hp.template.lua': 0,
     // Runs before every other tweakdefs (custom ones included), so military
     // units that later tweaks add to build menus stay buildable
     'lua/military-units.template.lua': 0,
-    'lua/evocom-arm.lua': 1,
-    'lua/evocom-cor.lua': 1,
-    'lua/evocom-leg.lua': 1,
+    'lua/commanders/evocom-arm.lua': 1,
+    'lua/commanders/evocom-cor.lua': 1,
+    'lua/commanders/evocom-leg.lua': 1,
     'lua/main-defs.lua': 2,
+    'lua/commanders/commander-xp-arm.lua': 2,
+    'lua/commanders/commander-xp-cor.lua': 2,
+    'lua/commanders/commander-xp-leg.lua': 2,
+    'lua/commanders/commander-disintegrator-cor.lua': 2,
     'lua/eco-t3.lua': 3,
     'lua/builders-t3.template.lua': 4,
     'lua/defences-t3.lua': 4,
     'lua/defences-t4.lua': 4,
-    'lua/mini-bosses.lua': 5,
-    'lua/mini-bosses-extended.lua': 5,
+    // After main-defs, which gives the raptor antinukes the build limit this
+    // takes away
     'lua/mega-nuke.lua': 5,
-    'lua/wave-challenge.lua': 6,
     'lua/cross-faction-t2.lua': 7,
     'lua/lrpc-rebalance.lua': 7,
     'lua/eco-t4.lua': 9,
@@ -32,23 +81,21 @@ export const LUA_PRIORITIES: Record<string, number> = {
     'lua/rflrpc-rebalance.lua': 10,
     'lua/rflrpc-t4.lua': 11,
     'lua/air-rework-t4.lua': 12,
-    'lua/unit-launchers.lua': 13,
-    'lua/unit-launchers-tumbleweed.lua': 13,
+    'lua/launchers/unit-launcher-t3.lua': 13,
+    'lua/launchers/tumbleweed-launcher.lua': 13,
     'lua/geo+walls-t3.lua': 14,
-    // Game-wide rules run after every file that creates units
+    // Game-wide rules run after every file that creates units except the extra
+    // waves (see WAVES_PRIORITY)
     'lua/mini-artillery-off.lua': 20,
     'lua/shields-faint.lua': 20,
     'lua/beams-ignore-holos.lua': 20,
+    ...Object.fromEntries(
+        WAVE_IDS.map((id) => [getWaveFile(id), WAVES_PRIORITY])
+    ),
     // Performance options cover every unit, so they run last
-    'lua/effects-reduction.template.lua': 30,
-    'lua/death-effects-reduction.lua': 31,
+    'lua/effects-reduction.template.lua': PERFORMANCE_PRIORITY,
+    'lua/death-effects-reduction.lua': PERFORMANCE_PRIORITY + 1,
 } as const;
-
-/**
- * Default priority for Lua files not explicitly listed.
- * Placed after core files but before experimental features.
- */
-export const DEFAULT_LUA_PRIORITY = 99;
 
 /**
  * Base commands always included for Raptors mode.
@@ -110,7 +157,7 @@ export const BASE_COMMANDS = [
     '!nowasting all',
     '!bSet unit_restrictions_nonukes 1',
     '!bSet raptor_queen_count $queenCount$',
-    '!rename NuttyB CE $?[$lobbyName$]?$',
+    '!rename NuttyB CE $lobbyName$',
     '!bSet draft_mode fair',
     '!balance',
 ] as const;
@@ -130,25 +177,26 @@ export const BASE_TWEAKS = {
     ],
     tweakunits: [
         'lua/main-units.lua',
-        'lua/evocom-leg.lua',
-        'lua/evocom-arm.lua',
-        'lua/evocom-cor.lua',
+        'lua/commanders/evocom-leg.lua',
+        'lua/commanders/evocom-arm.lua',
+        'lua/commanders/evocom-cor.lua',
     ],
 } as const;
 
 export const CONFIGURATION_MAPPING: ValueMapping = {
-    challenges: {
-        description: 'Challenges',
-        values: {
-            None: undefined,
-            'Mini Bosses': { tweakdefs: ['lua/mini-bosses.lua'] },
-            'Mini Bosses Extended': {
-                tweakdefs: ['lua/mini-bosses-extended.lua'],
-            },
-            'Experimental Wave Challenge': {
-                tweakdefs: ['lua/wave-challenge.lua'],
-            },
-        },
+    waves: {
+        description: 'Waves',
+        values: Object.fromEntries(
+            WAVE_IDS.map((id) => [
+                id,
+                {
+                    tweakdefs: [
+                        getWaveFile(id),
+                        ...(WAVE_EXTRA_TWEAKDEFS[id] ?? []),
+                    ],
+                },
+            ])
+        ) as Record<WaveId, TweakValue>,
     },
     gameMap: {
         description: 'Map',
@@ -326,9 +374,18 @@ export const CONFIGURATION_MAPPING: ValueMapping = {
     ecoStyle: {
         description: 'Economy style',
         values: {
-            Classic: { tweakdefs: ['lua/eco-t3.lua', 'lua/eco-t4.lua'] },
-            // Evolving eco is added with its max tier in getMappedData()
+            Classic: { tweakdefs: ['lua/eco-t3.lua'] },
+            // Evolving eco comes with its max tier (ecoMaxTier)
             Evolving: undefined,
+        },
+    },
+    // Evolving eco has a T4 of its own
+    isT4Eco: {
+        description: 'T4 eco',
+        appliesWhen: (configuration) => configuration.ecoStyle === 'Classic',
+        values: {
+            true: { tweakdefs: ['lua/eco-t4.lua'] },
+            false: undefined,
         },
     },
     isRFLRPCRebalance: {
@@ -348,7 +405,7 @@ export const CONFIGURATION_MAPPING: ValueMapping = {
     isMegaNuke: {
         description: 'Mega Nuke',
         values: {
-            true: { tweakunits: ['lua/mega-nuke.lua'] },
+            true: { tweakdefs: ['lua/mega-nuke.lua'] },
             false: undefined,
         },
     },
@@ -376,14 +433,35 @@ export const CONFIGURATION_MAPPING: ValueMapping = {
     isT3UnitLauncher: {
         description: 'T3 unit launcher',
         values: {
-            true: { tweakdefs: ['lua/unit-launchers.lua'] },
+            true: { tweakdefs: ['lua/launchers/unit-launcher-t3.lua'] },
             false: undefined,
         },
     },
     isTumbleweedLauncher: {
         description: 'Epic Tumbleweed launcher',
         values: {
-            true: { tweakdefs: ['lua/unit-launchers-tumbleweed.lua'] },
+            true: { tweakdefs: ['lua/launchers/tumbleweed-launcher.lua'] },
+            false: undefined,
+        },
+    },
+    isArmComXp: {
+        description: 'Armada commander XP sharing',
+        values: {
+            true: { tweakdefs: ['lua/commanders/commander-xp-arm.lua'] },
+            false: undefined,
+        },
+    },
+    isCorComXp: {
+        description: 'Cortex commander XP sharing',
+        values: {
+            true: { tweakdefs: ['lua/commanders/commander-xp-cor.lua'] },
+            false: undefined,
+        },
+    },
+    isLegComXp: {
+        description: 'Legion commander XP sharing',
+        values: {
+            true: { tweakdefs: ['lua/commanders/commander-xp-leg.lua'] },
             false: undefined,
         },
     },
@@ -439,9 +517,16 @@ export const CONFIGURATION_MAPPING: ValueMapping = {
         description: 'T3 aide cap',
         values: {},
     },
-    // Added as a template parameter in getMappedData()
     ecoMaxTier: {
         description: 'Evolving eco max tier',
-        values: {},
+        appliesWhen: (configuration) => configuration.ecoStyle === 'Evolving',
+        values: Object.fromEntries(
+            ECO_MAX_TIERS.map((tier) => [
+                tier,
+                {
+                    tweakdefs: [`lua/eco-evo.template.lua{MAX_TIER=${tier}}`],
+                },
+            ])
+        ),
     },
 } as const;

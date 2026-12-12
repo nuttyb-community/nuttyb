@@ -1,40 +1,70 @@
 import {
-    CHALLENGES,
     type Configuration,
+    clampSetting,
     DEFAULT_CONFIGURATION,
-    ECO_MAX_TIERS,
-    ECO_STYLES,
-    EFFECTS_REDUCTION_LEVELS,
-    ENABLED_MILITARY_TIERS,
-    MAPS,
-    START_OPTIONS,
+    ENUM_SETTINGS,
+    NUMBER_RANGES,
+    type NumberSetting,
 } from '@/lib/command-generator/data/configuration';
+import {
+    MINI_BOSSES_WAVES,
+    toWaveIds,
+    type WaveId,
+} from '@/lib/command-generator/data/waves';
 
-/** Enum fields mapped to their allowed value sets, for sanitization. */
-const ENUM_FIELDS: {
-    [K in
-        | 'challenges'
-        | 'gameMap'
-        | 'start'
-        | 'enabledMilitaryTiers'
-        | 'ecoStyle'
-        | 'effectsReduction'
-        | 'ecoMaxTier']: readonly Configuration[K][];
-} = {
-    challenges: CHALLENGES,
-    gameMap: MAPS,
-    start: START_OPTIONS,
-    enabledMilitaryTiers: ENABLED_MILITARY_TIERS,
-    ecoStyle: ECO_STYLES,
-    effectsReduction: EFFECTS_REDUCTION_LEVELS,
-    ecoMaxTier: ECO_MAX_TIERS,
+/**
+ * The waves each option of the former Challenges setting turned on, so
+ * configurations saved with it keep their waves.
+ */
+const CHALLENGE_WAVES: Readonly<Record<string, readonly WaveId[]>> = {
+    None: [],
+    'Mini Bosses': MINI_BOSSES_WAVES,
+    'Mini Bosses Extended': toWaveIds([...MINI_BOSSES_WAVES, 'arm-com-boss']),
+    'Experimental Wave Challenge': toWaveIds([
+        'hive-assault-basic',
+        'land-swarmer-t3',
+        'air-scout-t2',
+        'evolved-motort4',
+        'hive-assault-heavy',
+        'hive-assault-superheavy',
+        'air-kamikaze-t2',
+        'matriarchs',
+        'queen-degenerative',
+    ]),
 };
+
+/**
+ * Rewrites a configuration saved before the extra waves and the T4 eco option
+ * into today's settings. Only old data has `challenges` or `isEcoT4`, so a
+ * sparse new configuration is never mistaken for one.
+ */
+function migrateLegacyConfiguration(
+    input: Record<string, unknown>
+): Record<string, unknown> {
+    const { challenges, isEcoT4, ...rest } = input;
+    if (challenges === undefined && isEcoT4 === undefined) return input;
+    return {
+        // T4 eco came with classic eco, and before that had its own setting
+        isT4Eco:
+            typeof isEcoT4 === 'boolean'
+                ? isEcoT4
+                : input.ecoStyle === 'Classic',
+        // The extra waves replaced the Challenges setting
+        ...(typeof challenges === 'string' &&
+            Object.hasOwn(CHALLENGE_WAVES, challenges) && {
+                waves: CHALLENGE_WAVES[challenges],
+            }),
+        // Settings saved alongside the old ones win
+        ...rest,
+    };
+}
 
 /**
  * Sanitizes an untrusted/unknown value into a complete, valid Configuration.
  * Unknown keys are dropped, enum fields fall back to defaults when the value
- * isn't in the allowed set, and primitive fields fall back to defaults when
- * the type doesn't match (or the number isn't finite).
+ * isn't in the allowed set, the extra waves keep only known waves, and
+ * primitive fields fall back to defaults when the type doesn't match (or the
+ * number isn't finite).
  *
  * @param partial Untrusted candidate configuration (e.g. parsed JSON)
  * @returns A complete, valid Configuration
@@ -48,7 +78,9 @@ export function sanitizeConfiguration(partial: unknown): Configuration {
         return { ...DEFAULT_CONFIGURATION };
     }
 
-    const input = partial as Record<string, unknown>;
+    const input = migrateLegacyConfiguration(
+        partial as Record<string, unknown>
+    );
     const result = { ...DEFAULT_CONFIGURATION };
     const validKeys = Object.keys(
         DEFAULT_CONFIGURATION
@@ -59,8 +91,16 @@ export function sanitizeConfiguration(partial: unknown): Configuration {
         const value = input[key];
         const defaultValue = DEFAULT_CONFIGURATION[key];
 
-        if (key in ENUM_FIELDS) {
-            const allowedValues = ENUM_FIELDS[key as keyof typeof ENUM_FIELDS];
+        if (key === 'waves') {
+            if (Array.isArray(value)) {
+                result.waves = toWaveIds(value);
+            }
+            continue;
+        }
+
+        if (key in ENUM_SETTINGS) {
+            const allowedValues =
+                ENUM_SETTINGS[key as keyof typeof ENUM_SETTINGS];
             if ((allowedValues as readonly unknown[]).includes(value)) {
                 (result as unknown as Record<string, unknown>)[key] = value;
             }
@@ -75,7 +115,10 @@ export function sanitizeConfiguration(partial: unknown): Configuration {
             continue;
         }
 
-        (result as unknown as Record<string, unknown>)[key] = value;
+        (result as unknown as Record<string, unknown>)[key] =
+            key in NUMBER_RANGES
+                ? clampSetting(key as NumberSetting, value as number)
+                : value;
     }
 
     return result;

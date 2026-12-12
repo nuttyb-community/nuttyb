@@ -1,0 +1,21 @@
+{
+    "$schema": "../schema.json",
+    "name": "Insane",
+    "description": "100 queens, 2× HP, Mini Bosses, Apex v2 tentacles, hives, swarmers and artillery",
+    "configuration": {
+        "raptorHpMult": 2,
+        "queenHpMult": 2,
+        "queenCount": 100,
+        "waves": [
+            "hive-assault-basic",
+            "land-swarmer-t3",
+            "land-assault-raptor",
+            "evolved-motort4",
+            "matrona",
+            "apex-tentacles-v2",
+            "mini-queen",
+            "consort",
+            "doombringer"
+        ]
+    }
+}

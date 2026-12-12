@@ -18,10 +18,7 @@
  * // -> '!bSet raptor_queen_count 12'
  */
 
-import {
-    type Configuration,
-    getDefaultLobbyNameTag,
-} from './data/configuration';
+import { type Configuration, getLobbyName } from './data/configuration';
 
 export type TemplateContext = Record<string, string>;
 
@@ -137,8 +134,9 @@ export function interpolateCommandTemplate(
     // 2. Replace remaining required variables
     result = replaceRequiredVariables(result, context);
 
-    // 3. Normalize whitespace (collapse multiple spaces, trim)
-    return result.replaceAll(/\s{2,}/g, ' ').trim();
+    // 3. Normalize whitespace: one command stays one line, whatever a preset
+    // file put in its values, and spaces collapse
+    return result.replaceAll(/\s+/g, ' ').trim();
 }
 
 /**
@@ -146,24 +144,16 @@ export function interpolateCommandTemplate(
  * Maps configuration properties to template variable names.
  *
  * @param config Configuration object
+ * @param presetName The active preset's name, while its settings are
+ * unchanged, for the lobby name
  * @returns Template context with all config values as strings
  */
 export function buildTemplateContext(
     config: Configuration,
     presetName?: string
 ): TemplateContext {
-    let lobbyNameValue = config.lobbyName?.trim() ?? '';
-    if (!lobbyNameValue) {
-        lobbyNameValue = getDefaultLobbyNameTag(config, presetName);
-    }
-
-    // Strip outer brackets because the template wraps it in brackets: $?[$lobbyName$]?$
-    if (lobbyNameValue.startsWith('[') && lobbyNameValue.endsWith(']')) {
-        lobbyNameValue = lobbyNameValue.slice(1, -1);
-    }
-
     return {
-        lobbyName: lobbyNameValue,
+        lobbyName: getLobbyName(config, presetName),
         gameMap: config.gameMap,
         start: config.start,
         // Numeric settings

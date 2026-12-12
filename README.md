@@ -14,6 +14,10 @@ Go to the [NuttyB CE Configurator](https://nuttyb-community.github.io/nuttyb/) p
 ## 📚 Documentation
 
 - **[Changelog](CHANGELOG.md)** - What's new in the configurator and tweaks. Also visible on the configurator's About page.
+- **[Preset guide](docs/Preset-guide.md)** - How to pick, make and share presets, and every setting a preset can hold.
+- **[Waves](lua/waves/README.md)** - How the extra waves work and when they spawn.
+- **[Launchers](lua/launchers/README.md)** - How the unit launchers are designed and priced.
+- **[Contributing](docs/CONTRIBUTING.md)** - How to work on the configurator and the tweaks.
 
 ## 👥 Contributors
 
@@ -24,7 +28,7 @@ This project has been made possible by the contributions of:
 - [rcorex](https://github.com/rcorex) - Raptor mechanics, spawn system, balance updates
 - [Fast](https://github.com/00fast00) - Launcher rebalance, recent features
 - [timuela](https://github.com/timuela) - Unit launcher range adjustments
-- [Lu5ck](https://github.com/Lu5ck) - Base64 automation, LRPC rebalance review
+- [Lu5ck](https://github.com/Lu5ck) - LRPC rebalance review, NuttyB game balance, configurable waves with spawn timing, NuttyB difficulty presets, preset import and export
 - [autolumn](https://github.com/autolumn) - Helper commands
 - [Willzyboi](https://github.com/willzyboi) - Original tweaks for buildable unit tiers, the single unit launcher, faint shields, slower T4 artillery and performance options, from [his configurator](https://github.com/willzyboi/nuttyb)
 - [Pyrem](https://github.com/relicus) - T4 Elysium
@@ -34,5 +38,5 @@ This project has been made possible by the contributions of:
 
 This project uses these open source licenses:
 
-- Original NuttyB tweaks: MIT License ([LICENSE-NuttyB.md](licenses/LICENSE-NuttyB.md)).
-- Configurator web application: Apache License Version 2.0 ([LICENSE-Configurator.md](licenses/LICENSE-Configurator.md)).
+- Original NuttyB tweaks: MIT License ([LICENSE-NuttyB.md](docs/licenses/LICENSE-NuttyB.md)).
+- Configurator web application: Apache License Version 2.0 ([LICENSE-Configurator.md](docs/licenses/LICENSE-Configurator.md)).

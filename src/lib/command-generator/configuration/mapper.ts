@@ -25,22 +25,26 @@ export function getMappedData(configuration: Configuration): {
         `lua/raptor-hp.template.lua{HP_MULTIPLIER=${configuration.raptorHpMult}}`,
         `lua/queen-hp.template.lua{HP_MULTIPLIER=${configuration.queenHpMult}}`,
         `lua/builders-t3.template.lua{T3_AIDE_CAP=${configuration.t3AideCap}}`,
-        ...(configuration.ecoStyle === 'Evolving'
-            ? [`lua/eco-evo.template.lua{MAX_TIER=${configuration.ecoMaxTier}}`]
-            : []),
     ];
 
     for (const configKey in configuration) {
         const configValue = configuration[configKey as keyof Configuration];
         const mapping = CONFIGURATION_MAPPING[configKey as keyof Configuration];
         if (!mapping) continue;
-        const tweakValue = mapping.values[
-            `${configValue}` as keyof typeof mapping.values
-        ] as TweakValue | undefined;
+        if (mapping.appliesWhen?.(configuration) === false) continue;
+        // A list setting (the extra waves) maps each of its items
+        const values: readonly unknown[] = Array.isArray(configValue)
+            ? configValue
+            : [configValue];
+        for (const value of values) {
+            const tweakValue = mapping.values[
+                `${value}` as keyof typeof mapping.values
+            ] as TweakValue | undefined;
 
-        commands.push(...(tweakValue?.command ?? []));
-        tweakunits.push(...(tweakValue?.tweakunits ?? []));
-        tweakdefs.push(...(tweakValue?.tweakdefs ?? []));
+            commands.push(...(tweakValue?.command ?? []));
+            tweakunits.push(...(tweakValue?.tweakunits ?? []));
+            tweakdefs.push(...(tweakValue?.tweakdefs ?? []));
+        }
     }
 
     return { commands, tweakunits, tweakdefs };

@@ -24,9 +24,6 @@
             evolution_target = 'legcomlvl2',
             evolution_condition = 'timer_global',
             evolution_timer = 420,
-            inheritxpratemultiplier = 0.5,
-            childreninheritxp = 'TURRET MOBILEBUILT',
-            parentsinheritxp = 'TURRET MOBILEBUILT',
         },
         weapondefs = {
             legcomlaser = {
@@ -109,9 +106,6 @@
         customparams = {
             evolution_condition = 'timer_global',
             evolution_timer = 1020,
-            inheritxpratemultiplier = 0.5,
-            childreninheritxp = 'TURRET MOBILEBUILT',
-            parentsinheritxp = 'TURRET MOBILEBUILT',
         },
         buildoptions = {
             'legrezbot',
@@ -164,9 +158,7 @@
                 weapontype = 'LaserCannon',
                 weaponvelocity = 2200,
                 damage = {
-                    bombers = 180,
                     default = 450,
-                    fighters = 110,
                     subs = 5,
                 },
             },
@@ -235,9 +227,6 @@
         customparams = {
             evolution_condition = 'timer_global',
             evolution_timer = 1440,
-            inheritxpratemultiplier = 0.5,
-            childreninheritxp = 'TURRET MOBILEBUILT',
-            parentsinheritxp = 'TURRET MOBILEBUILT',
         },
         buildoptions = {
             'legdeflector',
@@ -301,9 +290,7 @@
                 weapontype = 'LaserCannon',
                 weaponvelocity = 2500,
                 damage = {
-                    bombers = 180,
                     default = 650,
-                    fighters = 110,
                     subs = 5,
                 },
             },
@@ -375,9 +362,6 @@
         customparams = {
             evolution_condition = 'timer_global',
             evolution_timer = 1740,
-            inheritxpratemultiplier = 0.5,
-            childreninheritxp = 'TURRET MOBILEBUILT',
-            parentsinheritxp = 'TURRET MOBILEBUILT',
         },
         buildoptions = {
             'legdeflector',
@@ -460,9 +444,7 @@
                 weapontype = 'LaserCannon',
                 weaponvelocity = 3000,
                 damage = {
-                    bombers = 180,
                     default = 1750,
-                    fighters = 110,
                     subs = 5,
                 },
             },
@@ -531,11 +513,6 @@
         workertime = 1700,
         autoheal = 4500,
         health = 53900,
-        customparams = {
-            inheritxpratemultiplier = 0.5,
-            childreninheritxp = 'TURRET MOBILEBUILT',
-            parentsinheritxp = 'TURRET MOBILEBUILT',
-        },
         buildoptions = {
             'legdeflector',
             'legfus',

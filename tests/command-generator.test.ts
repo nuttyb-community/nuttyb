@@ -18,8 +18,6 @@ import {
 import {
     type Configuration,
     DEFAULT_CONFIGURATION,
-    type EcoStyle,
-    type EnabledMilitaryTiers,
 } from '@/lib/command-generator/data/configuration';
 import {
     BASE_COMMANDS,
@@ -28,15 +26,19 @@ import {
     DEFAULT_LUA_PRIORITY,
     LUA_PRIORITIES,
 } from '@/lib/command-generator/data/configuration-mapping';
+import {
+    getWaveFile,
+    WAVE_IDS,
+    type WaveId,
+} from '@/lib/command-generator/data/waves';
 import { type LuaSource, packLuaSources } from '@/lib/command-generator/packer';
 import { decode, encode } from '@/lib/encoders/base64';
 import {
     extractSourceManifest,
     parseSourceManifest,
 } from '@/lib/lua-utils/comment-handler';
-import type { Preset } from '@/lib/presets/registry';
+import { type Preset, parseBuiltInPresets } from '@/lib/presets/registry';
 import { resolvePresetTweaks } from '@/lib/presets/resolver';
-import type { TweakValue } from '@/types/types';
 
 import { getBundle } from './utils/bundle';
 
@@ -46,50 +48,14 @@ if (!bundle) {
 }
 const luaFiles = bundle.files;
 
-/**
- * Helper function to map configuration settings to expected commands and Lua files.
- * @param configuration Target configuration
- * @returns The list of expected commands and Lua file paths
- */
-function mapSettingsToConfig(configuration: Configuration): string[] {
-    // Interpolate any command templates in BASE_COMMANDS
-    const interpolatedBaseCommands = interpolateCommands(
-        BASE_COMMANDS,
-        configuration
-    );
-
-    const mapped: string[] = [
-        ...interpolatedBaseCommands,
-        ...BASE_TWEAKS.tweakdefs,
-        ...BASE_TWEAKS.tweakunits,
+/** Every command and Lua file the settings map to, which the generator must emit */
+function expectedOutputs(configuration: Configuration): string[] {
+    const { commands, tweakdefs, tweakunits } = getMappedData(configuration);
+    return [
+        ...interpolateCommands(commands, configuration),
+        ...tweakdefs,
+        ...tweakunits,
     ];
-
-    // Include always-enabled base tweaks
-
-    for (const configKey in configuration) {
-        const configValue = configuration[configKey as keyof Configuration];
-        const mapping = CONFIGURATION_MAPPING[configKey as keyof Configuration];
-        const tweakValue = mapping.values[
-            `${configValue}` as keyof typeof mapping.values
-        ] as TweakValue | undefined;
-
-        if (!tweakValue) continue;
-
-        // Process commands
-        const commands = tweakValue.command;
-        if (commands && commands.length > 0) {
-            mapped.push(...commands);
-        }
-
-        // Process Lua files (tweakdefs and tweakunits)
-        for (const paths of [tweakValue.tweakdefs, tweakValue.tweakunits]) {
-            if (paths && paths.length > 0) {
-                mapped.push(...paths);
-            }
-        }
-    }
-
-    return mapped;
 }
 
 /**
@@ -117,6 +83,23 @@ describe('Configuration data integrity', () => {
         }
     });
 
+    test('raptor HP costs load before the fixed raptor costs that override them', () => {
+        // Each wraps Spring.GetModOptions, and the last one loaded runs last
+        const hpPriority = LUA_PRIORITIES['lua/raptor-hp.template.lua'];
+        const fixedCostFiles = luaFiles
+            .filter(
+                (file) =>
+                    file.data.includes('GetModOptions = function') &&
+                    file.path !== 'lua/raptor-hp.template.lua'
+            )
+            .map((file) => file.path);
+
+        expect(fixedCostFiles).toContain('lua/main-defs.lua');
+        for (const path of fixedCostFiles) {
+            expect(LUA_PRIORITIES[path]).toBeGreaterThan(hpPriority);
+        }
+    });
+
     test('every referenced Lua file has an explicit priority', () => {
         const refs = [
             ...BASE_TWEAKS.tweakdefs,
@@ -132,6 +115,28 @@ describe('Configuration data integrity', () => {
         expect(refs.length).toBeGreaterThan(0);
         for (const ref of refs) {
             expect(LUA_PRIORITIES[cleanLuaPath(ref)]).toBeDefined();
+        }
+    });
+
+    test('every tweakunits file is a plain table', () => {
+        // BAR loads a tweakunits slot as `return <slot>`, so code such as a
+        // do...end block fails to parse and the whole slot is skipped
+        const unitRefs = [
+            ...BASE_TWEAKS.tweakunits,
+            ...Object.values(CONFIGURATION_MAPPING).flatMap((mapping) =>
+                Object.values(mapping.values).flatMap(
+                    (tweakValue) => tweakValue?.tweakunits ?? []
+                )
+            ),
+        ];
+
+        for (const ref of unitRefs) {
+            const path = cleanLuaPath(ref);
+            const code = luaFiles
+                .find((file) => file.path === path)
+                ?.data.replaceAll(/^(\s*--[^\n]*\n)*/g, '')
+                .trimStart();
+            expect({ path, start: code?.[0] }).toEqual({ path, start: '{' });
         }
     });
 
@@ -217,87 +222,121 @@ describe('Command generation', () => {
         validatePriorityOrder(tweakdefsSources);
         validatePriorityOrder(tweakunitsSources);
 
-        const expectedTweaks = mapSettingsToConfig(config);
+        const expectedTweaks = expectedOutputs(config);
         for (const expectedTweak of expectedTweaks) {
             expect(tweaks).toContain(expectedTweak);
         }
     });
 });
 
-describe('HP multipliers', () => {
-    test('fill the HP template parameters', () => {
-        const { tweakdefs } = getMappedData({
-            ...DEFAULT_CONFIGURATION,
-            raptorHpMult: 3,
-            queenHpMult: 2.5,
+describe('Extra waves', () => {
+    test('each have a file in the bundle', () => {
+        const paths = new Set(luaFiles.map((file) => file.path));
+        for (const id of WAVE_IDS) {
+            expect(paths.has(getWaveFile(id))).toBe(true);
+        }
+    });
+
+    test('Apex v2 tentacles load after main-defs, which gives them a build limit of 0', () => {
+        expect(
+            LUA_PRIORITIES[getWaveFile('apex-tentacles-v2')]
+        ).toBeGreaterThan(LUA_PRIORITIES['lua/main-defs.lua']);
+    });
+
+    const isWave = (path: string) => path.startsWith('lua/waves/');
+    const tweakdefsSlots = (
+        waves: readonly WaveId[],
+        customTweaks?: EnabledCustomTweak[]
+    ) =>
+        generateCommands(
+            { ...DEFAULT_CONFIGURATION, waves },
+            luaFiles,
+            customTweaks
+        ).commands.flatMap((command) =>
+            command.type === 'tweakdefs' && command.slot
+                ? [command.slot.sources.map(cleanLuaPath)]
+                : []
+        );
+    const performance = [
+        'lua/effects-reduction.template.lua',
+        'lua/death-effects-reduction.lua',
+    ];
+
+    test('get slots of their own, above the last slot of performance options', () => {
+        const slots = tweakdefsSlots(WAVE_IDS);
+        expect(slots.at(-1)).toEqual(performance);
+        const waveSlots = slots.filter((sources) => sources.some(isWave));
+        expect(waveSlots.flat()).toEqual(WAVE_IDS.map(getWaveFile));
+        // Contiguous, right above the last slot
+        expect(slots.slice(-1 - waveSlots.length, -1)).toEqual(waveSlots);
+
+        expect(tweakdefsSlots([]).at(-1)).toEqual(performance);
+    });
+
+    test('come before preset tweaks that replace nothing and custom tweaks, so those can change wave units', () => {
+        const tweak = (
+            source: EnabledCustomTweak['source'],
+            description: string
+        ): EnabledCustomTweak => ({
+            id: source === 'preset' ? 1 : 2,
+            description,
+            type: 'tweakdefs',
+            code: encode(
+                `-- ${description}\ndo\n    UnitDefs.raptor_consort.health = 1\nend`
+            ),
+            priority: 0,
+            source,
+            enabled: true,
         });
 
-        expect(tweakdefs).toContain(
-            'lua/raptor-hp.template.lua{HP_MULTIPLIER=3}'
-        );
-        expect(tweakdefs).toContain(
-            'lua/queen-hp.template.lua{HP_MULTIPLIER=2.5}'
-        );
+        const slots = tweakdefsSlots(WAVE_IDS, [
+            tweak('preset', 'Preset tweak'),
+            tweak('user', 'Custom tweak'),
+        ]);
+        expect(slots.slice(-3)).toEqual([
+            ['preset:Preset tweak'],
+            ['custom:Custom tweak'],
+            performance,
+        ]);
+        expect(slots.at(-4)?.every(isWave)).toBe(true);
     });
-});
 
-describe('T3 aide cap', () => {
-    test('fills the builders template parameter', () => {
-        const { tweakdefs } = getMappedData({
-            ...DEFAULT_CONFIGURATION,
-            t3AideCap: 40,
-        });
+    test('the packer starts a new slot at each slot break, even when the file fits', () => {
+        const sources: LuaSource[] = [1, 15, 15, 20, 21].map((priority, i) => ({
+            path: `lua/file${i}.lua`,
+            content: `do\n    local x${i} = ${i}\nend`,
+            priority,
+        }));
+        const slotSources = (slotBreaks?: number[]) =>
+            packLuaSources(sources, 'tweakdefs', slotBreaks).map(
+                (slot) => slot.sources
+            );
 
-        expect(tweakdefs).toContain(
-            'lua/builders-t3.template.lua{T3_AIDE_CAP=40}'
-        );
-    });
-});
-
-const ecoTweaks = (ecoStyle: EcoStyle, ecoMaxTier: number) =>
-    getMappedData({
-        ...DEFAULT_CONFIGURATION,
-        ecoStyle,
-        ecoMaxTier,
-    }).tweakdefs.filter((path) =>
-        /^lua\/eco-(t3|t4|evo\.template)\.lua/.test(path)
-    );
-
-describe('Economy style', () => {
-    test('classic uses T3 and T4 eco, not evolving eco', () => {
-        expect(ecoTweaks('Classic', 6)).toEqual([
-            'lua/eco-t3.lua',
-            'lua/eco-t4.lua',
+        expect(slotSources()).toEqual([sources.map((source) => source.path)]);
+        expect(slotSources([15, 20])).toEqual([
+            ['lua/file0.lua'],
+            ['lua/file1.lua', 'lua/file2.lua'],
+            ['lua/file3.lua', 'lua/file4.lua'],
+        ]);
+        // A break no file sits at starts a slot at the next file past it
+        expect(slotSources([10, 30])).toEqual([
+            ['lua/file0.lua'],
+            [
+                'lua/file1.lua',
+                'lua/file2.lua',
+                'lua/file3.lua',
+                'lua/file4.lua',
+            ],
         ]);
     });
 
-    test('evolving replaces T3 and T4 eco, at the chosen max tier', () => {
-        expect(ecoTweaks('Evolving', 6)).toEqual([
-            'lua/eco-evo.template.lua{MAX_TIER=6}',
-        ]);
-        expect(ecoTweaks('Evolving', 11)).toEqual([
-            'lua/eco-evo.template.lua{MAX_TIER=11}',
-        ]);
-    });
-});
-
-describe('Enabled military tiers', () => {
-    const militaryTemplate = 'lua/military-units.template.lua';
-
-    test('fill the lowest enabled tier, or leave the file out when all are enabled', () => {
-        const references = (enabledMilitaryTiers: EnabledMilitaryTiers) =>
-            getMappedData({
-                ...DEFAULT_CONFIGURATION,
-                enabledMilitaryTiers,
-            }).tweakdefs.filter((path) => path.startsWith(militaryTemplate));
-
-        expect(references('T1-T3')).toEqual([]);
-        expect(references('None')).toEqual([`${militaryTemplate}{MIN_TIER=4}`]);
-    });
-
-    test('load before every other tweak, so later tweaks keep the units they add', () => {
-        expect(LUA_PRIORITIES[militaryTemplate]).toBe(
-            Math.min(...Object.values(LUA_PRIORITIES))
+    test('all of them together still fit the tweak slots', () => {
+        const result = generateCommands(
+            { ...DEFAULT_CONFIGURATION, waves: WAVE_IDS },
+            luaFiles
+        );
+        expect(result.slotUsage.tweakdefs).toBeLessThanOrEqual(
+            MAX_SLOTS_PER_TYPE
         );
     });
 });
@@ -306,7 +345,7 @@ describe('Tweakunits plain table isolation', () => {
     test('Plain table tweakunits files get separate slots', () => {
         // Plain table format - starts with { after comments
         const plainTable1: LuaSource = {
-            path: 'lua/evocom-arm.lua',
+            path: 'lua/commanders/evocom-arm.lua',
             content: `--NuttyB Armada Com
 {
     armcom = { health = 5000 }
@@ -315,7 +354,7 @@ describe('Tweakunits plain table isolation', () => {
         };
 
         const plainTable2: LuaSource = {
-            path: 'lua/evocom-cor.lua',
+            path: 'lua/commanders/evocom-cor.lua',
             content: `--NuttyB Cortex Com
 return {
     corcom = { health = 5000 }
@@ -323,11 +362,10 @@ return {
             priority: 1,
         };
 
-        const result = packLuaSources([plainTable1, plainTable2], 'tweakunits');
+        const slots = packLuaSources([plainTable1, plainTable2], 'tweakunits');
 
         // Each plain table should get its own slot
-        expect(result.commands.length).toBe(2);
-        expect(result.slotUsage.used).toBe(2);
+        expect(slots.length).toBe(2);
     });
 
     test('Executable code tweakunits files can be merged', () => {
@@ -352,11 +390,10 @@ end`,
             priority: 7,
         };
 
-        const result = packLuaSources([execCode1, execCode2], 'tweakunits');
+        const slots = packLuaSources([execCode1, execCode2], 'tweakunits');
 
         // Executable code files can be merged into one slot
-        expect(result.commands.length).toBe(1);
-        expect(result.slotUsage.used).toBe(1);
+        expect(slots.length).toBe(1);
     });
 
     test('Mixed plain table and executable code get proper isolation', () => {
@@ -379,11 +416,10 @@ end`,
             priority: 6,
         };
 
-        const result = packLuaSources([plainTable, execCode], 'tweakunits');
+        const slots = packLuaSources([plainTable, execCode], 'tweakunits');
 
         // Plain table gets its own slot, exec code gets another
-        expect(result.commands.length).toBe(2);
-        expect(result.slotUsage.used).toBe(2);
+        expect(slots.length).toBe(2);
     });
 
     test('Tweakdefs files are not affected by plain table isolation', () => {
@@ -406,11 +442,10 @@ end`,
             priority: 1,
         };
 
-        const result = packLuaSources([defs1, defs2], 'tweakdefs');
+        const slots = packLuaSources([defs1, defs2], 'tweakdefs');
 
         // Tweakdefs should merge regardless of format
-        expect(result.commands.length).toBe(1);
-        expect(result.slotUsage.used).toBe(1);
+        expect(slots.length).toBe(1);
     });
 });
 
@@ -423,13 +458,10 @@ describe('Slot comment preservation', () => {
             priority: 1,
         };
 
-        const result = packLuaSources([source], 'tweakdefs');
-        expect(result.commands.length).toBe(1);
+        const slots = packLuaSources([source], 'tweakdefs');
+        expect(slots.length).toBe(1);
 
-        const base64 = result.commands[0].command.replace(
-            /^!bset tweakdefs\d* /,
-            ''
-        );
+        const base64 = slots[0].payload;
         const decoded = decode(base64);
 
         const lines = decoded.split('\n');
@@ -445,13 +477,10 @@ describe('Slot comment preservation', () => {
             priority: 1,
         };
 
-        const result = packLuaSources([source], 'tweakdefs');
-        expect(result.commands.length).toBe(1);
+        const slots = packLuaSources([source], 'tweakdefs');
+        expect(slots.length).toBe(1);
 
-        const base64 = result.commands[0].command.replace(
-            /^!bset tweakdefs\d* /,
-            ''
-        );
+        const base64 = slots[0].payload;
         const decoded = decode(base64);
 
         const lines = decoded.split('\n');
@@ -473,13 +502,10 @@ describe('Slot comment preservation', () => {
             priority: 2,
         };
 
-        const result = packLuaSources([source1, source2], 'tweakdefs');
-        expect(result.commands.length).toBe(1);
+        const slots = packLuaSources([source1, source2], 'tweakdefs');
+        expect(slots.length).toBe(1);
 
-        const base64 = result.commands[0].command.replace(
-            /^!bset tweakdefs\d* /,
-            ''
-        );
+        const base64 = slots[0].payload;
         const decoded = decode(base64);
 
         const lines = decoded.split('\n');
@@ -584,6 +610,20 @@ describe('Command size validation', () => {
         expect(Math.max(...slotIndices)).toBe(MAX_SLOTS_PER_TYPE - 1);
         expect(new Set(slotIndices).size).toBe(MAX_SLOTS_PER_TYPE);
         expect(result.droppedCustomTweaks.length).toBeGreaterThan(0);
+
+        // The performance options keep the last slot
+        const lastSlot = result.commands.find(
+            (cmd) =>
+                cmd.type === 'tweakdefs' &&
+                cmd.slot?.index === MAX_SLOTS_PER_TYPE - 1
+        );
+        expect(lastSlot?.slot?.sources.map(cleanLuaPath)).toEqual([
+            'lua/effects-reduction.template.lua',
+            'lua/death-effects-reduction.lua',
+        ]);
+        expect(lastSlot?.command).toStartWith(
+            `!bset tweakdefs${MAX_SLOTS_PER_TYPE - 1} `
+        );
     });
 
     test('Valid custom tweaks are allocated while oversized ones are dropped', () => {
@@ -638,7 +678,7 @@ describe('Command size validation', () => {
 describe('Preset replacement tweaks', () => {
     test('dynamically filters out replaced built-in files based on active configuration', () => {
         // 1. Get active paths for DEFAULT_CONFIGURATION
-        const activePaths = mapSettingsToConfig(DEFAULT_CONFIGURATION)
+        const activePaths = expectedOutputs(DEFAULT_CONFIGURATION)
             .map((p) => cleanLuaPath(p))
             .filter((p) => p.endsWith('.lua'));
 
@@ -659,7 +699,7 @@ describe('Preset replacement tweaks', () => {
                     description: 'Dynamic Single Replacement',
                     type: 'tweakdefs',
                     path: singleTarget,
-                    replaces: singleTarget,
+                    replaces: [singleTarget],
                 },
                 {
                     description: 'Dynamic Multi Replacement',
@@ -699,18 +739,13 @@ describe('Preset replacement tweaks', () => {
     });
 
     test('filters out actual replaced files from dynamic preset configs', () => {
-        const configs = luaFiles.filter((f) =>
-            /^public\/presets\/[^/]+\/config\.json$/.test(f.path)
-        );
-
         // Get the active paths under DEFAULT_CONFIGURATION, templates included
         const { tweakdefs, tweakunits } = getMappedData(DEFAULT_CONFIGURATION);
         const activePaths = new Set(
             [...tweakdefs, ...tweakunits].map((p) => cleanLuaPath(p))
         );
 
-        for (const config of configs) {
-            const parsed = JSON.parse(config.data) as Preset;
+        for (const parsed of parseBuiltInPresets(luaFiles)) {
             const mockRemoteFiles: Record<string, string> = {};
             for (const tweak of parsed.presetTweaks || []) {
                 if (tweak.path.startsWith('https://')) {
@@ -735,10 +770,9 @@ describe('Preset replacement tweaks', () => {
             // Assert correctness dynamically for each preset tweak
             for (const tweak of presetTweaks) {
                 if (tweak.replaces) {
-                    const targets = Array.isArray(tweak.replaces)
-                        ? tweak.replaces
-                        : [tweak.replaces];
-                    const cleanTargets = targets.map((t) => cleanLuaPath(t));
+                    const cleanTargets = tweak.replaces.map((t) =>
+                        cleanLuaPath(t)
+                    );
                     const allTargetsActive = cleanTargets.every((t) =>
                         activePaths.has(t)
                     );
@@ -767,5 +801,30 @@ describe('Preset replacement tweaks', () => {
                 }
             }
         }
+    });
+
+    // Preset parsing drops blank entries, so only an empty list gets here
+    test('an empty replaces list replaces nothing', () => {
+        const slotOf = (replaces?: string[]) => {
+            const result = generateCommands(DEFAULT_CONFIGURATION, luaFiles, [
+                {
+                    id: 1,
+                    description: 'Standalone',
+                    type: 'tweakdefs',
+                    code: encode('-- Standalone\ndo end'),
+                    priority: 0,
+                    source: 'preset',
+                    enabled: true,
+                    replaces,
+                },
+            ]);
+            return result.commands.find((command) =>
+                command.slot?.sources.includes('preset:Standalone')
+            )?.slot;
+        };
+
+        const standalone = slotOf(undefined);
+        expect(standalone?.sources).toEqual(['preset:Standalone']);
+        expect(slotOf([])).toEqual(standalone);
     });
 });

@@ -248,7 +248,6 @@ do
             maxthisunit = TPL_T3_AIDE_CAP,
             metalcost = 13400,
             speed = 25,
-            category = 'OBJECT',
             terraformspeed = 3000,
             turninplaceanglelimit = 1.890,
             turnrate = 1240,

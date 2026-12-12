@@ -15,6 +15,7 @@ import {
 
 import { LabelWithTooltip } from '@/components/common/label-with-tooltip';
 import { useConfiguratorContext } from '@/components/contexts/configurator-context';
+import { useCheckboxSetting } from '@/hooks/use-checkbox-setting';
 import { useNumberSetting } from '@/hooks/use-number-setting';
 import {
     ECO_MAX_TIERS,
@@ -23,11 +24,13 @@ import {
 
 export const EconomySection: React.FC = () => {
     const { configuration, setProperty } = useConfiguratorContext();
+    const isT4Eco = useCheckboxSetting('isT4Eco');
+    const isCrossFactionT2 = useCheckboxSetting('isCrossFactionT2');
 
-    const incomeMult = useNumberSetting('incomeMult', 0.1, 10);
-    const buildPowerMult = useNumberSetting('buildPowerMult', 0.1, 10);
-    const buildDistMult = useNumberSetting('buildDistMult', 0.5, 10);
-    const t3AideCap = useNumberSetting('t3AideCap', 1, 100);
+    const incomeMult = useNumberSetting('incomeMult');
+    const buildPowerMult = useNumberSetting('buildPowerMult');
+    const buildDistMult = useNumberSetting('buildDistMult');
+    const t3AideCap = useNumberSetting('t3AideCap');
 
     return (
         <Stack gap='md'>
@@ -46,14 +49,20 @@ export const EconomySection: React.FC = () => {
                     />
                 </Input.Wrapper>
                 {configuration.ecoStyle === 'Classic' && (
-                    <Text size='sm' color='dimmed'>
-                        T3 and T4 fusion reactors and energy converters are
-                        added to the game. T4 are non-explosive.
-                    </Text>
+                    <Stack gap='sm'>
+                        <Text size='sm' c='dimmed'>
+                            Adds T3 fusion reactors and energy converters.
+                        </Text>
+                        <Checkbox
+                            label='T4 eco'
+                            description="Adds T4 fusion reactors and energy converters, built by T2 constructors and T3 aides. They don't explode when destroyed."
+                            {...isT4Eco}
+                        />
+                    </Stack>
                 )}
                 {configuration.ecoStyle === 'Evolving' && (
                     <Stack gap='sm'>
-                        <Text size='sm' color='dimmed'>
+                        <Text size='sm' c='dimmed'>
                             T1+ fusion reactors and T2+ converters are
                             upgradeable by building the next tier on top, up to
                             the chosen max. T4+ buildings are non-explosive.
@@ -80,7 +89,7 @@ export const EconomySection: React.FC = () => {
                         label={
                             <LabelWithTooltip
                                 label='Resource income multiplier'
-                                tooltip='Affects both energy and metal production (0.1 - 10)'
+                                tooltip={`Affects both energy and metal production (${incomeMult.min} - ${incomeMult.max})`}
                             />
                         }
                         {...incomeMult}
@@ -92,7 +101,7 @@ export const EconomySection: React.FC = () => {
                         label={
                             <LabelWithTooltip
                                 label='Build power multiplier'
-                                tooltip='Affects build power (0.1 - 10). Suggest matching the resource income multiplier for balance.'
+                                tooltip={`Affects build power (${buildPowerMult.min} - ${buildPowerMult.max}). Suggest matching the resource income multiplier for balance.`}
                             />
                         }
                         {...buildPowerMult}
@@ -106,7 +115,7 @@ export const EconomySection: React.FC = () => {
                         label={
                             <LabelWithTooltip
                                 label='Build distance multiplier'
-                                tooltip='Defines how far you can build compared to vanilla BAR (0.5 - 10)'
+                                tooltip={`Defines how far you can build compared to vanilla BAR (${buildDistMult.min} - ${buildDistMult.max})`}
                             />
                         }
                         {...buildDistMult}
@@ -118,25 +127,18 @@ export const EconomySection: React.FC = () => {
                         label={
                             <LabelWithTooltip
                                 label='T3 aide cap'
-                                tooltip='How many ground and air T3 aides each player can have (1 - 100)'
+                                tooltip={`How many ground and air T3 aides each player can have (${t3AideCap.min} - ${t3AideCap.max})`}
                             />
                         }
                         {...t3AideCap}
                         step={1}
                         allowNegative={false}
-                        allowDecimal={false}
                     />
                 </SimpleGrid>
                 <Checkbox
                     label='Cross-faction T2 labs'
                     description="Build other factions' T2 labs at 70% extra cost"
-                    checked={configuration.isCrossFactionT2}
-                    onChange={(event) =>
-                        setProperty(
-                            'isCrossFactionT2',
-                            event.currentTarget.checked
-                        )
-                    }
+                    {...isCrossFactionT2}
                 />
             </Stack>
         </Stack>

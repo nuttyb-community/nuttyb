@@ -6,6 +6,7 @@ import { useRef, useState } from 'react';
 import {
     Alert,
     Button,
+    FileButton,
     Group,
     Modal,
     Stack,
@@ -17,11 +18,11 @@ import { IconFileImport } from '@tabler/icons-react';
 
 import { useConfiguratorContext } from '@/components/contexts/configurator-context';
 import { usePresetsContext } from '@/components/contexts/presets-context';
-import { computeConfigDiff } from '@/lib/presets/config-diff';
-import { parsePresetFile } from '@/lib/presets/preset-file';
+import { parsePresetsFile } from '@/lib/presets/preset-file';
+import { listPresetSettings } from '@/lib/presets/preset-settings';
 import type { Preset } from '@/lib/presets/registry';
 
-import { ConfigDiffTable } from './preset-details';
+import { SettingsTable } from './preset-details';
 import {
     getPathError,
     PresetTweakList,
@@ -65,9 +66,9 @@ const PresetForm: React.FC<PresetFormProps> = ({ preset, onClose }) => {
     // Empty tweak paths are only flagged after a save attempt
     const [hasTriedSave, setTriedSave] = useState(false);
 
-    const fileInputRef = useRef<HTMLInputElement>(null);
+    const resetRef = useRef<() => void>(null);
 
-    const configDiff = computeConfigDiff(presetConfiguration);
+    const settings = listPresetSettings(presetConfiguration);
 
     const handleSave = () => {
         setTriedSave(true);
@@ -92,28 +93,29 @@ const PresetForm: React.FC<PresetFormProps> = ({ preset, onClose }) => {
         onClose();
     };
 
-    const handleFileChange = async (
-        event: React.ChangeEvent<HTMLInputElement>
-    ) => {
-        const input = event.currentTarget;
-        const file = input.files?.[0];
+    const importFile = async (file: File | null) => {
         // Cleared so picking the same file again still fires a change
-        input.value = '';
+        resetRef.current?.();
         if (!file) return;
 
-        const result = parsePresetFile(await file.text());
+        // A file that cannot be read is reported as damaged
+        const result = parsePresetsFile(await file.text().catch(() => ''));
         if ('error' in result) {
             setImportError(result.error);
             return;
         }
+        if (result.presets.length > 1) {
+            setImportError(
+                'This file has several presets. To add them all, use Import… next to New preset.'
+            );
+            return;
+        }
 
-        const imported = result.preset;
+        const [imported] = result.presets;
         setPresetName(imported.name);
         setPresetDescription(imported.description);
-        if (imported.configuration) {
-            setPresetConfiguration(imported.configuration);
-            setSettingsSource('import');
-        }
+        setPresetConfiguration(imported.configuration);
+        setSettingsSource('import');
         setPresetTweaks(toFormRows(imported.presetTweaks));
         setImportError(null);
     };
@@ -171,13 +173,7 @@ const PresetForm: React.FC<PresetFormProps> = ({ preset, onClose }) => {
                     <Text size='sm'>
                         {SETTINGS_SOURCE_TEXT[settingsSource]}
                     </Text>
-                    {configDiff.length > 0 ? (
-                        <ConfigDiffTable overrides={configDiff} />
-                    ) : (
-                        <Text size='sm' c='dimmed'>
-                            Same as the default configuration.
-                        </Text>
-                    )}
+                    <SettingsTable rows={settings} />
                 </Stack>
 
                 <PresetTweakList
@@ -187,21 +183,22 @@ const PresetForm: React.FC<PresetFormProps> = ({ preset, onClose }) => {
                 />
 
                 <Group justify='space-between'>
-                    <input
-                        type='file'
-                        ref={fileInputRef}
-                        hidden
-                        accept='.json'
-                        onChange={(event) => void handleFileChange(event)}
-                    />
-                    <Button
-                        variant='subtle'
-                        color='gray'
-                        leftSection={<IconFileImport size={16} />}
-                        onClick={() => fileInputRef.current?.click()}
+                    <FileButton
+                        accept='.json,application/json'
+                        resetRef={resetRef}
+                        onChange={(file) => void importFile(file)}
                     >
-                        Import JSON…
-                    </Button>
+                        {(props) => (
+                            <Button
+                                {...props}
+                                variant='subtle'
+                                color='gray'
+                                leftSection={<IconFileImport size={16} />}
+                            >
+                                Import…
+                            </Button>
+                        )}
+                    </FileButton>
                     <Group gap='sm'>
                         <Button variant='default' onClick={onClose}>
                             Cancel

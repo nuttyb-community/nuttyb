@@ -40,7 +40,7 @@ const toFormRow = (t: Partial<PresetTweak>): TweakFormRow => ({
     description: t.description || '',
     type: t.type === 'tweakunits' ? 'tweakunits' : 'tweakdefs',
     path: t.path || '',
-    replaces: [t.replaces ?? []].flat().map(String),
+    replaces: t.replaces ?? [],
 });
 
 export const toFormRows = (tweaks: Partial<PresetTweak>[]): TweakFormRow[] =>

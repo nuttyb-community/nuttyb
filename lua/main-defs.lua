@@ -1,5 +1,5 @@
 -- MainDefs
--- NuttyB v1.52b Def Main
+-- NuttyB v1.52c Def Main
 -- Authors: ChrispyNut, BackBash
 -- https://github.com/nuttyb-community/nuttyb
 
@@ -156,6 +156,7 @@ for _, raptorTurretName in pairs({
     'raptor_turret_basic_t2_v1',
     'raptor_turret_basic_t3_v1',
     'raptor_turret_basic_t4_v1',
+    'raptor_turret_brood_t4_v1',
     'raptor_turret_burrow_t2_v1',
     'raptor_turret_emp_t2_v1',
     'raptor_turret_emp_t3_v1',
@@ -172,6 +173,21 @@ for _, raptorTurretName in pairs({
                 weapon.range = weapon.range / 2
             end
         end
+    end
+end
+
+-- BAR's high-trajectory Apex tentacles (added 2026-07-14) don't spawn unless
+-- the Apex v2 tentacles wave is on: a build limit of 0 makes BAR's turret
+-- spawner skip them. Removing them instead would break BAR's raptor configs,
+-- which look them up by name.
+for _, name in ipairs({
+    'raptor_turret_basic_t4_v2',
+    'raptor_turret_acid_t4_v2',
+    'raptor_turret_emp_t4_v2',
+    'raptor_turret_brood_t4_v2',
+}) do
+    if unitDefs[name] then
+        unitDefs[name].maxthisunit = 0
     end
 end
 
@@ -312,12 +328,7 @@ for _, data in ipairs(clones) do
     cloneUnit(data[1], data[2], data[3])
 end
 
-local oldUnitDef_Post = UnitDef_Post
-function UnitDef_Post(unitID, unitDef)
-    if oldUnitDef_Post and oldUnitDef_Post ~= UnitDef_Post then
-        oldUnitDef_Post(unitID, unitDef)
-    end
-
+do
     local basehp = (
         unitDefs['raptor_land_swarmer_basic_t1_v1']
         and unitDefs['raptor_land_swarmer_basic_t1_v1'].health
@@ -401,12 +412,9 @@ function UnitDef_Post(unitID, unitDef)
 
     local overrides = {
         raptor_hive_swarmer_basic = {
-            metalcost = 350,
-            nochasecategory = 'OBJECT',
             icontype = 'raptor_land_swarmer_basic_t1_v1',
         },
         raptor_hive_assault_basic = {
-            metalcost = 3000,
             health = 25000,
             speed = 20.0,
             nochasecategory = 'OBJECT',
@@ -414,7 +422,6 @@ function UnitDef_Post(unitID, unitDef)
             weapondefs = { aaweapon = weapon_common },
         },
         raptor_hive_assault_heavy = {
-            metalcost = 6000,
             health = 30000,
             speed = 17.0,
             nochasecategory = 'OBJECT',
@@ -422,7 +429,6 @@ function UnitDef_Post(unitID, unitDef)
             weapondefs = { aaweapon = weapon_common },
         },
         raptor_hive_assault_superheavy = {
-            metalcost = 9000,
             health = 35000,
             speed = 16.0,
             nochasecategory = 'OBJECT',
@@ -443,12 +449,11 @@ function UnitDef_Post(unitID, unitDef)
             },
         },
         raptor_acidspawnling = {
-            metalcost = 375,
-            energycost = 600,
             health = basehp * 2,
             icontype = 'raptor_land_swarmer_basic_t1_v1',
-            buildpic = 'raptors/raptorh1b.DDS',
-            objectname = 'Raptors/raptor_droneb.s3o',
+            -- It keeps the T1 swarmer's model: the drone model NuttyB gave
+            -- it lacks the firepoint piece the swarmer's script aims from,
+            -- and the drone's own script cannot fire a weapon.
             weapondefs = { throwup = weapon_throwup },
             weapons = {
                 [1] = {
@@ -482,6 +487,34 @@ function UnitDef_Post(unitID, unitDef)
                 end
             end
         end
+    end
+
+    -- BAR sets every raptor's metal and energy cost from its health after all
+    -- tweaks run, then calls Spring.GetModOptions() again while it loads the
+    -- weapons, so costs set from there are the ones the game keeps.
+    local costs = {
+        raptor_hive_swarmer_basic = { metalcost = 350 },
+        raptor_hive_assault_basic = { metalcost = 3000 },
+        raptor_hive_assault_heavy = { metalcost = 6000 },
+        raptor_hive_assault_superheavy = { metalcost = 9000 },
+        raptor_acidspawnling = { metalcost = 375, energycost = 600 },
+    }
+    local getModOptions = Spring.GetModOptions
+
+    ---@diagnostic disable-next-line: duplicate-set-field
+    Spring.GetModOptions = function(...)
+        local options = getModOptions(...)
+
+        for name, cost in pairs(costs) do
+            local def = unitDefs[name]
+            if def then
+                for key, value in pairs(cost) do
+                    def[key] = value
+                end
+            end
+        end
+
+        return options
     end
 end
 

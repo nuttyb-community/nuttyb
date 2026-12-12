@@ -1,19 +1,26 @@
 {
     "$schema": "../schema.json",
-    "id": "casual",
     "name": "Casual",
-    "description": "1.3× HP, 2× income",
-    "status": "enabled",
+    "description": "42 queens, 1.5× HP, 1.3× income, Mini Bosses",
     "configuration": {
-        "gameMap": "Full Metal Plate (12P)",
-        "lobbyName": "Raptors [Casual][1_3x QHP 1_3x HP]",
-        "raptorHpMult": 1.3,
-        "queenHpMult": 1.3,
-        "challenges": "None",
-        "start": "No rush",
-        "incomeMult": 2,
-        "buildPowerMult": 2,
-        "buildDistMult": 2,
-        "queenCount": 6
+        "raptorHpMult": 1.5,
+        "queenHpMult": 1.5,
+        "queenCount": 42,
+        "waves": [
+            "land-assault-raptor",
+            "matrona",
+            "mini-queen",
+            "consort",
+            "doombringer"
+        ],
+        "incomeMult": 1.3,
+        "buildPowerMult": 1.3,
+        "enabledMilitaryTiers": "T3",
+        "isT4Eco": true,
+        "isRFLRPCT4": true,
+        "isDefencesT4": true,
+        "t3AideCap": 10,
+        "isCorComXp": true,
+        "isLegComXp": true
     }
 }

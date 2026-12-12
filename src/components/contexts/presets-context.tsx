@@ -15,31 +15,38 @@ import { useConfiguratorContext } from '@/components/contexts/configurator-conte
 import { useLuaBundleContext } from '@/components/contexts/lua-bundle-context';
 import { useLocalStorage } from '@/hooks/use-local-storage';
 import type { EnabledCustomTweak } from '@/lib/command-generator/command-generator';
-import type { Configuration } from '@/lib/command-generator/data/configuration';
+import {
+    changedSettings,
+    isSameDifficulty,
+} from '@/lib/command-generator/data/configuration';
 import {
     ACTIVE_PRESET_ID_STORAGE_KEY,
     LOCAL_PRESETS_STORAGE_KEY,
 } from '@/lib/configuration-storage/keys';
-import { sanitizeConfiguration } from '@/lib/configuration-storage/storage';
-import { type Preset, parsePresetStatus } from '@/lib/presets/registry';
+import {
+    type ParsedPreset,
+    parseSavedPresets,
+} from '@/lib/presets/preset-file';
+import { type Preset, parseBuiltInPresets } from '@/lib/presets/registry';
 import { resolvePresetTweaks } from '@/lib/presets/resolver';
 import { isAllowedRemoteTweakUrl } from '@/lib/presets/tweak-url';
 
 interface PresetsContextValue {
     activePresetId: string | null;
-    /** Shown in the default lobby name tag */
+    /**
+     * The active preset's name, for the lobby name, while the settings play
+     * like it (see isSameDifficulty). Otherwise the lobby name says Custom.
+     */
     activePresetName?: string;
     activePresetTweaks: EnabledCustomTweak[];
     builtInPresets: Preset[];
     localPresets: Preset[];
     isModified: boolean;
     selectPreset: (id: string) => void;
-    savePreset: (
-        presetData: Omit<Preset, 'id' | 'isBuiltIn'>,
-        id?: string
-    ) => void;
+    savePreset: (presetData: ParsedPreset, id?: string) => void;
     deleteLocalPreset: (id: string) => void;
-    exportPreset: (id: string) => void;
+    /** Saves new presets after the user's own */
+    addLocalPresets: (presets: Preset[]) => void;
 }
 
 const PresetsContext = createContext<PresetsContextValue | undefined>(
@@ -67,68 +74,12 @@ export function PresetsProvider({ children }: { children: React.ReactNode }) {
     const [localPresets, setLocalPresets] = useLocalStorage<Preset[]>(
         LOCAL_PRESETS_STORAGE_KEY,
         [],
-        {
-            // Saved presets are never built-in, whatever the stored data says.
-            // The form has no status toggle any more, so none stay disabled.
-            onLoad: (stored) =>
-                stored.map((preset) => ({
-                    ...preset,
-                    isBuiltIn: false,
-                    status: 'enabled',
-                })),
-        }
+        { onLoad: parseSavedPresets }
     );
 
-    // Combine hardcoded base presets and dynamically loaded presets from the bundle
-    const parsedPresets = useMemo<Preset[]>(() => {
-        const dynamicPresets: Preset[] = [];
-        for (const file of luaFiles) {
-            // Check if file is a config.json inside a preset folder
-            // e.g. public/presets/example/config.json
-            const match = file.path.match(
-                /^public\/presets\/([^/]+)\/config\.json$/
-            );
-            if (match) {
-                try {
-                    const parsed = JSON.parse(file.data) as Partial<Preset>;
-                    if (parsed.name && parsed.configuration) {
-                        dynamicPresets.push({
-                            id: parsed.id || match[1], // fallback to folder name as id
-                            name: parsed.name,
-                            description: parsed.description || '',
-                            configuration: sanitizeConfiguration(
-                                parsed.configuration
-                            ),
-                            presetTweaks: parsed.presetTweaks || [],
-                            status: parsePresetStatus(parsed.status),
-                            isBuiltIn: true,
-                        });
-                    }
-                } catch (error) {
-                    console.error(
-                        `Failed to parse preset config from ${file.path}:`,
-                        error
-                    );
-                }
-            }
-        }
-        // Difficulty presets from easiest (Medium is 'default'), then the rest by name
-        const order = ['casual', 'easy', 'default', 'hard'];
-        dynamicPresets.sort((a, b) => {
-            const indexA = order.indexOf(a.id);
-            const indexB = order.indexOf(b.id);
-            if (indexA !== -1 && indexB !== -1) return indexA - indexB;
-            if (indexA !== -1) return -1;
-            if (indexB !== -1) return 1;
-            return a.name.localeCompare(b.name);
-        });
-        return dynamicPresets;
-    }, [luaFiles]);
-
-    // Disabled presets stay in the bundle but are hidden and unselectable
-    const builtInPresets = useMemo<Preset[]>(
-        () => parsedPresets.filter((p) => p.status !== 'disabled'),
-        [parsedPresets]
+    const builtInPresets = useMemo(
+        () => parseBuiltInPresets(luaFiles),
+        [luaFiles]
     );
 
     /** Finds a preset by ID across the enabled built-in and local presets. */
@@ -145,22 +96,13 @@ export function PresetsProvider({ children }: { children: React.ReactNode }) {
         [activePresetId, findPresetById]
     );
 
-    /** Applies all properties from a Configuration object to the current context. */
-    const applyConfiguration = useCallback(
-        (config: Configuration) => {
-            setConfiguration(config);
-        },
-        [setConfiguration]
-    );
-
     const [remoteFiles, setRemoteFiles] = useState<Record<string, string>>({});
     const fetchedUrlsRef = useRef<Set<string>>(new Set());
 
     useEffect(() => {
         if (!activePreset) return;
 
-        const tweaks = activePreset.presetTweaks || [];
-        const remoteUrls = tweaks
+        const remoteUrls = activePreset.presetTweaks
             .map((t) => t.path)
             .filter((path) => path.startsWith('https://'));
 
@@ -197,19 +139,13 @@ export function PresetsProvider({ children }: { children: React.ReactNode }) {
     }, [activePreset]);
 
     // Check if configuration differs from active preset configuration
-    const isModified = useMemo(() => {
-        if (!activePreset) return false;
-        // Compare only configuration keys
-        const presetConfig = activePreset.configuration;
-        for (const key of Object.keys(presetConfig) as Array<
-            keyof typeof presetConfig
-        >) {
-            if (configuration[key] !== presetConfig[key]) {
-                return true;
-            }
-        }
-        return false;
-    }, [activePreset, configuration]);
+    const isModified = useMemo(
+        () =>
+            activePreset !== null &&
+            changedSettings(configuration, activePreset.configuration).length >
+                0,
+        [activePreset, configuration]
+    );
 
     // Automatically save configuration changes to custom presets
     useEffect(() => {
@@ -225,10 +161,9 @@ export function PresetsProvider({ children }: { children: React.ReactNode }) {
             const currentLocal = prev.find((p) => p.id === activePresetId);
             if (!currentLocal) return prev;
 
-            // Configuration only has primitive values — stringify is safe
             if (
-                JSON.stringify(currentLocal.configuration) ===
-                JSON.stringify(configuration)
+                changedSettings(currentLocal.configuration, configuration)
+                    .length === 0
             )
                 return prev;
 
@@ -243,6 +178,12 @@ export function PresetsProvider({ children }: { children: React.ReactNode }) {
         });
     }, [configuration, activePresetId, setLocalPresets, builtInPresets]);
 
+    const activePresetName =
+        activePreset &&
+        isSameDifficulty(configuration, activePreset.configuration)
+            ? activePreset.name
+            : undefined;
+
     // Resolve active preset tweaks from file paths and inline codes
     const activePresetTweaks = useMemo<EnabledCustomTweak[]>(() => {
         if (!activePreset) return [];
@@ -254,28 +195,27 @@ export function PresetsProvider({ children }: { children: React.ReactNode }) {
             const preset = findPresetById(id);
             if (!preset) return;
 
-            applyConfiguration(preset.configuration);
+            setConfiguration(preset.configuration);
             setActivePresetId(id);
         },
-        [findPresetById, applyConfiguration, setActivePresetId]
+        [findPresetById, setConfiguration, setActivePresetId]
     );
 
     // If the stored active preset no longer exists (disabled, renamed or
     // removed built-in), fall back to the default preset.
     useEffect(() => {
-        if (parsedPresets.length === 0) return; // bundle still loading
+        if (builtInPresets.length === 0) return; // bundle still loading
         if (!activePresetId) return;
         if (!findPresetById(activePresetId)) selectPreset('default');
-    }, [parsedPresets, activePresetId, findPresetById, selectPreset]);
+    }, [builtInPresets, activePresetId, findPresetById, selectPreset]);
 
     const savePreset = useCallback(
-        (presetData: Omit<Preset, 'id' | 'isBuiltIn'>, id?: string) => {
+        (presetData: ParsedPreset, id?: string) => {
             const presetFields = {
                 name: presetData.name.trim(),
                 description: presetData.description || '',
-                status: presetData.status ?? 'enabled',
                 configuration: { ...presetData.configuration },
-                presetTweaks: presetData.presetTweaks || [],
+                presetTweaks: presetData.presetTweaks,
             };
 
             if (id) {
@@ -294,9 +234,9 @@ export function PresetsProvider({ children }: { children: React.ReactNode }) {
                 setActivePresetId(newPreset.id);
             }
 
-            applyConfiguration(presetData.configuration);
+            setConfiguration(presetData.configuration);
         },
-        [applyConfiguration, setLocalPresets, setActivePresetId]
+        [setConfiguration, setLocalPresets, setActivePresetId]
     );
 
     const deleteLocalPreset = useCallback(
@@ -309,60 +249,34 @@ export function PresetsProvider({ children }: { children: React.ReactNode }) {
         [activePresetId, setLocalPresets, selectPreset]
     );
 
-    const exportPreset = useCallback(
-        (id: string) => {
-            const preset = findPresetById(id);
-            if (!preset) return;
-
-            // Prepare export data including presetTweaks
-            const exportData = {
-                version: 1,
-                name: preset.name,
-                description: preset.description,
-                status: preset.status ?? 'enabled',
-                configuration: preset.configuration,
-                presetTweaks: preset.presetTweaks || [],
-            };
-
-            const dataStr =
-                'data:text/json;charset=utf-8,' +
-                encodeURIComponent(JSON.stringify(exportData, null, 2));
-            const downloadAnchor = document.createElement('a');
-            downloadAnchor.setAttribute('href', dataStr);
-            downloadAnchor.setAttribute(
-                'download',
-                `${preset.name.toLowerCase().replaceAll(/[^a-z0-9]/g, '_')}_preset.json`
-            );
-            document.body.append(downloadAnchor);
-            downloadAnchor.click();
-            downloadAnchor.remove();
-        },
-        [findPresetById]
+    const addLocalPresets = useCallback(
+        (presets: Preset[]) => setLocalPresets((prev) => [...prev, ...presets]),
+        [setLocalPresets]
     );
 
     const value = useMemo(
         () => ({
             activePresetId,
-            activePresetName: activePreset?.name,
+            activePresetName,
             activePresetTweaks,
             builtInPresets,
             localPresets,
             isModified,
             selectPreset,
             deleteLocalPreset,
-            exportPreset,
+            addLocalPresets,
             savePreset,
         }),
         [
             activePresetId,
-            activePreset,
             activePresetTweaks,
+            activePresetName,
             builtInPresets,
             localPresets,
             isModified,
             selectPreset,
             deleteLocalPreset,
-            exportPreset,
+            addLocalPresets,
             savePreset,
         ]
     );

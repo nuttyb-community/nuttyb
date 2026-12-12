@@ -10,7 +10,12 @@ import {
     interpolateCommandTemplate,
     isCommandTemplate,
 } from '@/lib/command-generator/command-template';
-import { DEFAULT_CONFIGURATION } from '@/lib/command-generator/data/configuration';
+import {
+    DEFAULT_CONFIGURATION,
+    getLobbyName,
+    isSameDifficulty,
+} from '@/lib/command-generator/data/configuration';
+import { BASE_COMMANDS } from '@/lib/command-generator/data/configuration-mapping';
 
 describe('isCommandTemplate', () => {
     test('detects template with $variable$ pattern', () => {
@@ -168,24 +173,35 @@ describe('buildTemplateContext', () => {
     test('builds context from configuration', () => {
         const context = buildTemplateContext(DEFAULT_CONFIGURATION);
 
-        expect(context.lobbyName).toBe('Raptors [Mini Bosses][No Mex]');
+        expect(context.lobbyName).toBe('[Custom][1_3x QHP 1_3x HP]');
         expect(context.gameMap).toBe('Full Metal Plate (12P)');
         expect(context.start).toBe('No rush');
     });
 
-    test('trims lobby name', () => {
+    test('trims a custom name tag and puts it in brackets', () => {
         const context = buildTemplateContext({
             ...DEFAULT_CONFIGURATION,
             lobbyName: '  My Game  ',
         });
 
-        expect(context.lobbyName).toBe('My Game');
+        expect(context.lobbyName).toBe('[My Game][Custom][1_3x QHP 1_3x HP]');
     });
 
-    test('puts the preset name in the default lobby name tag', () => {
-        const context = buildTemplateContext(DEFAULT_CONFIGURATION, 'Medium');
+    test('keeps the brackets a custom name tag brings', () => {
+        const context = buildTemplateContext({
+            ...DEFAULT_CONFIGURATION,
+            lobbyName: '[My Game][Chill]',
+        });
 
-        expect(context.lobbyName).toBe('Raptors [Mini Bosses][Medium][No Mex]');
+        expect(context.lobbyName).toBe(
+            '[My Game][Chill][Custom][1_3x QHP 1_3x HP]'
+        );
+    });
+
+    test('puts the preset name in the lobby name', () => {
+        const context = buildTemplateContext(DEFAULT_CONFIGURATION, 'Normal');
+
+        expect(context.lobbyName).toBe('[Normal][1_3x QHP 1_3x HP]');
     });
 });
 
@@ -193,7 +209,7 @@ describe('interpolateCommands', () => {
     test('interpolates template commands', () => {
         const commands = [
             '!preset coop',
-            '!rename NuttyB CE $?[$lobbyName$]?$',
+            '!rename NuttyB CE $lobbyName$',
             '!balance',
         ];
 
@@ -205,7 +221,7 @@ describe('interpolateCommands', () => {
 
         expect(result).toEqual([
             '!preset coop',
-            '!rename NuttyB CE [Raptors [Mini Bosses][Medium][No Mex]]',
+            '!rename NuttyB CE [Medium][1_3x QHP 1_3x HP]',
             '!balance',
         ]);
     });
@@ -221,7 +237,7 @@ describe('interpolateCommands', () => {
     test('handles mixed template and non-template commands', () => {
         const commands = [
             '!preset coop',
-            '!rename NuttyB CE $?[$lobbyName$]?$',
+            '!rename NuttyB CE $lobbyName$',
             '!teamsize 12',
         ];
 
@@ -234,8 +250,74 @@ describe('interpolateCommands', () => {
 
         expect(result).toEqual([
             '!preset coop',
-            '!rename NuttyB CE [Epic Battle]',
+            '!rename NuttyB CE [Epic Battle][Custom][1_3x QHP 1_3x HP]',
             '!teamsize 12',
         ]);
+    });
+});
+
+describe('Lobby name', () => {
+    const rename = (presetName?: string, lobbyName = '') =>
+        interpolateCommands(
+            BASE_COMMANDS,
+            { ...DEFAULT_CONFIGURATION, lobbyName },
+            presetName
+        ).find((command) => command.startsWith('!rename'));
+
+    test('names the preset or Custom, then the HP multipliers', () => {
+        expect(rename('Normal')).toBe(
+            '!rename NuttyB CE [Normal][1_3x QHP 1_3x HP]'
+        );
+        expect(rename()).toBe('!rename NuttyB CE [Custom][1_3x QHP 1_3x HP]');
+    });
+
+    test('writes the HP multipliers without dots', () => {
+        expect(
+            getLobbyName(
+                { lobbyName: '', queenHpMult: 2, raptorHpMult: 1.5 },
+                'Hard'
+            )
+        ).toBe('[Hard][2x QHP 1_5x HP]');
+    });
+
+    test('a name tag goes before the preset and the HP multipliers', () => {
+        expect(rename('Normal', 'Epic Battle')).toBe(
+            '!rename NuttyB CE [Epic Battle][Normal][1_3x QHP 1_3x HP]'
+        );
+    });
+
+    // The copied commands are one per line, so a line break would run the
+    // rest of the name as a lobby command
+    test('line breaks in a name stay on the rename line', () => {
+        expect(rename('Fun\n!kick all')).toBe(
+            '!rename NuttyB CE [Fun !kick all][1_3x QHP 1_3x HP]'
+        );
+        expect(rename(undefined, 'Epic\r\n!kick all')).toBe(
+            '!rename NuttyB CE [Epic !kick all][Custom][1_3x QHP 1_3x HP]'
+        );
+    });
+
+    test('counts only settings that change the game', () => {
+        const preset = DEFAULT_CONFIGURATION;
+        expect(isSameDifficulty({ ...preset }, preset)).toBe(true);
+        expect(
+            isSameDifficulty(
+                {
+                    ...preset,
+                    gameMap: 'Raptor Crater (16P)',
+                    lobbyName: 'Mine',
+                    effectsReduction: 'Heavy',
+                    isReducedDeathEffects: !preset.isReducedDeathEffects,
+                },
+                preset
+            )
+        ).toBe(true);
+        expect(isSameDifficulty({ ...preset, queenCount: 50 }, preset)).toBe(
+            false
+        );
+        expect(isSameDifficulty({ ...preset, waves: [] }, preset)).toBe(false);
+        expect(
+            isSameDifficulty({ ...preset, start: 'Zero grace' }, preset)
+        ).toBe(false);
     });
 });

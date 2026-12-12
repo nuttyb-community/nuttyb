@@ -19,7 +19,7 @@ export const ResetButton: React.FC = () => {
     const [isConfirming, { close: closeConfirm, toggle: toggleConfirm }] =
         useDisclosure(false);
 
-    // Back to the Medium preset, which carries the default configuration
+    // Back to the Normal preset, which carries the default configuration
     const handleReset = () => {
         selectPreset('default');
         clearEnabledTweaks();
@@ -63,7 +63,7 @@ export const ResetButton: React.FC = () => {
                 <Stack gap='sm'>
                     <Text fw={700}>Reset everything?</Text>
                     <Text size='sm'>
-                        This selects the Medium preset, which puts every setting
+                        This selects the Normal preset, which puts every setting
                         back to its default, including the lobby name tag. Your
                         custom tweaks are turned off.
                     </Text>

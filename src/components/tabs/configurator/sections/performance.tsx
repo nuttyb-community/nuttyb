@@ -12,10 +12,12 @@ import {
 } from '@mantine/core';
 
 import { useConfiguratorContext } from '@/components/contexts/configurator-context';
+import { useCheckboxSetting } from '@/hooks/use-checkbox-setting';
 import { EFFECTS_REDUCTION_LEVELS } from '@/lib/command-generator/data/configuration';
 
 export const PerformanceSection: React.FC = () => {
     const { configuration, setProperty } = useConfiguratorContext();
+    const isReducedDeathEffects = useCheckboxSetting('isReducedDeathEffects');
 
     return (
         <Stack gap='md'>
@@ -24,6 +26,7 @@ export const PerformanceSection: React.FC = () => {
                 <Input.Wrapper
                     label='Effects reduction'
                     description='Light trims trails on the T4 units and shrinks harmless raptor death blasts, Medium also on raptors with smaller impacts, Heavy on every unit and drops tracks and building decals. Combat stays the same.'
+                    size='md'
                 >
                     <SegmentedControl
                         display='flex'
@@ -37,13 +40,7 @@ export const PerformanceSection: React.FC = () => {
                 <Checkbox
                     label='Reduced death effects'
                     description='Hides death and crash particles; explosion damage and wrecks stay the same'
-                    checked={configuration.isReducedDeathEffects}
-                    onChange={(event) =>
-                        setProperty(
-                            'isReducedDeathEffects',
-                            event.currentTarget.checked
-                        )
-                    }
+                    {...isReducedDeathEffects}
                 />
             </SimpleGrid>
         </Stack>

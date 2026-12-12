@@ -13,6 +13,7 @@ import { ExtrasSection } from './sections/extras';
 import { GeneralSettingsSection } from './sections/general-settings';
 import { MilitarySection } from './sections/military';
 import { PerformanceSection } from './sections/performance';
+import { WavesSection } from './sections/waves';
 
 export const Configurator: React.FC = () => (
     <Stack gap='lg'>
@@ -29,8 +30,10 @@ export const Configurator: React.FC = () => (
                 <DifficultySection />
                 <EconomySection />
                 <MilitarySection />
-                <ExtrasSection />
             </SimpleGrid>
+            {/* Full width: the wave timelines need it */}
+            <WavesSection />
+            <ExtrasSection />
             <PerformanceSection />
             <CustomTweaksSection />
         </Stack>

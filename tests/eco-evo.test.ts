@@ -51,7 +51,7 @@ type Faction = (typeof FACTIONS)[number];
 
 // BAR's table helpers (common/tablefunctions.lua) and the unit defs the
 // template reads. Build option orders follow BAR's T2 constructors,
-// builders-t3.template.lua's T3 aides and evocom-arm.lua's commanders.
+// builders-t3.template.lua's T3 aides and commanders/evocom-arm.lua's commanders.
 const MOCK_DEFS = `
 function table.copy(t)
     local copy = {}

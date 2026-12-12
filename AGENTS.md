@@ -53,14 +53,15 @@ Task-specific guides for coding agents live in `.claude/skills/` (Claude Code lo
 - **`lua-tweaks`** — creating/modifying Lua tweak files: edit→sync→test workflow, wiring files into the configurator, and BAR engine gotchas (load order, `table.merge`/buildoptions semantics, slot limits).
 - **`configurator-data`** — adding/changing configurator settings and built-in presets: the cross-file checklist and a map of the command-generation pipeline.
 
-Known defects and the ranked improvement backlog are in `docs/proposals.md` — check it before fixing anything in `src/lib/command-generator/`.
-
 ## Architecture
 
 ### Key Directories
 
 - `docs/`: Documentation files, including contributing guidelines
 - `lua/`: Lua sources code for NuttyB tweaks
+    - `waves/`: One file per extra wave; the README explains wave timing
+    - `launchers/`: Unit launchers; the README explains their cost and design
+    - `commanders/`: Commander tweaks, including XP sharing
 - `src/app/`: Next.js 16 App Router pages
     - `/`: Landing page
     - `/configurator`: Main configuration interface, including custom tweaks
@@ -69,6 +70,9 @@ Known defects and the ranked improvement backlog are in `docs/proposals.md` — 
 - `src/components/`: React components (uses Mantine UI library)
 - `src/lib/`: Common reusable business logic
     - `command-generator/`: Generates lobby commands and bundles
+    - `presets/`: Reads, checks and orders presets
+    - `waves/`: Builds the wave timeline
+    - `changelog/`: Reads `CHANGELOG.md` for the About page; it ignores `###` headings, so keep entries as flat bullet lists
     - `lua-utils/`: Lua file parsing and manipulation
     - `encoders/`: Base64 encoding utilities
     - `configuration-storage/`: Browser storage for user configs

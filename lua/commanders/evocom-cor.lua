@@ -9,9 +9,6 @@
             evolution_target = 'corcomlvl2',
             evolution_condition = 'timer_global',
             evolution_timer = 420,
-            inheritxpratemultiplier = 0.5,
-            childreninheritxp = 'TURRET MOBILEBUILT',
-            parentsinheritxp = 'TURRET MOBILEBUILT',
         },
         autoheal = 80,
         speed = 45,
@@ -29,9 +26,7 @@
             corcomlaser = {
                 range = 370,
                 damage = {
-                    bombers = 180,
                     default = 260,
-                    fighters = 110,
                     subs = 5,
                 },
             },
@@ -104,9 +99,6 @@
             evolution_timer = 1320,
             shield_power = 500,
             shield_radius = 100,
-            inheritxpratemultiplier = 0.5,
-            childreninheritxp = 'TURRET MOBILEBUILT',
-            parentsinheritxp = 'TURRET MOBILEBUILT',
         },
         weapondefs = {
             armcomlaser = {
@@ -141,9 +133,7 @@
                 weapontype = 'BeamLaser',
                 weaponvelocity = 900,
                 damage = {
-                    bombers = 180,
                     default = 1500,
-                    fighters = 110,
                     subs = 5,
                 },
             },
@@ -186,7 +176,7 @@
                 damage = {
                     commanders = 0,
                     default = 20000,
-                    raptors = 10000,
+                    raptor = 10000,
                 },
             },
         },
@@ -264,9 +254,6 @@
             evolution_target = 'corcomlvl4',
             evolution_condition = 'timer_global',
             evolution_timer = 1740,
-            inheritxpratemultiplier = 0.5,
-            childreninheritxp = 'TURRET MOBILEBUILT',
-            parentsinheritxp = 'TURRET MOBILEBUILT',
         },
         weapondefs = {
             corcomlaser = {
@@ -346,7 +333,7 @@
                     commanders = 0,
                     default = 20000,
                     scavboss = 1000,
-                    raptors = 10000,
+                    raptor = 10000,
                 },
             },
         },
@@ -423,9 +410,6 @@
         customparams = {
             shield_power = 500,
             shield_radius = 100,
-            inheritxpratemultiplier = 0.5,
-            childreninheritxp = 'TURRET MOBILEBUILT',
-            parentsinheritxp = 'TURRET MOBILEBUILT',
         },
         weapondefs = {
             CORCOMLASER = {
@@ -506,7 +490,7 @@
                     commanders = 0,
                     default = 20000,
                     scavboss = 1000,
-                    raptors = 10000,
+                    raptor = 10000,
                 },
             },
             corcomeyelaser = {

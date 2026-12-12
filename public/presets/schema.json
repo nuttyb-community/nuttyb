@@ -8,28 +8,44 @@
     "properties": {
         "$schema": { "type": "string" },
         "version": { "const": 1 },
-        "id": {
-            "type": "string",
-            "description": "Falls back to the folder name for hosted presets"
-        },
         "name": { "type": "string", "minLength": 1 },
         "description": {
             "type": "string",
             "description": "Shown on the preset card"
         },
-        "status": { "enum": ["enabled", "disabled"], "default": "enabled" },
+        "status": {
+            "enum": ["enabled", "disabled"],
+            "default": "enabled",
+            "description": "A disabled preset ships in the bundle but is not shown"
+        },
         "configuration": {
             "type": "object",
             "description": "Sparse merge over the defaults",
             "additionalProperties": false,
             "properties": {
-                "challenges": {
-                    "enum": [
-                        "None",
-                        "Mini Bosses",
-                        "Mini Bosses Extended",
-                        "Experimental Wave Challenge"
-                    ]
+                "waves": {
+                    "type": "array",
+                    "items": {
+                        "enum": [
+                            "hive-assault-basic",
+                            "land-swarmer-t3",
+                            "air-scout-t2",
+                            "land-assault-raptor",
+                            "evolved-motort4",
+                            "hive-assault-heavy",
+                            "matrona",
+                            "apex-tentacles-v2",
+                            "mini-queen",
+                            "arm-com-boss",
+                            "queen-degenerative",
+                            "hive-assault-superheavy",
+                            "consort",
+                            "air-kamikaze-t2",
+                            "matriarchs",
+                            "doombringer"
+                        ]
+                    },
+                    "uniqueItems": true
                 },
                 "gameMap": {
                     "enum": [
@@ -53,6 +69,7 @@
                 "lobbyName": { "type": "string" },
                 "enabledMilitaryTiers": { "enum": ["None", "T3", "T2-T3", "T1-T3"] },
                 "ecoStyle": { "enum": ["Classic", "Evolving"] },
+                "isT4Eco": { "type": "boolean" },
                 "isRFLRPCRebalance": { "type": "boolean" },
                 "isRFLRPCT4": { "type": "boolean" },
                 "isMegaNuke": { "type": "boolean" },
@@ -61,6 +78,9 @@
                 "isDefencesT4": { "type": "boolean" },
                 "isT3UnitLauncher": { "type": "boolean" },
                 "isTumbleweedLauncher": { "type": "boolean" },
+                "isArmComXp": { "type": "boolean" },
+                "isCorComXp": { "type": "boolean" },
+                "isLegComXp": { "type": "boolean" },
                 "effectsReduction": { "enum": ["Off", "Light", "Medium", "Heavy"] },
                 "isReducedDeathEffects": { "type": "boolean" },
                 "raptorHpMult": { "type": "number", "minimum": 0.1, "maximum": 10 },
