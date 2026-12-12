@@ -184,16 +184,20 @@ export function isSameDifficulty(
 }
 
 /**
- * The lobby name after "NuttyB CE", e.g. "Raptors [Normal][1_3x QHP 1_3x HP]":
- * the preset, or Custom once its settings change, and the HP multipliers.
+ * The lobby name after "NuttyB CE", e.g. "[Chill][Normal][1_3x QHP 1_3x HP]":
+ * the name tag if there is one, the preset, or Custom once its settings
+ * change, and the HP multipliers. BAR adds "Raptors" itself.
  *
  * @param presetName The active preset's name, while its settings are unchanged
  */
-export function getDefaultLobbyNameTag(
-    config: Pick<Configuration, 'queenHpMult' | 'raptorHpMult'>,
+export function getLobbyName(
+    config: Pick<Configuration, 'lobbyName' | 'queenHpMult' | 'raptorHpMult'>,
     presetName?: string
 ): string {
+    // A name tag that brings its own brackets is kept as typed
+    const tag = config.lobbyName?.trim() ?? '';
+    const tagPart = !tag || tag.startsWith('[') ? tag : `[${tag}]`;
     // Lobby names have no dots: 1.5 reads 1_5
     const mult = (value: number) => String(value).replace('.', '_');
-    return `Raptors [${presetName ?? 'Custom'}][${mult(config.queenHpMult)}x QHP ${mult(config.raptorHpMult)}x HP]`;
+    return `${tagPart}[${presetName ?? 'Custom'}][${mult(config.queenHpMult)}x QHP ${mult(config.raptorHpMult)}x HP]`;
 }

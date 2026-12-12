@@ -12,7 +12,7 @@ import {
 } from '@/lib/command-generator/command-template';
 import {
     DEFAULT_CONFIGURATION,
-    getDefaultLobbyNameTag,
+    getLobbyName,
     isSameDifficulty,
 } from '@/lib/command-generator/data/configuration';
 import { BASE_COMMANDS } from '@/lib/command-generator/data/configuration-mapping';
@@ -173,7 +173,7 @@ describe('buildTemplateContext', () => {
     test('builds context from configuration', () => {
         const context = buildTemplateContext(DEFAULT_CONFIGURATION);
 
-        expect(context.lobbyName).toBe('Raptors [Custom][1_3x QHP 1_3x HP]');
+        expect(context.lobbyName).toBe('[Custom][1_3x QHP 1_3x HP]');
         expect(context.gameMap).toBe('Full Metal Plate (12P)');
         expect(context.start).toBe('No rush');
     });
@@ -184,22 +184,24 @@ describe('buildTemplateContext', () => {
             lobbyName: '  My Game  ',
         });
 
-        expect(context.lobbyName).toBe('[My Game]');
+        expect(context.lobbyName).toBe('[My Game][Custom][1_3x QHP 1_3x HP]');
     });
 
     test('keeps the brackets a custom name tag brings', () => {
         const context = buildTemplateContext({
             ...DEFAULT_CONFIGURATION,
-            lobbyName: '[My Game][No Mex]',
+            lobbyName: '[My Game][Chill]',
         });
 
-        expect(context.lobbyName).toBe('[My Game][No Mex]');
+        expect(context.lobbyName).toBe(
+            '[My Game][Chill][Custom][1_3x QHP 1_3x HP]'
+        );
     });
 
-    test('puts the preset name in the default name tag', () => {
+    test('puts the preset name in the lobby name', () => {
         const context = buildTemplateContext(DEFAULT_CONFIGURATION, 'Normal');
 
-        expect(context.lobbyName).toBe('Raptors [Normal][1_3x QHP 1_3x HP]');
+        expect(context.lobbyName).toBe('[Normal][1_3x QHP 1_3x HP]');
     });
 });
 
@@ -219,7 +221,7 @@ describe('interpolateCommands', () => {
 
         expect(result).toEqual([
             '!preset coop',
-            '!rename NuttyB CE Raptors [Medium][1_3x QHP 1_3x HP]',
+            '!rename NuttyB CE [Medium][1_3x QHP 1_3x HP]',
             '!balance',
         ]);
     });
@@ -248,7 +250,7 @@ describe('interpolateCommands', () => {
 
         expect(result).toEqual([
             '!preset coop',
-            '!rename NuttyB CE [Epic Battle]',
+            '!rename NuttyB CE [Epic Battle][Custom][1_3x QHP 1_3x HP]',
             '!teamsize 12',
         ]);
     });
@@ -264,25 +266,23 @@ describe('Lobby name', () => {
 
     test('names the preset or Custom, then the HP multipliers', () => {
         expect(rename('Normal')).toBe(
-            '!rename NuttyB CE Raptors [Normal][1_3x QHP 1_3x HP]'
+            '!rename NuttyB CE [Normal][1_3x QHP 1_3x HP]'
         );
-        expect(rename()).toBe(
-            '!rename NuttyB CE Raptors [Custom][1_3x QHP 1_3x HP]'
-        );
+        expect(rename()).toBe('!rename NuttyB CE [Custom][1_3x QHP 1_3x HP]');
     });
 
     test('writes the HP multipliers without dots', () => {
         expect(
-            getDefaultLobbyNameTag(
-                { queenHpMult: 2, raptorHpMult: 1.5 },
+            getLobbyName(
+                { lobbyName: '', queenHpMult: 2, raptorHpMult: 1.5 },
                 'Hard'
             )
-        ).toBe('Raptors [Hard][2x QHP 1_5x HP]');
+        ).toBe('[Hard][2x QHP 1_5x HP]');
     });
 
-    test('a custom name tag replaces everything after NuttyB CE', () => {
+    test('a name tag goes before the preset and the HP multipliers', () => {
         expect(rename('Normal', 'Epic Battle')).toBe(
-            '!rename NuttyB CE [Epic Battle]'
+            '!rename NuttyB CE [Epic Battle][Normal][1_3x QHP 1_3x HP]'
         );
     });
 
@@ -290,10 +290,10 @@ describe('Lobby name', () => {
     // rest of the name as a lobby command
     test('line breaks in a name stay on the rename line', () => {
         expect(rename('Fun\n!kick all')).toBe(
-            '!rename NuttyB CE Raptors [Fun !kick all][1_3x QHP 1_3x HP]'
+            '!rename NuttyB CE [Fun !kick all][1_3x QHP 1_3x HP]'
         );
         expect(rename(undefined, 'Epic\r\n!kick all')).toBe(
-            '!rename NuttyB CE [Epic !kick all]'
+            '!rename NuttyB CE [Epic !kick all][Custom][1_3x QHP 1_3x HP]'
         );
     });
 

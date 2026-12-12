@@ -8,7 +8,7 @@ When you select a preset:
 
 - It **applies your preset's configuration** (settings like raptor HP, map, economy multipliers, etc.). Only the keys you define override the defaults — everything else stays.
 - It **keeps all the regular settings** in the configurator, so you can fine-tune the preset afterwards. Changed settings mark the preset as modified (`*`).
-- Its **name goes into the lobby name**, e.g. `NuttyB CE Raptors [Normal][1_3x QHP 1_3x HP]`. Once you change a setting, the lobby name shows `[Custom]` instead. Changing the map, the name tag or the visual effects options doesn't count. A custom name tag replaces everything after `NuttyB CE`.
+- Its **name goes into the lobby name**, e.g. `NuttyB CE [Normal][1_3x QHP 1_3x HP]`. Once you change a setting, the lobby name shows `[Custom]` instead. Changing the map, the name tag or the visual effects options doesn't count. A name tag goes in front of the preset: `NuttyB CE [Chill][Normal][1_3x QHP 1_3x HP]`.
 - Any **custom Lua tweaks** in your preset get merged into the bundle. If a tweak has a `replaces` field matching a built-in tweak, yours replaces it and loads in its place. If not, it's added: a tweakdefs one loads after the extra waves, so it can change their units, and before the effects reduction options.
 
 > Only one preset can be active at a time. You can export presets and manually merge them into one if needed.

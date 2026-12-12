@@ -9,13 +9,10 @@ import { IconX } from '@tabler/icons-react';
 
 import { LabelWithTooltip } from '@/components/common/label-with-tooltip';
 import { useConfiguratorContext } from '@/components/contexts/configurator-context';
-import { usePresetsContext } from '@/components/contexts/presets-context';
-import { getDefaultLobbyNameTag } from '@/lib/command-generator/data/configuration';
 
-/** Lobby name tag, saved after a pause in typing; empty means the auto tag. */
+/** Lobby name tag, saved after a pause in typing; empty leaves it out. */
 export const LobbyNameInput: React.FC = () => {
     const { configuration, setProperty } = useConfiguratorContext();
-    const { activePresetName } = usePresetsContext();
     const lobbyName = configuration.lobbyName ?? '';
     const [localLobbyName, setLocalLobbyName] = useState(lobbyName);
 
@@ -48,13 +45,10 @@ export const LobbyNameInput: React.FC = () => {
             label={
                 <LabelWithTooltip
                     label='Name tag'
-                    tooltip='Follows NuttyB CE in the lobby name. Empty: Raptors, the preset or Custom, and the HP multipliers'
+                    tooltip='Your tag shows in the lobby name, before the preset, e.g. NuttyB CE [Chill][Normal][1_3x QHP 1_3x HP]'
                 />
             }
-            placeholder={getDefaultLobbyNameTag(
-                configuration,
-                activePresetName
-            )}
+            placeholder='e.g. Chill'
             value={localLobbyName}
             onChange={handleLobbyNameChange}
             onBlur={() => debouncedSetProperty.flush()}

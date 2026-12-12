@@ -18,10 +18,7 @@
  * // -> '!bSet raptor_queen_count 12'
  */
 
-import {
-    type Configuration,
-    getDefaultLobbyNameTag,
-} from './data/configuration';
+import { type Configuration, getLobbyName } from './data/configuration';
 
 export type TemplateContext = Record<string, string>;
 
@@ -155,16 +152,8 @@ export function buildTemplateContext(
     config: Configuration,
     presetName?: string
 ): TemplateContext {
-    // A custom name tag replaces the default one, in brackets unless it
-    // brings its own
-    const customTag = config.lobbyName?.trim() ?? '';
-    let lobbyName = getDefaultLobbyNameTag(config, presetName);
-    if (customTag) {
-        lobbyName = customTag.startsWith('[') ? customTag : `[${customTag}]`;
-    }
-
     return {
-        lobbyName,
+        lobbyName: getLobbyName(config, presetName),
         gameMap: config.gameMap,
         start: config.start,
         // Numeric settings
