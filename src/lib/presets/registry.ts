@@ -21,14 +21,7 @@ export interface Preset {
 }
 
 /** Difficulty presets from easiest (Normal is 'default'); the rest follow by name */
-const PRESET_ORDER = [
-    'very-easy',
-    'easy',
-    'default',
-    'hard',
-    'very-hard',
-    'insane',
-];
+const PRESET_ORDER = ['casual', 'easy', 'default', 'hard', 'insane'];
 
 const presetRank = (id: string) => {
     const index = PRESET_ORDER.indexOf(id);

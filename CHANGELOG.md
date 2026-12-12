@@ -6,7 +6,8 @@ visitors. To scaffold a draft from recent commits, run `bun run changelog-draft`
 
 ## 2026-12-03
 
-- New presets from NuttyB: Very Easy, Easy, Normal, Hard, Very Hard and Insane.
+- New presets from NuttyB: Easy, Normal, Hard and Insane.
+- Casual keeps the settings of the previous default preset.
 - Challenges are now Waves: pick each wave and see when it spawns.
 - Classic economy is now T3. T4 eco is an option.
 - Commander XP sharing is now optional for each faction: on for Armada, off for Cortex and Legion by default.
