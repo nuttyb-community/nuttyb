@@ -52,12 +52,23 @@ Task-specific guides for coding agents live in `.claude/skills/` (Claude Code lo
 
 - **`lua-tweaks`** — creating/modifying Lua tweak files: edit→sync→test workflow, wiring files into the configurator, and BAR engine gotchas (load order, `table.merge`/buildoptions semantics, slot limits).
 - **`configurator-data`** — adding/changing configurator settings and built-in presets: the cross-file checklist and a map of the command-generation pipeline.
+- **`ponytail`** — how to write code here: the smallest change that fully solves the task, reusing existing helpers before adding code or dependencies.
+- **`ponytail-review`** — reviewing a change (diff, commit, branch or PR): correctness, safety, tests, then lean code, with numbered plain-English findings.
+- **`code-quality-review`** — an extremely strict maintainability review: abstractions, files growing past 1000 lines, spaghetti conditionals.
+- **`pull-request`** — scope, commit messages, PR titles and descriptions, following the rules in `docs/CONTRIBUTING.md`.
+
+When to use them:
+
+- Follow `pull-request` before you start a task that may grow large, before every commit, and before you open a pull request. If a task needs more than one topic or would go over the size limit, stop and propose a split to the user before writing code.
+- Follow `ponytail` on every coding task (code, tests, scripts, Lua).
+- When asked to review code, use `ponytail-review`. Before opening a pull request, run it on your own diff and fix its **Must fix** findings.
+- Use `code-quality-review` only when asked for a code quality, deep or strict review. Its restructuring ideas are proposals: report them, and change code only when the user agrees.
 
 ## Architecture
 
 ### Key Directories
 
-- `docs/`: Documentation files, including contributing guidelines
+- `docs/`: Documentation, including the contributing rules (`docs/CONTRIBUTING.md`)
 - `lua/`: Lua sources code for NuttyB tweaks
     - `waves/`: One file per extra wave; the README explains wave timing
     - `launchers/`: Unit launchers; the README explains their cost and design
@@ -78,7 +89,7 @@ Task-specific guides for coding agents live in `.claude/skills/` (Claude Code lo
     - `configuration-storage/`: Browser storage for user configs
 - `src/hooks/`: Custom React hooks
 - `src/types/`: Reusable TypeScript type definitions
-- `scripts/`: Utility scripts (e.g., sync script)
+- `scripts/`: Utility scripts: Lua sync, changelog draft, PR rule checks (`pr-rules/`)
 - `tests/`: Unit and integration tests
 
 ### Lua Tweaks System
@@ -128,18 +139,9 @@ end
 
 - LF line endings only
 
-## Pull Request Guidelines
+## Commits and Pull Requests
 
-**When creating pull requests:**
-
-1. Always check `.github/PULL_REQUEST_TEMPLATE.md` for the latest format
-2. Include all sections from the template
-3. **Follow PR title conventions**: Use [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/)
-    - Format: `type(scope): description`
-    - Example: `chore(configurator): improve settings descriptions`
-    - Types: `fix`, `feat`, `docs`, `style`, `refactor`, `perf`, `test`, `chore`
-
-**Important**: Always reference the actual template file at `.github/PULL_REQUEST_TEMPLATE.md` instead of using cached content, as the template may be updated over time.
+The rules for contributors are in [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md); follow the `pull-request` skill to meet them. The `commit-msg` hook and the **PR rules** check enforce them. Read `.github/PULL_REQUEST_TEMPLATE.md` itself rather than relying on a cached copy.
 
 ## Platform-Specific Instructions
 
@@ -148,3 +150,21 @@ end
 - **[GEMINI.md](GEMINI.md)** - For Google Gemini tools
 - **[GPT.md](GPT.md)** - For OpenAI/ChatGPT tools
 - **[.cursor/rules/dev-standard.mdc](.cursor/rules/dev-standard.mdc)** - For Cursor editor
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

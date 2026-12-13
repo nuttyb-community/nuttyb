@@ -1,0 +1,39 @@
+# Label each pull request by size, then check its title, size and description against docs/CONTRIBUTING.md.
+# Mark "pr-rules" as a required check in the main ruleset.
+
+name: PR rules
+
+# pull_request_target runs this workflow and its scripts from main, so a pull request cannot
+# change the rules it is checked against, and it gets write access to label PRs from forks.
+# Never check out or run the pull request's own code here.
+on:
+  pull_request_target:
+    types: [opened, edited, reopened, synchronize, labeled, unlabeled]
+
+permissions:
+  contents: read
+  issues: write # labels on a PR are set through its issue
+  pull-requests: write
+
+concurrency:
+  group: pr-rules-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  pr-rules:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Check title, size and description, and set the size label
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: bun run scripts/pr-rules/check-pr.ts "$PR_NUMBER"
