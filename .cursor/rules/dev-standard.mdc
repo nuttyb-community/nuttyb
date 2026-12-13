@@ -41,6 +41,10 @@ bun knip                   # Detect unused files and dependencies
 
 There is a pre-commit hook that automatically runs required checks automatically before committing.
 
+## Project Skills
+
+Task guides live in `.claude/skills/<name>/SKILL.md`. Read the matching one before you start, as listed under "Project Skills" in `AGENTS.md`: `lua-tweaks`, `configurator-data`, `ponytail` (every coding task), `ponytail-review` (reviews, and your own diff before a PR) and `code-quality-review` (only when a strict quality review is asked for).
+
 ## Architecture
 
 ### Key Directories
