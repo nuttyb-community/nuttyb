@@ -47,6 +47,11 @@ const edits = [
     ...add.flatMap((label) => ['--add-label', label]),
     ...remove.flatMap((label) => ['--remove-label', label]),
 ];
-if (edits.length) gh('pr', 'edit', prNumber, ...edits);
+// The label is a convenience: failing to set it must not fail the merge check
+try {
+    if (edits.length) gh('pr', 'edit', prNumber, ...edits);
+} catch (error) {
+    console.log(`::warning::Could not set the size label: ${error}`);
+}
 
 process.exit(result.errors.length ? 1 : 0);
