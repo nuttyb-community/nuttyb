@@ -55,9 +55,11 @@ Task-specific guides for coding agents live in `.claude/skills/` (Claude Code lo
 - **`ponytail`** — how to write code here: the smallest change that fully solves the task, reusing existing helpers before adding code or dependencies.
 - **`ponytail-review`** — reviewing a change (diff, commit, branch or PR): correctness, safety, tests, then lean code, with numbered plain-English findings.
 - **`code-quality-review`** — an extremely strict maintainability review: abstractions, files growing past 1000 lines, spaghetti conditionals.
+- **`pull-request`** — scope, commit messages, PR titles and descriptions: one topic and at most 500 changed lines per pull request.
 
 When to use them:
 
+- Follow `pull-request` before you start a task that may grow large, before every commit, and before you open a pull request. If a task needs more than one topic or more than 500 changed lines, stop and propose a split to the user before writing code.
 - Follow `ponytail` on every coding task (code, tests, scripts, Lua).
 - When asked to review code, use `ponytail-review`. Before opening a pull request, run it on your own diff and fix its **Must fix** findings.
 - Use `code-quality-review` only when asked for a code quality, deep or strict review. Its restructuring ideas are proposals: report them, and change code only when the user agrees.
@@ -66,7 +68,7 @@ When to use them:
 
 ### Key Directories
 
-- `docs/`: Documentation files, including contributing guidelines
+- `docs/`: Documentation, including the contributing rules (`docs/CONTRIBUTING.md`)
 - `lua/`: Lua sources code for NuttyB tweaks
     - `waves/`: One file per extra wave; the README explains wave timing
     - `launchers/`: Unit launchers; the README explains their cost and design
@@ -87,7 +89,7 @@ When to use them:
     - `configuration-storage/`: Browser storage for user configs
 - `src/hooks/`: Custom React hooks
 - `src/types/`: Reusable TypeScript type definitions
-- `scripts/`: Utility scripts (e.g., sync script)
+- `scripts/`: Utility scripts: Lua sync, changelog draft, PR rule checks (`pr-rules/`)
 - `tests/`: Unit and integration tests
 
 ### Lua Tweaks System
@@ -137,18 +139,9 @@ end
 
 - LF line endings only
 
-## Pull Request Guidelines
+## Commits and Pull Requests
 
-**When creating pull requests:**
-
-1. Always check `.github/PULL_REQUEST_TEMPLATE.md` for the latest format
-2. Include all sections from the template
-3. **Follow PR title conventions**: Use [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/)
-    - Format: `type(scope): description`
-    - Example: `chore(configurator): improve settings descriptions`
-    - Types: `fix`, `feat`, `docs`, `style`, `refactor`, `perf`, `test`, `chore`
-
-**Important**: Always reference the actual template file at `.github/PULL_REQUEST_TEMPLATE.md` instead of using cached content, as the template may be updated over time.
+The rules for contributors are in [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md); follow the `pull-request` skill to meet them. In short: one topic and at most 500 changed lines per pull request, `type(scope): summary` for every commit message and PR title, and every section of `.github/PULL_REQUEST_TEMPLATE.md` filled in. The `commit-msg` hook and the **PR rules** CI check enforce this. Read the template file itself rather than relying on a cached copy.
 
 ## Platform-Specific Instructions
 
