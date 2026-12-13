@@ -71,8 +71,7 @@ export function sizeLabelChanges(labels: string[], wanted: string) {
         add: labels.includes(wanted) ? [] : [wanted],
         remove: labels.filter(
             (label) =>
-                label !== wanted &&
-                SIZE_LABELS.some(([sizeLabel]) => sizeLabel === label)
+                label !== wanted && SIZE_LABELS.some(([name]) => name === label)
         ),
     };
 }
