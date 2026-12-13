@@ -10,6 +10,7 @@ import {
     checkTitle,
     countChangedLines,
     findEmptySections,
+    parseNumstat,
     sizeLabel,
     sizeLabelChanges,
 } from '../scripts/pr-rules/rules';
@@ -177,5 +178,26 @@ describe('sizeLabelChanges', () => {
             add: [],
             remove: ['size/S'],
         });
+    });
+});
+
+describe('parseNumstat', () => {
+    test('reads lines, renames and binary files like GitHub does', () => {
+        expect(
+            parseNumstat(
+                [
+                    '3\t1\tsrc/a.ts',
+                    '1\t0\tsrc/a.ts => lib-a.ts',
+                    '2\t2\tsrc/{move.test.ts => moved.test.ts}',
+                    '-\t-\timg.bin',
+                    '',
+                ].join('\n')
+            )
+        ).toEqual([
+            { filename: 'src/a.ts', additions: 3, deletions: 1 },
+            { filename: 'lib-a.ts', additions: 1, deletions: 0 },
+            { filename: 'src/moved.test.ts', additions: 2, deletions: 2 },
+            { filename: 'img.bin', additions: 0, deletions: 0 },
+        ]);
     });
 });

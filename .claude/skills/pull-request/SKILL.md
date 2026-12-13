@@ -27,13 +27,13 @@ Format: `type(scope): summary`
 
 ## 3. Before you open the pull request
 
-1. Commit your work, then count the changed lines against the branch the pull request targets: `origin/main`, or `upstream/main` in a fork. The command works in Bash and PowerShell:
+1. Commit your work, then count the changed lines the same way the PR rules check does. In a fork, add `upstream/main`:
 
     ```bash
-    git diff --shortstat origin/main...HEAD -- . ':!bun.lock' ':!tests' ':!*.test.ts'
+    bun run pr-size
     ```
 
-    Changed lines = insertions + deletions. Over 500: go back to step 1 and split. Never add the `large-change` label yourself; only a maintainer may.
+    `size/XL` means over the limit: go back to step 1 and split. Never add the `large-change` label yourself; only a maintainer may.
 
 2. Run `bun lint`, `bun knip` and `bun test`. All must pass.
 3. Review your own diff with the `ponytail-review` skill and fix every **Must fix** finding.

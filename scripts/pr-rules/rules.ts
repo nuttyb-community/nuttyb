@@ -104,6 +104,25 @@ export function sizeLabel(changedLines: number): string {
     return SIZE_LABELS.find(([, max]) => changedLines <= max)?.[0] ?? 'size/XL';
 }
 
+/** Reads `git diff --numstat` output into the shape GitHub's API reports. */
+export function parseNumstat(output: string): ChangedFile[] {
+    return output
+        .split('\n')
+        .filter(Boolean)
+        .map((line) => {
+            const [additions, deletions, path] = line.split('\t');
+            return {
+                // Renames read "old => new" or "dir/{old => new}"; GitHub reports the new path
+                filename: path
+                    .replace(/\{[^}]* => ([^}]*)\}/, '$1')
+                    .replace(/^.* => /, ''),
+                // Binary files read "-"; GitHub counts them as 0
+                additions: Number(additions) || 0,
+                deletions: Number(deletions) || 0,
+            };
+        });
+}
+
 /** Counts added and deleted lines. The lockfile and tests do not count. */
 export function countChangedLines(files: ChangedFile[]): number {
     return files
