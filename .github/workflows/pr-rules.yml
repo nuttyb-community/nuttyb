@@ -12,8 +12,8 @@ on:
 
 permissions:
   contents: read
-  issues: write # create missing size labels
-  pull-requests: write # set the size label
+  issues: write # labels on a PR are set through its issue
+  pull-requests: write
 
 concurrency:
   group: pr-rules-${{ github.event.pull_request.number }}
@@ -22,10 +22,6 @@ concurrency:
 jobs:
   pr-rules:
     runs-on: ubuntu-latest
-    env:
-      GH_TOKEN: ${{ github.token }}
-      GH_REPO: ${{ github.repository }}
-      PR_NUMBER: ${{ github.event.pull_request.number }}
     steps:
       - name: Checkout main
         uses: actions/checkout@v4
@@ -35,21 +31,9 @@ jobs:
       - name: Setup Bun
         uses: oven-sh/setup-bun@v2
 
-      - name: List changed files
-        run: gh api --paginate "repos/$GH_REPO/pulls/$PR_NUMBER/files" --jq '.[] | {filename, additions, deletions}' > "$RUNNER_TEMP/files.jsonl"
-
-      - name: Set size label
-        run: |
-          label=$(bun run scripts/pr-rules/size-label.ts "$RUNNER_TEMP/files.jsonl")
-          current=$(gh pr view "$PR_NUMBER" --json labels --jq '[.labels[].name | select(startswith("size/"))] | join(",")')
-          if [ "$current" = "$label" ]; then exit 0; fi
-          gh label create "$label" --color ededed --description "Changed lines, without bun.lock and tests" 2>/dev/null || true
-          gh pr edit "$PR_NUMBER" --add-label "$label" ${current:+--remove-label "$current"}
-
-      # Title, body and labels go through env, never into the script text, so they cannot inject commands
-      - name: Check title, size and description
+      - name: Check title, size and description, and set the size label
         env:
-          PR_TITLE: ${{ github.event.pull_request.title }}
-          PR_BODY: ${{ github.event.pull_request.body }}
-          PR_LABELS: ${{ toJSON(github.event.pull_request.labels.*.name) }}
-        run: bun run scripts/pr-rules/check-pr.ts "$RUNNER_TEMP/files.jsonl"
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: bun run scripts/pr-rules/check-pr.ts "$PR_NUMBER"

@@ -6,10 +6,12 @@ import { describe, expect, test } from 'bun:test';
 
 import {
     checkCommitMessage,
+    checkPullRequest,
     checkTitle,
     countChangedLines,
     findEmptySections,
     sizeLabel,
+    sizeLabelChanges,
 } from '../scripts/pr-rules/rules';
 
 describe('checkTitle', () => {
@@ -114,5 +116,66 @@ describe('sizeLabel', () => {
         expect(sizeLabel(250)).toBe('size/M');
         expect(sizeLabel(500)).toBe('size/L');
         expect(sizeLabel(501)).toBe('size/XL');
+    });
+});
+
+describe('checkPullRequest', () => {
+    const body = '## Summary\nx\n## Testing\nx\n## AI use\nNone';
+    const files = (lines: number) => [
+        { filename: 'src/a.ts', additions: lines, deletions: 0 },
+    ];
+
+    test('passes a pull request that follows the rules', () => {
+        expect(
+            checkPullRequest(
+                { title: 'fix(ui): typo', body, labels: [] },
+                files(12)
+            )
+        ).toEqual({ changedLines: 12, errors: [], sizeLabel: 'size/S' });
+    });
+
+    test('reports every broken rule', () => {
+        const { errors, sizeLabel } = checkPullRequest(
+            { title: 'Update', body: '', labels: [] },
+            files(501)
+        );
+        expect(errors.map((error) => error.split(':')[0])).toEqual([
+            'Title',
+            'Size',
+            'Description',
+        ]);
+        expect(sizeLabel).toBe('size/XL');
+    });
+
+    test('lets a large-change pull request through', () => {
+        expect(
+            checkPullRequest(
+                { title: 'fix(ui): typo', body, labels: ['large-change'] },
+                files(501)
+            ).errors
+        ).toEqual([]);
+    });
+});
+
+describe('sizeLabelChanges', () => {
+    test('changes nothing when the label is right', () => {
+        expect(sizeLabelChanges(['bug', 'size/M'], 'size/M')).toEqual({
+            add: [],
+            remove: [],
+        });
+    });
+
+    test('swaps an old size label for the new one', () => {
+        expect(sizeLabelChanges(['bug', 'size/S'], 'size/M')).toEqual({
+            add: ['size/M'],
+            remove: ['size/S'],
+        });
+    });
+
+    test('keeps the right label when a second size label was added by hand', () => {
+        expect(sizeLabelChanges(['size/M', 'size/S'], 'size/M')).toEqual({
+            add: [],
+            remove: ['size/S'],
+        });
     });
 });

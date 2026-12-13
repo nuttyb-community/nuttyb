@@ -1,12 +1,10 @@
 /**
- * Pull request and commit rules from docs/CONTRIBUTING.md.
- * Used by the commit-msg hook and the PR rules CI workflow.
+ * Pull request and commit rules from docs/CONTRIBUTING.md, as pure functions.
+ * Used by the commit-msg hook and by check-pr.ts in the PR rules workflow.
  */
 
-import { readFileSync } from 'node:fs';
-
-export const MAX_CHANGED_LINES = 500;
-export const LARGE_CHANGE_LABEL = 'large-change';
+const MAX_CHANGED_LINES = 500;
+const LARGE_CHANGE_LABEL = 'large-change';
 const REQUIRED_SECTIONS = ['Summary', 'Testing', 'AI use'];
 
 const COMMIT_TYPES = [
@@ -34,12 +32,47 @@ export interface ChangedFile {
     deletions: number;
 }
 
-/** Reads a file with one {filename, additions, deletions} object per line, as the workflows write it. */
-export function readChangedFiles(path: string): ChangedFile[] {
-    return readFileSync(path, 'utf8')
-        .split('\n')
-        .filter(Boolean)
-        .map((line) => JSON.parse(line));
+export interface PullRequest {
+    title: string;
+    body: string;
+    labels: string[];
+}
+
+/** Checks a pull request against every rule and picks its size label. */
+export function checkPullRequest(pr: PullRequest, files: ChangedFile[]) {
+    const changedLines = countChangedLines(files);
+    const errors: string[] = [];
+
+    const titleError = checkTitle(pr.title);
+    if (titleError) errors.push(`Title: ${titleError}`);
+
+    if (
+        changedLines > MAX_CHANGED_LINES &&
+        !pr.labels.includes(LARGE_CHANGE_LABEL)
+    ) {
+        errors.push(
+            `Size: this PR changes ${changedLines} lines; the limit is ${MAX_CHANGED_LINES} (bun.lock and tests do not count). Split it into smaller PRs, or ask a maintainer to add the "${LARGE_CHANGE_LABEL}" label.`
+        );
+    }
+
+    const emptySections = findEmptySections(pr.body);
+    if (emptySections.length) {
+        errors.push(
+            `Description: fill in these sections of the PR template: ${emptySections.join(', ')}.`
+        );
+    }
+
+    return { changedLines, errors, sizeLabel: sizeLabel(changedLines) };
+}
+
+/** Size labels to add and remove so that the pull request ends up with exactly `wanted`. */
+export function sizeLabelChanges(labels: string[], wanted: string) {
+    return {
+        add: labels.includes(wanted) ? [] : [wanted],
+        remove: labels.filter(
+            (label) => label.startsWith('size/') && label !== wanted
+        ),
+    };
 }
 
 /** Returns an error message, or undefined when the title is a conventional commit. */
