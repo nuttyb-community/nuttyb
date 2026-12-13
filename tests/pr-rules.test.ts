@@ -179,6 +179,13 @@ describe('sizeLabelChanges', () => {
             remove: ['size/S'],
         });
     });
+
+    test('leaves labels that only look like size labels', () => {
+        expect(sizeLabelChanges(['size/huge', 'size/S'], 'size/M')).toEqual({
+            add: ['size/M'],
+            remove: ['size/S'],
+        });
+    });
 });
 
 describe('parseNumstat', () => {

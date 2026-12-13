@@ -70,7 +70,9 @@ export function sizeLabelChanges(labels: string[], wanted: string) {
     return {
         add: labels.includes(wanted) ? [] : [wanted],
         remove: labels.filter(
-            (label) => label.startsWith('size/') && label !== wanted
+            (label) =>
+                label !== wanted &&
+                SIZE_LABELS.some(([sizeLabel]) => sizeLabel === label)
         ),
     };
 }
@@ -92,16 +94,18 @@ export function checkCommitMessage(message: string): string | undefined {
     return checkTitle(subject);
 }
 
-// Upper bound of changed lines for each size label; size/XL is over the PR limit
-const SIZE_LABELS: [string, number][] = [
+// Every size label with the most changed lines it allows; size/XL is over the PR limit
+const SIZE_LABELS: [label: string, maxLines: number][] = [
     ['size/XS', 10],
     ['size/S', 100],
     ['size/M', 250],
     ['size/L', MAX_CHANGED_LINES],
+    ['size/XL', Number.POSITIVE_INFINITY],
 ];
 
 export function sizeLabel(changedLines: number): string {
-    return SIZE_LABELS.find(([, max]) => changedLines <= max)?.[0] ?? 'size/XL';
+    // The last entry allows any number of lines, so find() always matches
+    return SIZE_LABELS.find(([, maxLines]) => changedLines <= maxLines)![0];
 }
 
 /** Reads `git diff --numstat` output into the shape GitHub's API reports. */
