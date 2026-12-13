@@ -118,15 +118,19 @@ export function countChangedLines(files: ChangedFile[]): number {
 
 /** Lists required template sections that are missing or hold only template comments. */
 export function findEmptySections(body: string): string[] {
-    const text = body.replaceAll(/<!--[\s\S]*?-->/g, '').replaceAll('\r', '');
-    return REQUIRED_SECTIONS.filter((name) => {
-        const heading = text.match(
-            new RegExp(`^(#{2,3})\\s*${name}\\s*$`, 'im')
-        );
-        if (heading?.index === undefined) return true;
-        const rest = text.slice(heading.index + heading[0].length);
-        // The section ends at the next heading of the same or a higher level; subheadings belong to it
-        const end = new RegExp(`^#{1,${heading[1].length}}\\s`, 'm');
-        return !rest.split(end)[0].replaceAll(/^#.*$/gm, '').trim();
-    });
+    // Template sections are "## " headings; deeper headings belong to the section above them
+    const sections = new Map(
+        body
+            .replaceAll(/<!--[\s\S]*?-->/g, '')
+            .split(/^## /m)
+            .slice(1)
+            .map((section) => {
+                const [heading, ...lines] = section.split('\n');
+                const text = lines.filter((line) => !line.startsWith('#'));
+                return [heading.trim().toLowerCase(), text.join('').trim()];
+            })
+    );
+    return REQUIRED_SECTIONS.filter(
+        (name) => !sections.get(name.toLowerCase())
+    );
 }
