@@ -3,6 +3,8 @@
  * Used by the commit-msg hook and the PR rules CI workflow.
  */
 
+import { readFileSync } from 'node:fs';
+
 export const MAX_CHANGED_LINES = 500;
 export const LARGE_CHANGE_LABEL = 'large-change';
 const REQUIRED_SECTIONS = ['Summary', 'Testing', 'AI use'];
@@ -32,6 +34,14 @@ export interface ChangedFile {
     deletions: number;
 }
 
+/** Reads a file with one {filename, additions, deletions} object per line, as the workflows write it. */
+export function readChangedFiles(path: string): ChangedFile[] {
+    return readFileSync(path, 'utf8')
+        .split('\n')
+        .filter(Boolean)
+        .map((line) => JSON.parse(line));
+}
+
 /** Returns an error message, or undefined when the title is a conventional commit. */
 export function checkTitle(title: string): string | undefined {
     if (CONVENTIONAL.test(title)) return;
@@ -47,6 +57,18 @@ export function checkCommitMessage(message: string): string | undefined {
             ?.trim() ?? '';
     if (GIT_GENERATED.test(subject)) return;
     return checkTitle(subject);
+}
+
+// Upper bound of changed lines for each size label; size/XL is over the PR limit
+const SIZE_LABELS: [string, number][] = [
+    ['size/XS', 10],
+    ['size/S', 100],
+    ['size/M', 250],
+    ['size/L', MAX_CHANGED_LINES],
+];
+
+export function sizeLabel(changedLines: number): string {
+    return SIZE_LABELS.find(([, max]) => changedLines <= max)?.[0] ?? 'size/XL';
 }
 
 /** Counts added and deleted lines. The lockfile and tests do not count. */

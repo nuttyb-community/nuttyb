@@ -9,6 +9,7 @@ import {
     checkTitle,
     countChangedLines,
     findEmptySections,
+    sizeLabel,
 } from '../scripts/pr-rules/rules';
 
 describe('checkTitle', () => {
@@ -102,5 +103,16 @@ describe('findEmptySections', () => {
                 '## Summary\n### Empty\n## Testing\nx\n## AI use\nNone'
             )
         ).toEqual(['Summary']);
+    });
+});
+
+describe('sizeLabel', () => {
+    test('picks the label by changed lines', () => {
+        expect(sizeLabel(0)).toBe('size/XS');
+        expect(sizeLabel(10)).toBe('size/XS');
+        expect(sizeLabel(11)).toBe('size/S');
+        expect(sizeLabel(250)).toBe('size/M');
+        expect(sizeLabel(500)).toBe('size/L');
+        expect(sizeLabel(501)).toBe('size/XL');
     });
 });

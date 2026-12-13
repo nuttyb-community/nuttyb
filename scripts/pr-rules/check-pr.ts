@@ -1,12 +1,10 @@
-import { readFileSync } from 'node:fs';
-
 import {
-    type ChangedFile,
     checkTitle,
     countChangedLines,
     findEmptySections,
     LARGE_CHANGE_LABEL,
     MAX_CHANGED_LINES,
+    readChangedFiles,
 } from './rules';
 
 /**
@@ -15,10 +13,7 @@ import {
  * files.jsonl holds one {filename, additions, deletions} object per line.
  */
 
-const files: ChangedFile[] = readFileSync(process.argv[2], 'utf8')
-    .split('\n')
-    .filter(Boolean)
-    .map((line) => JSON.parse(line));
+const files = readChangedFiles(process.argv[2]);
 const labels: string[] = JSON.parse(process.env.PR_LABELS || '[]');
 const errors: string[] = [];
 
