@@ -128,7 +128,7 @@ A small pull request is reviewed faster and is less likely to break the game.
 
 - **One topic.** A pull request fixes one bug, adds one feature or changes one area of balance. Do not mix in unrelated fixes, renames or formatting.
 - **At most 500 changed lines.** Changed lines are added lines plus deleted lines. `bun.lock` and test files do not count. A check fails when a pull request is larger.
-- **Size labels.** A workflow labels each pull request by its changed lines: `size/XS` (up to 10), `size/S` (up to 100), `size/M` (up to 250), `size/L` (up to 500) and `size/XL` (over the limit).
+- **Size labels.** The **PR rules** check labels each pull request by its changed lines: `size/XS` (up to 10), `size/S` (up to 100), `size/M` (up to 250), `size/L` (up to 500) and `size/XL` (over the limit).
 - **Too big? Split it.** Merge the groundwork first, for example a refactor, then the feature in a second pull request. You can open the second pull request from the branch of the first one. Say in its description that it depends on the first.
 - **Larger is possible only by agreement.** If a change cannot be split, explain why in the issue. A maintainer can then add the `large-change` label, which turns the size check off for that pull request.
 
@@ -182,7 +182,7 @@ The `commit-msg` hook rejects messages in any other format.
     - **AI use:** see [Use AI tools responsibly](#use-ai-tools-responsibly).
 4. Open a draft pull request if your work is not ready for review.
 
-The **PR rules** check fails when the title does not use the commit format, when the pull request is too large, or when a required section is empty. It runs again when you edit the title or description. The **CI** check runs lint, type checks, knip, Lua checks and tests. Both checks must pass before we can merge.
+The **PR rules** check fails when the title does not use the commit format, when the pull request is too large, or when a required section is empty. It runs again when you edit the title or description. It always uses the rules on `main`, so changes to `scripts/pr-rules` in your pull request do not change how it is checked. The **CI** check runs lint, type checks, knip, Lua checks and tests. Both checks must pass before we can merge.
 
 ## Use AI tools responsibly
 

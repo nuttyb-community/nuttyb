@@ -1,14 +1,19 @@
-# Check pull request title, size and description against docs/CONTRIBUTING.md; mark "pr-rules" as required in the main ruleset
+# Label each pull request by size, then check its title, size and description against docs/CONTRIBUTING.md.
+# Mark "pr-rules" as a required check in the main ruleset.
 
 name: PR rules
 
+# pull_request_target runs this workflow and its scripts from main, so a pull request cannot
+# change the rules it is checked against, and it gets write access to label PRs from forks.
+# Never check out or run the pull request's own code here.
 on:
-  pull_request:
+  pull_request_target:
     types: [opened, edited, reopened, synchronize, labeled, unlabeled]
 
 permissions:
   contents: read
-  pull-requests: read
+  issues: write # create missing size labels
+  pull-requests: write # set the size label
 
 concurrency:
   group: pr-rules-${{ github.event.pull_request.number }}
@@ -17,18 +22,29 @@ concurrency:
 jobs:
   pr-rules:
     runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      PR_NUMBER: ${{ github.event.pull_request.number }}
     steps:
-      - name: Checkout
+      - name: Checkout main
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Setup Bun
         uses: oven-sh/setup-bun@v2
 
       - name: List changed files
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-        run: gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/files" --jq '.[] | {filename, additions, deletions}' > "$RUNNER_TEMP/files.jsonl"
+        run: gh api --paginate "repos/$GH_REPO/pulls/$PR_NUMBER/files" --jq '.[] | {filename, additions, deletions}' > "$RUNNER_TEMP/files.jsonl"
+
+      - name: Set size label
+        run: |
+          label=$(bun run scripts/pr-rules/size-label.ts "$RUNNER_TEMP/files.jsonl")
+          current=$(gh pr view "$PR_NUMBER" --json labels --jq '[.labels[].name | select(startswith("size/"))] | join(",")')
+          if [ "$current" = "$label" ]; then exit 0; fi
+          gh label create "$label" --color ededed --description "Changed lines, without bun.lock and tests" 2>/dev/null || true
+          gh pr edit "$PR_NUMBER" --add-label "$label" ${current:+--remove-label "$current"}
 
       # Title, body and labels go through env, never into the script text, so they cannot inject commands
       - name: Check title, size and description

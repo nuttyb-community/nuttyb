@@ -27,13 +27,13 @@ Format: `type(scope): summary`
 
 ## 3. Before you open the pull request
 
-1. Count the changed lines against the branch's base:
+1. Commit your work, then count the changed lines against the branch the pull request targets: `origin/main`, or `upstream/main` in a fork. The command works in Bash and PowerShell:
 
     ```bash
-    git diff --numstat origin/main...HEAD -- . ':!bun.lock' ':!tests' ':!*.test.ts' | awk '{s+=$1+$2} END {print s}'
+    git diff --shortstat origin/main...HEAD -- . ':!bun.lock' ':!tests' ':!*.test.ts'
     ```
 
-    Over 500: go back to step 1 and split. Never add the `large-change` label yourself; only a maintainer may.
+    Changed lines = insertions + deletions. Over 500: go back to step 1 and split. Never add the `large-change` label yourself; only a maintainer may.
 
 2. Run `bun lint`, `bun knip` and `bun test`. All must pass.
 3. Review your own diff with the `ponytail-review` skill and fix every **Must fix** finding.
