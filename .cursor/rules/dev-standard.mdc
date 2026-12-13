@@ -9,4 +9,4 @@ Read and follow [AGENTS.md](../../AGENTS.md). It holds the commands, architectur
 
 Before you start a task, read the matching skill in `.claude/skills/<name>/SKILL.md`, as listed under "Project Skills" in AGENTS.md. Always follow `pull-request` (scope, commits, pull requests) and `ponytail` (smallest complete change).
 
-The rules for commits and pull requests are in [docs/CONTRIBUTING.md](../../docs/CONTRIBUTING.md): one topic and at most 500 changed lines per pull request, and `type(scope): summary` for every commit message and PR title.
+The rules for commits and pull requests are in [docs/CONTRIBUTING.md](../../docs/CONTRIBUTING.md).

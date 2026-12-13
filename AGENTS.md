@@ -55,11 +55,11 @@ Task-specific guides for coding agents live in `.claude/skills/` (Claude Code lo
 - **`ponytail`** — how to write code here: the smallest change that fully solves the task, reusing existing helpers before adding code or dependencies.
 - **`ponytail-review`** — reviewing a change (diff, commit, branch or PR): correctness, safety, tests, then lean code, with numbered plain-English findings.
 - **`code-quality-review`** — an extremely strict maintainability review: abstractions, files growing past 1000 lines, spaghetti conditionals.
-- **`pull-request`** — scope, commit messages, PR titles and descriptions: one topic and at most 500 changed lines per pull request.
+- **`pull-request`** — scope, commit messages, PR titles and descriptions, following the rules in `docs/CONTRIBUTING.md`.
 
 When to use them:
 
-- Follow `pull-request` before you start a task that may grow large, before every commit, and before you open a pull request. If a task needs more than one topic or more than 500 changed lines, stop and propose a split to the user before writing code.
+- Follow `pull-request` before you start a task that may grow large, before every commit, and before you open a pull request. If a task needs more than one topic or would go over the size limit, stop and propose a split to the user before writing code.
 - Follow `ponytail` on every coding task (code, tests, scripts, Lua).
 - When asked to review code, use `ponytail-review`. Before opening a pull request, run it on your own diff and fix its **Must fix** findings.
 - Use `code-quality-review` only when asked for a code quality, deep or strict review. Its restructuring ideas are proposals: report them, and change code only when the user agrees.
@@ -141,7 +141,7 @@ end
 
 ## Commits and Pull Requests
 
-The rules for contributors are in [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md); follow the `pull-request` skill to meet them. In short: one topic and at most 500 changed lines per pull request, `type(scope): summary` for every commit message and PR title, and every section of `.github/PULL_REQUEST_TEMPLATE.md` filled in. The `commit-msg` hook and the **PR rules** CI check enforce this. Read the template file itself rather than relying on a cached copy.
+The rules for contributors are in [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md); follow the `pull-request` skill to meet them. The `commit-msg` hook and the **PR rules** check enforce them. Read `.github/PULL_REQUEST_TEMPLATE.md` itself rather than relying on a cached copy.
 
 ## Platform-Specific Instructions
 

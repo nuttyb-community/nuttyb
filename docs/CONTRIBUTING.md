@@ -192,7 +192,7 @@ You may use AI tools, such as Claude, ChatGPT or Copilot, to write code or text.
 - **Say so.** In the **AI use** section, name the tool and what it did. If you did not use one, write "None".
 - **Understand every line.** You must be able to explain any line in your pull request. If you cannot, remove it.
 - **Test it yourself.** Run the change. Do not rely on the tool's claim that it works.
-- **Keep it small.** AI tools make large changes easily. The 500-line limit still applies, so ask the tool for one small step at a time.
+- **Keep it small.** AI tools make large changes easily. The size limit still applies, so ask the tool for one small step at a time.
 - **No unrelated changes.** Remove anything the tool changed that your pull request does not need.
 
 If you use a coding agent, it can follow these rules for you. [AGENTS.md](../AGENTS.md) and the skills in `.claude/skills` explain them to agents.

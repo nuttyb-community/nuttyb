@@ -14,7 +14,7 @@ labels: enhancement
 
 ## How you would split it
 
-<!-- Each pull request changes at most 500 lines. List the pull requests you plan, in order. -->
+<!-- Each pull request must stay within the size limit in docs/CONTRIBUTING.md. List the pull requests you plan, in order. -->
 
 1.
 
